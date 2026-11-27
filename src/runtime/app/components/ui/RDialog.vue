@@ -12,6 +12,7 @@
     :description="d.description"
     :dismissible="false"
     :close="false"
+    :transition="false"
     :fullscreen="d.size === 'full'"
     :ui="uiFor(d)"
     @update:open="(value: boolean) => onUpdateOpen(d, value)"
@@ -101,7 +102,7 @@
 
 <script setup lang="ts">
 import { computed, useSlots } from 'vue'
-
+import { useDialogStore } from '../../stores/dialog'
 defineOptions({ name: 'RDialog', inheritAttrs: false })
 
 type Size = 'sm' | 'md' | 'lg' | 'xl' | 'full'
@@ -341,10 +342,23 @@ $tones: (
 );
 
 $ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+$ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
+// ── Fade mode: back → front ─────────────────────────────────────────────────
+// UModal's own animation is switched off (`:transition="false"`) so it can't fight these.
+// Reka's Presence still waits for these CSS animations before it unmounts the dialog.
+// The card's centring uses Tailwind's `translate` property, so `transform: scale()` here is safe.
 .r-dialog__overlay {
   background: color-mix(in srgb, #0b0820 55%, transparent);
   backdrop-filter: blur(3px);
+
+  &[data-state='open'] {
+    animation: r-dialog-fade-in 0.3s ease-out both;
+  }
+
+  &[data-state='closed'] {
+    animation: r-dialog-fade-out 0.2s ease-in both;
+  }
 }
 
 .r-dialog {
@@ -358,6 +372,16 @@ $ease: cubic-bezier(0.2, 0.7, 0.3, 1);
   color: var(--c-text, var(--ui-text));
   box-shadow: var(--glass-shadow, 0 24px 60px rgba(0, 0, 0, 0.18));
   overflow: hidden;
+  transform-origin: center;
+
+  // Starts behind (smaller, faded) and comes forward; leaves the same way it came
+  &[data-state='open'] {
+    animation: r-dialog-in 0.34s $ease-out both;
+  }
+
+  &[data-state='closed'] {
+    animation: r-dialog-out 0.2s ease-in both;
+  }
 
   // accent bar
   &::before {
@@ -569,6 +593,46 @@ $btn-colors: (
 
 .r-dialog__spin {
   animation: r-dialog-spin 0.8s linear infinite;
+}
+
+@keyframes r-dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes r-dialog-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes r-dialog-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes r-dialog-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 @keyframes r-dialog-spin {

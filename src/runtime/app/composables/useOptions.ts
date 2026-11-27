@@ -10,7 +10,7 @@ export default function useOptions(
   options?: HttpOptions
 ): HeaderResult | undefined {
   const { str, config } = helper();
-  const userCatch = useUserData().value;
+  const userCatch = useUserData();
   const locale = useCookie(str.langCode);
   const deviceId = getDeviceId();
   const lang = locale.value ?? "en";
@@ -21,17 +21,11 @@ export default function useOptions(
 
   if (!options?.isGlobal) {
     const val: any = useUserData().value;
-    authorization = `${val.token_type} ${val.access_token}`;
+    authorization = `${val.token_type} ${val.access_token ?? useCookie(str.accessTokenKey).value}`;
   } else {
     authorization = `basic ${config.basicKey}`;
-    // Prefer JWT from access_token cookie (CEREMONY_WEBAPP_NUXT pattern);
-    // fall back to basic key for other apps that don't use JWT cookies.
-    // const jwtToken = useCookie(str.accessTokenKey).value;
-    // authorization = jwtToken ? `${userCatch.token_type} ${jwtToken}` : `basic ${config.basicKey}`;
   }
-  // const jwtToken = useCookie(str.accessTokenKey).value;
-  // authorization = jwtToken ? `Bearer ${jwtToken}` : `basic ${config.basicKey}`;
-  let newHeader: any;
+  let newHeader:any;
 
   if (isNotEmpty(options?.headers)) {
     newHeader = options?.headers;
@@ -39,26 +33,41 @@ export default function useOptions(
   }
 
   // Map `body` → `data` so axios receives the payload correctly
-  const { body, ...restOptions } = options ?? {};
+  // const { body, ...restOptions } = options ?? {};
 
+  // options = {
+  //   headers: {
+  //     Authorization: authorization,
+  //     "Content-Type": body instanceof FormData ? undefined : "application/json",
+  //     Accept: "application/json, text/javascript, */*; q=0.01",
+  //     lang,
+  //     device_id: deviceId,
+  //     database: dbCookie.value,
+  //     ...newHeader,
+  //   },
+  //   ...restOptions,
+  //   ...(body !== undefined ? { data: body } : {}),
+  // };
   options = {
-    headers: {
-      Authorization: authorization,
-      "Content-Type": body instanceof FormData ? undefined : "application/json",
-      Accept: "application/json, text/javascript, */*; q=0.01",
-      lang,
-      device_id: deviceId,
-      database: dbCookie.value,
-      ...newHeader,
+    ...{
+      headers: {
+        ...{
+          Authorization: authorization,
+          "Content-Type": "application/json",
+          Accept: "application/json, text/javascript, */*; q=0.01",
+          lang,
+          rty_device_id: deviceId,
+          rty_database: dbCookie.value,
+        },
+        ...newHeader,
+      },
     },
-    ...restOptions,
-    ...(body !== undefined ? { data: body } : {}),
+    ...options,
   };
-
   // Remove undefined Content-Type so browser sets multipart boundary for FormData
-  if (body instanceof FormData) {
-    delete (options.headers as any)["Content-Type"];
-  }
+  // if (body instanceof FormData) {
+  //   delete (options.headers as any)["Content-Type"];
+  // }
 
   return { url: getUrl(url, options?.isWeb), options };
 }

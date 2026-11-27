@@ -17,54 +17,59 @@
 
     <!-- ── Header ── -->
     <template #header>
-      <slot name="header"
-        :close="closed"
-        :fullscreen="isFullscreen"
-        :toggle-fullscreen="toggleFullscreen"
-      >
-        <div v-if="dirty" class="rs__dirty-bar" aria-hidden="true" />
-        <div class="rs-header">
-          <div class="rs-header__left">
-            <RIcon v-if="icon" :name="[icon, 'rs-header__icon']" />
-            <div>
-              <h3 v-if="title" class="rs-header__title">{{ title }}</h3>
-              <p v-if="description" class="rs-header__desc">{{ description }}</p>
+      <div class="r-slider-header flex items-center justify-between w-full">
+        <div v-if="$slots.header" class="rs-header__custom">
+          <slot name="header" />
+        </div>
+        <slot v-else name="header"
+          :close="closed"
+          :fullscreen="isFullscreen"
+          :toggle-fullscreen="toggleFullscreen"
+        >
+          <div v-if="dirty" class="rs__dirty-bar" aria-hidden="true" />
+          <div class="rs-header">
+            <div class="rs-header__left">
+              <RIcon v-if="icon" :name="[icon, 'rs-header__icon']" />
+              <div>
+                <h3 v-if="title" class="rs-header__title">{{ title }}</h3>
+                <p v-if="description" class="rs-header__desc">{{ description }}</p>
+              </div>
+            </div>
+
+            <div class="rs__head-end">
+              <span v-if="dirty" class="rs__unsaved-badge" title="You have unsaved changes">
+                <i class="ri-edit-circle-line" aria-hidden="true" />
+                Unsaved
+              </span>
+
+              <button
+                v-if="expandable"
+                type="button"
+                class="rs-header__btn"
+                :aria-label="isFullscreen ? 'Exit full screen' : 'Full screen'"
+                @click="toggleFullscreen"
+              >
+                <i :class="isFullscreen ? 'ri-fullscreen-exit-line' : 'ri-fullscreen-line'" />
+              </button>
+
+              <button
+                type="button"
+                class="rs-header__btn"
+                aria-label="Close"
+                :disabled="preventClose"
+                @click="closed"
+              >
+                <i :class="closeIcon || 'ri-close-line'" />
+              </button>
             </div>
           </div>
-
-          <div class="rs__head-end">
-            <span v-if="dirty" class="rs__unsaved-badge" title="You have unsaved changes">
-              <i class="ri-edit-circle-line" aria-hidden="true" />
-              Unsaved
-            </span>
-
-            <button
-              v-if="expandable"
-              type="button"
-              class="rs-header__btn"
-              :aria-label="isFullscreen ? 'Exit full screen' : 'Full screen'"
-              @click="toggleFullscreen"
-            >
-              <i :class="isFullscreen ? 'ri-fullscreen-exit-line' : 'ri-fullscreen-line'" />
-            </button>
-
-            <button
-              type="button"
-              class="rs-header__btn"
-              aria-label="Close"
-              :disabled="preventClose"
-              @click="closed"
-            >
-              <i :class="closeIcon || 'ri-close-line'" />
-            </button>
-          </div>
-        </div>
-      </slot>
+        </slot>
+      </div>
     </template>
 
     <!-- ── Body (default slot) ── -->
     <template #body>
-      <div class="rs-body">
+      <div ref="bodyEl" class="rs-body" :class="{ 'is-scroll': hasScroll, 'is-scrolling': isScrolling }">
         <slot :close="closed" :fullscreen="isFullscreen" />
       </div>
     </template>
@@ -100,7 +105,7 @@ const props = defineProps({
   transition:   { type: Boolean, default: true },
   overlay:      { type: Boolean, default: true },
   modal:        { type: Boolean, default: true },
-  dismissible:  { type: Boolean, default: true },      // overlay click / Esc
+  noClose:      { type: Boolean, default: true },      // overlay click / Esc
   preventClose: { type: Boolean, default: false },     // blocks overlay, Esc AND the X button
   expandable:   { type: Boolean, default: false },     // adds a full-screen toggle to the header
   dirty:        { type: Boolean, default: false },     // blocks overlay/Esc close; X still works
@@ -112,9 +117,21 @@ const emit = defineEmits(['closed'])
 /* ── derived ── */
 const resolvedSide = computed(() => (screen.isMobile ? 'bottom' : props.side || 'right'))
 const isHorizontal = computed(() => resolvedSide.value === 'left' || resolvedSide.value === 'right')
-
 // NOTE: v4 USlideover has no `prevent-close` prop (v2 leftover) — it maps onto `dismissible`.
-const resolvedDismissible = computed(() => !props.dirty && !props.preventClose && props.dismissible)
+const resolvedDismissible = computed(() => props.noClose)
+// const resolvedDismissible = computed(() => !props.dirty && !props.preventClose && props.noClose)
+
+const bodyEl = ref(null)
+const hasScroll = ref(false)
+
+const checkScroll = () => {
+  const el = bodyEl.value
+  hasScroll.value = !!el && el.scrollHeight > el.clientHeight + 1
+}
+const { isScrolling } = useScroll(bodyEl, { idle: 700 })
+
+useResizeObserver(bodyEl, checkScroll)                                    // panel resize, fullscreen toggle
+useMutationObserver(bodyEl, checkScroll, { childList: true, subtree: true }) // content added or removed
 
 // CSS vars go on the content element itself — the panel is teleported to <body>, so a var
 // set on this component's root (v-bind() in CSS) can't be relied on to reach it.
@@ -183,6 +200,8 @@ watch(isOpen, (open, was) => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  border: 0 !important;
+  box-shadow: none; // removes the ring (the visible left line)
   background: var(--bg-c-card, var(--c-surface));
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
@@ -229,7 +248,8 @@ watch(isOpen, (open, was) => {
   width: 100%;
   min-height: 0;
   padding: 0;
-  border-bottom: 1px solid var(--c-border);
+  justify-content: start;
+  border-bottom: 0;
 }
 
 .rs-ui-body {
@@ -250,7 +270,7 @@ watch(isOpen, (open, was) => {
   flex-shrink: 0;
   width: 100%;
   padding: 0;
-  border-top: 1px solid var(--c-border);
+  // border-top: 1px solid var(--c-border);
 }
 
 /* ── dirty bar + unsaved badge ── */
@@ -295,37 +315,35 @@ watch(isOpen, (open, was) => {
   gap: var(--sp-3);
   width: 100%;
   min-height: 64px;
-  padding: 20px 15px !important;
+  padding: 10px 15px !important;
   font-family: var(--font-400);
 
-  &__left {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-3);
-    min-width: 0;
-  }
+  &__container { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
+  &__left      { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+  &__icon      { flex-shrink: 0; font-size: 20px; color: var(--c-accent); }
+  &__title     { margin: 0; font-size: .95rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  &__desc      { margin: 0; font-size: .78rem; color: var(--sub-color, var(--c-muted)); }
+  // &__icon {
+  //   flex-shrink: 0;
+  //   font-size: 20px;
+  //   color: var(--c-accent);
+  //   filter: drop-shadow(var(--glow-text));
+  // }
 
-  &__icon {
-    flex-shrink: 0;
-    font-size: 20px;
-    color: var(--c-accent);
-    filter: drop-shadow(var(--glow-text));
-  }
+  // &__title {
+  //   margin: 0;
+  //   font-size: 0.95rem;
+  //   font-weight: 600;
+  //   line-height: 1.3;
+  //   color: var(--c-text);
+  // }
 
-  &__title {
-    margin: 0;
-    font-size: 0.95rem;
-    font-weight: 600;
-    line-height: 1.3;
-    color: var(--c-text);
-  }
-
-  &__desc {
-    margin: 2px 0 0;
-    font-size: 0.78rem;
-    line-height: 1.4;
-    color: var(--c-muted);
-  }
+  // &__desc {
+  //   margin: 2px 0 0;
+  //   font-size: 0.78rem;
+  //   line-height: 1.4;
+  //   color: var(--c-muted);
+  // }
 
   // close + expand buttons
   &__btn {
@@ -352,6 +370,30 @@ watch(isOpen, (open, was) => {
 
     &:disabled { opacity: 0.4; cursor: not-allowed; }
   }
+
+  &__custom{
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 15px;
+
+    &__container{
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      gap:2px;
+    }
+
+    &__left{
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      gap:2px;
+    }
+
+    &__desc{
+      color: var(--sub-color);
+    }
+  }
 }
 
 /* ── body ── */
@@ -364,6 +406,29 @@ watch(isOpen, (open, was) => {
   scrollbar-gutter: stable; // no layout jump when the scrollbar appears
   scrollbar-width: thin;
   scrollbar-color: var(--color-w-b-3) transparent;
+  border-right: none;
+  &.is-scroll { padding-right: 10px; } // content sits flush against the scrollbar
+
+  @supports selector(::-webkit-scrollbar) {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+
+    &::-webkit-scrollbar { width: 5px; }
+    &::-webkit-scrollbar-track { background: transparent; }
+    &::-webkit-scrollbar-thumb {
+      background-color: transparent;
+      background-clip: content-box;
+      border: 1px solid transparent; // 6px pill
+      border-radius: 999px;
+      transition: background-color .3s ease;
+    }
+
+    // visible while scrolling or when grabbing the thumb, like macOS
+    &.is-scrolling::-webkit-scrollbar-thumb,
+    &::-webkit-scrollbar-thumb:hover {
+      background-color: color-mix(in srgb, var(--c-text) 35%, transparent);
+    }
 }
 
 /* ── footer ── */

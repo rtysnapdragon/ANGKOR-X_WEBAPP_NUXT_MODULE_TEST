@@ -88,7 +88,7 @@ watch(() => items.value, (n) => {
 <style lang="scss" scoped>
 .color-bg-content {
   .r-chip-container {
-    background-color: var(--bg-wrapper) !important;
+    background-color: var(--r-table-bg) !important;
   }
 }
 

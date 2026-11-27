@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import RDialog from '../RDialog.vue'
+import RDialog from '../ui/RDialog.vue'
 import RModal from '../RModal.vue'
 import RSlider from '../RSlider3.vue'
 import FloatingInput from '../input/FloatingInput.vue'

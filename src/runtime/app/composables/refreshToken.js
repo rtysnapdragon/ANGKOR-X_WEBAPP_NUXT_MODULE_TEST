@@ -1,6 +1,7 @@
-export const useRefreshToken = performRefreshToken;
 import { useUserData,useToast} from "#imports";
 import { useAuth } from './auth';
+
+export const useRefreshToken = performRefreshToken;
 let isRefreshing = false;
 
 async function performRefreshToken(force) {
@@ -12,16 +13,25 @@ async function performRefreshToken(force) {
 
   // Check expired
   try {
-    const userData = useUserData().value;
+    const userData = useUserData();
     // not data
-    if (!userData) return;
-
+    if (!userData.value) return;
     if (!force) {
-      const dif = rdate().diff(userData.created_at).seconds;
+      let dif;
+      try {
+        dif = rdate().diff(userData.value?.created_at).seconds;
+      } catch {
+        dif = Infinity;   // missing/corrupt created_at => age unknown => treat as expired
+      }
+      // dif = rdate().diff(userData.value?.created_at).seconds;
+      const expires_in = userData.value?.expires_in
       const difSeconds = Math.round(dif + 300);
-      const isExpired = difSeconds >= userData.expires_in;
-      useToast().add({title:"isExpired in refreshToken -- ",isExpired})
-      if (!isExpired) return;
+      const margin = Math.min(300, expires_in * 0.1)   // 6 s at 60 s lifetime    // never exceeds the token lifetime
+      const isExpired = dif + margin >= expires_in      // refresh at ~54 s
+
+      // const isExpired = !Number.isFinite(dif) || dif + margin >= expires_in
+      // const isExpired = difSeconds >= userData.value?.expires_in;
+      if (!isExpired) return; // Need to check with expires_in & expires_in flow between backend and frontend especially at backend
     }
 
     isRefreshing = true;
@@ -31,7 +41,20 @@ async function performRefreshToken(force) {
   }
 }
 
+/*
+2. The margin versus ACCESS_TOKEN_EXPIRE_MINUTES. The 300 only works if expires_in is comfortably above 300.
 
+ACCESS_TOKEN_EXPIRE_MINUTES	expires_in	Behaviour
+60	3600	refreshes at 3300 s elapsed (fine)
+15	900	refreshes at 600 s
+6	360	refreshes at 60 s
+≤ 5	≤ 300	always true, so every call refreshes
+
+dif         = 3289   // seconds since created_at
+difSeconds  = 3589   // dif + 300
+expires_in  = 3600
+isExpired   = 3589 >= 3600  → false
+ */
 
 // let refreshPromise = null;
 

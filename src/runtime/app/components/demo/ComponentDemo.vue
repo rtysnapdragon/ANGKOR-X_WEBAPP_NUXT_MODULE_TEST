@@ -45,9 +45,6 @@ import DemoTabs from './DemoTabs.vue' // explicit: Nuxt prefixes components in s
 // ─────────────────────────────────────────────────────────────
 const DEMO_GLOB = './**/*Demo.vue'
 const loaders = import.meta.glob(['./**/*Demo.vue', '!./ComponentDemo.vue'], { import: 'default' })
-console.log("import.meta.glob ------------------- ",import.meta.glob)
-console.log("DEMO_GLOB ------------------- ",DEMO_GLOB)
-console.log("loaders ------------------- ",loaders)
 // RSliderDemo -> r_slider_demo      forms/RInputDemo -> forms_r_input_demo
 function toSnakeCase(name) {
   return name

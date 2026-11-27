@@ -1,16 +1,19 @@
 <template>
   <RSlider
     v-model="show"
-    :ui="{
-      base: isNotEmpty(inForm?.width)
-        ? `max-w-[${inForm?.width}px]`
-        : `max-w-[320px]`,
-    }"
+    :ui="{ base: widthClass }"
     :class="inForm?.width"
+    :title="isNotEmpty(title)
+          ? title
+          : isUpdate
+          ? $t('update_form')
+          : $t('create_form')"
+    :description="description"
+    :icon="icon"
     @closed="closeForm"
-    prevent-close
   >
-    <template #header>
+  <!-- prevent-close -->
+    <!-- <template #header>
       {{
         isNotEmpty(title)
           ? title
@@ -18,7 +21,7 @@
           ? $t("update_form")
           : $t("create_form")
       }}
-    </template>
+    </template> -->
     <RFormBuilder
       v-model:data="dataUpdate"
       :inputs="inputs"
@@ -75,20 +78,20 @@
 </template>
 
 <script setup>
-const props = defineProps(["form", "inputs", "title", "tabs", "isClone","disabledUpdate"]);
+const props = defineProps(["form", "inputs", "title", "tabs", "isClone","disabledUpdate","description", "icon","noClose"]);
 const dataUpdate = defineModel("data");
 const isClone = computed(() => props.isClone ?? false);
 const disabledUpdate = computed(() => props.disabledUpdate ?? false);
-const isUpdate = computed(() =>
-  isClone.value === true ? false : isNotEmpty(dataUpdate.value)
-);
-// const isUpdate = computed(() => !isClone.value && props.isUpdate === true )
+const isUpdate = computed(() =>  isClone.value === true ? false : isNotEmpty(dataUpdate.value) );
 const show = defineModel("show");
 const loading = ref(false);
 const inForm = computed(() => props.form);
 const title = computed(() => props.title);
 const inputs = computed(() => props.inputs);
 const tabs = computed(() => props.tabs);
+const description = computed(() => props.description)
+const icon = computed(() => props.icon)
+const noClose = computed(() => props.noClose ?? true)
 const emit = defineEmits([
   "onSubmitted",
   "onCancel",
@@ -98,6 +101,27 @@ const emit = defineEmits([
   "onSuccess",
 ]);
 const refForm = ref();
+/*    :ui="{
+      base: isNotEmpty(inForm?.width)
+        ? `max-w-[${inForm?.width}px]`
+        : `max-w-[320px]`,
+    }"
+*/
+// FIX: `max-w-[${width}px]` was an interpolated class — Tailwind can't generate those at
+// build time, so the drawer width never applied. Every class below is a literal.
+const WIDTH_CLASSES = [
+  [320, "w-full max-w-[320px]"],
+  [420, "w-full max-w-[420px]"],
+  [520, "w-full max-w-[520px]"],
+  [640, "w-full max-w-[640px]"],
+  [760, "w-full max-w-[760px]"],
+  [920, "w-full max-w-[920px]"],
+];
+const widthClass = computed(() => {
+  const w = Number(props.width ?? inForm.value?.width) || 320;
+  return (WIDTH_CLASSES.find(([size]) => w <= size) ?? WIDTH_CLASSES.at(-1))[1];
+});
+
 defineExpose({
   jumpTo: (v) => refForm.value.jumpTo(v),
   disabledTab: (i, disabled) => refForm.value.disabledTab(i, disabled),

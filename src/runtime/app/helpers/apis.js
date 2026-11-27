@@ -20,6 +20,7 @@ const api = {
   addressVillages: (payload) => useHttp('/api/v1/address/villages', { method: 'POST', data: payload }),
   // Hierarchical localization endpoints with query param support
   localization: {
+    get: 'api/v1/address/get',
     countries: {
       list: 'api/v1/address/countries',
       // New: Get single country by Code (e.g., Cambodia only)
@@ -197,7 +198,7 @@ const api = {
     // },
 
   // ── USER ──
-  user: {
+  users: {
     getProfile: () => useHttp('/user/profile'),
     updateProfile: (data) => useHttp('/user/profile', { method: 'PUT', body: data }),
     updatePassword: (data) => useHttp('/user/password', { method: 'PUT', body: data }),
@@ -208,25 +209,27 @@ const api = {
     detail:'/api/v1/users/detail',
     update: '/api/v1/users/update',
     delete: '/api/v1/users/delete',
-    changePassword:'/api/v1/users/changePassword',
+    changePassword:'api/v1/users/profile/changePassword',
+    resetPassword:'/api/v1/users/resetPassword',
   },
-
   // ── USER PROFILE ──
   // Consumed by `app/stores/userProfile.js` through `helper().api`. Plain
   // strings only: the store passes them straight to `useHttp`, which supplies
   // the auth headers. `userInfo` / `userUpdate` / the change* endpoints are
   // POST, the signature endpoints are GET.
-  userInfo: '/api/v1/user/profile/info',
-  userUpdate: '/api/v1/user/profile/update',
-  userInfoChangePhone: '/api/v1/user/profile/changePhone',
-  userChangeEmail: '/api/v1/user/profile/changeEmail',
-  userChangePassword: '/api/v1/user/profile/changePassword',
-  userAvatar: '/api/v1/user/profile/avatar',
-  // Addresses (1:N) bound to the Cambodian catalogue — POST only.
-  userAddress: '/api/v1/user/profile/address',
-  userAddressSave: '/api/v1/user/profile/address/save',
-  userAddressDelete: '/api/v1/user/profile/address/delete',
-  userAddressSetDefault: '/api/v1/user/profile/address/setDefault',
+  userProfile:{
+    userInfo: '/api/v1/user/profile/info',
+    userUpdate: '/api/v1/user/profile/update',
+    userInfoChangePhone: '/api/v1/user/profile/changePhone',
+    userChangeEmail: '/api/v1/user/profile/changeEmail',
+    userChangePassword: '/api/v1/user/profile/changePassword',
+    userAvatar: '/api/v1/user/profile/avatar',
+    // Addresses (1:N) bound to the Cambodian catalogue — POST only.
+    userAddress: '/api/v1/user/profile/address',
+    userAddressSave: '/api/v1/user/profile/address/save',
+    userAddressDelete: '/api/v1/user/profile/address/delete',
+    userAddressSetDefault: '/api/v1/user/profile/address/setDefault',
+  },
   profile: {
     signature: {
       list: '/api/v1/employee/get_signature',
@@ -336,6 +339,10 @@ const api = {
     permissionMatrix: 'api/v1/rbac/permissions/matrix',
     roleUsers: 'api/v1/rbac/permissions/users',
     sync: 'api/v1/rbac/sync',
+
+    getPermissionCatalog: '/api/v1/rbac/permissions/catalog/get', //POST // { UserId: userId }
+    getUserAccess:'api/v1/rbac/users/permissions/detail/get', // POST // { UserId: userId }),
+    saveAccess: '/api/v1/rbac/users/access/update' // POST // { UserId: userId, Roles: roles, Permissions: permissions }),
   },
 
   // ── MESSAGING ──

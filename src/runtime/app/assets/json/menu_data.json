@@ -9,7 +9,8 @@
         "id": "dashboard",
         "title": "dashboard",
         "icon": "<i class='ri-line-chart-line'></i>",
-        "href": "/dashboard"
+        "href": "/dashboard",
+        "permission": "DASHBOARD"
       },
       {
         "id": "apps",
@@ -30,6 +31,7 @@
         "title":"file_system",
         "icon":"<i class='ri-file-list-3-line'></i>",
         "href":"/file_system",
+        "permission":"FILE_SYSTEM",
         "children": [
           { "key": "explorer", "title": "explorer", "color":"#0b3558", "to": "/file_system/explorer" },
           { "key": "overview", "title": "overview", "color":"#0b3558", "to": "/file_system/overview" }
@@ -40,13 +42,15 @@
         "id":"nav_cloud_storage",
         "title":"cloud_storage",
         "icon":"<i class='ri-file-cloud-line'></i>",
-        "href":"/cloud_storage"
+        "href":"/cloud_storage",
+        "permission":"CLOUD_STORAGE"
       },
       {
         "id":"nav_media",
         "title":"media",
         "icon":"<i class='ri-file-shield-2-line'></i>",
-        "href":"/media"
+        "href":"/media",
+        "permission":"MEDIA"
       }
     ]
   },
@@ -65,8 +69,7 @@
         "children": [
           { "key": "author", "title": "author", "color":"#0b3558", "to": "/novel_setup/authors" },
           { "key": "genres", "title": "genres", "color":"#0b3558", "to": "/novel_setup/genres" },
-          { "key": "novel", "title": "novel", "color":"#0b3558", "to": "/novel_setup/novel" },
-          { "key": "volume", "title": "volume", "color":"#0b3558", "to": "/novel_setup/volumes" }
+          { "key": "novel", "title": "novel", "color":"#0b3558", "to": "/novel_setup/novel" }
         ]
       },
       {
@@ -76,7 +79,7 @@
         "color": "#1E88E5",
         "icon": "<i class='ri-article-line'></i>",
         "href": "/forum",
-        "permission": "cms.pages.list"
+        "permission": "FORUM"
       },
       {
         "id": "content_pages",
@@ -85,7 +88,7 @@
         "color": "#1E88E5",
         "icon": "<i class='ri-pages-line'></i>",
         "href": "/pages",
-        "permission": "cms.pages.list"
+        "permission": "PAGE"
       },
       {
         "id": "content_menus",
@@ -94,7 +97,7 @@
         "color": "#1E88E5",
         "icon": "<i class='ri-dropdown-list'></i>",
         "href": "/menus",
-        "permission": "cms.menus.list"
+        "permission": "MENUS"
       },
       {
         "id": "content_menu_items",
@@ -103,7 +106,7 @@
         "color": "#1E88E5",
         "icon": "<i class='ri-menu-add-fill'></i>",
         "href": "/menus/items",
-        "permission": "cms.menu_items.list"
+        "permission": "MENU_ITEMS"
       },
       {
         "id": "content_banners",
@@ -112,7 +115,7 @@
         "color": "#1E88E5",
         "icon": "<i class='ri-signpost-line'></i>",
         "href": "/banners",
-        "permission": "cms.banners.list"
+        "permission": "BANNERS"
       },
       {
         "id": "content_announcements",
@@ -121,7 +124,7 @@
         "color": "#1E88E5",
         "icon": "<i class='ri-alert-line'></i>",
         "href": "/announcements",
-        "permission": "cms.announcements.list"
+        "permission": "ANNOUNCEMENTS"
       },
       {
         "id": "content_revisions",
@@ -130,7 +133,7 @@
         "color": "#1E88E5",
         "icon": "<i class='ri-file-history-line'></i>",
         "href": "/revisions",
-        "permission": "cms.revisions.list"
+        "permission": "REVISIONS"
       },
       {
         "id": "content_translations",
@@ -139,7 +142,7 @@
         "color": "#1E88E5",
         "icon": "<i class='ri-translate-ai'></i>",
         "href": "/translations",
-        "permission": "cms.translations.list"
+        "permission": "TRANSLATIONS"
       }
     ]
   },
@@ -148,7 +151,7 @@
     "icon": "<i class='ri-user-3-line'></i>",
     "menu": [
       {
-        "permission": "admin.users.list",
+        "permission": "USER_MANAGEMENT",
         "color": "#F15BB5",
         "id": "nav_user_management",
         "title": "user_management",
@@ -156,11 +159,27 @@
         "href": "/user_management"
       },
       {
-        "permission": ["admin.roles.list", "admin.permissions.list"],
+        "permission": "USER_GROUP",
         "id": "nav_group_management",
         "title": "group_management",
         "icon": "<i class='ri-team-line'></i>",
         "href": "/group_management"
+      },
+      {
+        "permission": "USER_OAUTH",
+        "color": "#F15BB5",
+        "id": "nav_user_oauth",
+        "title": "user_oauth",
+        "icon": "<i class='ri-user-5-fill'></i>",
+        "href": "/user_oauth"
+      },
+      {
+        "permission": "USER_WEB",
+        "color": "#F15BB5",
+        "id": "nav_user_web",
+        "title": "user_web",
+        "icon": "<i class='ri-user-voice-line'></i>",
+        "href": "/user_web"
       }
     ]
   },
@@ -188,16 +207,18 @@
         "color": "#3F99FF",
         "title": "profile",
         "icon": "<i class='ri-admin-line'></i>",
-        "href": "/profile"
+        "href": "/profile",
+        "permission": "PROFILE"
       },
       {
         "color": "#3F99FF",
         "title": "profile_information",
         "icon": "<i class='ri-user-location-line'></i>",
-        "href": "/profile_info"
+        "href": "/profile_info",
+        "permission": "PROFILE_INFO"
       },
       {
-        "permission": "admin.databases.list",
+        "permission": "DATABASE",
         "color": "#3F99FF",
         "title": "databases",
         "icon": "<i class='ri-database-2-line'></i>",
@@ -207,24 +228,25 @@
         "color": "#3F99FF",
         "title": "localization",
         "icon": "<i class='ri-map-pin-5-line'></i>",
-        "href": "/localization"
+        "href": "/localization",
+        "permission": "LOCALIZATION"
       },
       {
-        "permission": "admin.permissions.list",
         "color": "#3F99FF",
         "title": "permissions",
         "icon": "<i class='ri-shield-line'></i>",
-        "href": "/permissions"
+        "href": "/permissions",
+        "permission": "PERMISSIONS"
       },
       {
-        "permission": "admin.roles.list",
+        "permission": "ROLES",
         "color": "#3F99FF",
         "title": "role",
         "icon": "<i class='ri-door-lock-line'></i>",
         "href": "/roles"
       },
       {
-        "permission": "admin.audit_logs.list",
+        "permission": "AUDIT_LOGS",
         "color": "#3F99FF",
         "title": "audit_logs",
         "icon": "<i class='ri-safe-line'></i>",
@@ -280,7 +302,8 @@
         "title": "plans",
         "color": "#3F99FF",
         "icon": "<i class='ri-price-tag-3-line'></i>",
-        "href": "/plans"
+        "href": "/plans",
+        "permission": "PLANS"
       },
       {
         "id": "nav_subscriptions",
@@ -288,7 +311,8 @@
         "title": "subscriptions",
         "color": "#3F99FF",
         "icon": "<i class='ri-repeat-line'></i>",
-        "href": "/subscriptions"
+        "href": "/subscriptions",
+        "permission": "SUBSCRIPTIONS"
       },
       {
         "id": "nav_subscription_orders",
@@ -296,7 +320,8 @@
         "title": "subscription_orders",
         "color": "#3F99FF",
         "icon": "<i class='ri-shopping-cart-line'></i>",
-        "href": "/subscription_orders"
+        "href": "/subscription_orders",
+        "permission": "SUBSCRIPTION_ORDERS"
       },
       {
         "id": "nav_billing",
@@ -304,7 +329,8 @@
         "title": "billing",
         "color": "#3F99FF",
         "icon": "<i class='ri-bill-line'></i>",
-        "href": "/billing"
+        "href": "/billing",
+        "permission": "BILLING"
       },
       {
         "id": "nav_payments",
@@ -312,7 +338,8 @@
         "title": "payments",
         "color": "#3F99FF",
         "icon": "<i class='ri-wallet-3-line'></i>",
-        "href": "/payments"
+        "href": "/payments",
+        "permission": "PAYMENTS"
       },
       {
         "id": "nav_invoices",
@@ -320,7 +347,8 @@
         "title": "invoices",
         "color": "#3F99FF",
         "icon": "<i class='ri-file-list-3-line'></i>",
-        "href": "/invoices"
+        "href": "/invoices",
+        "permission": "INVOICES"
       },
       {
         "id": "nav_discounts",
@@ -328,7 +356,8 @@
         "title": "discounts",
         "color": "#3F99FF",
         "icon": "<i class='ri-coupon-3-line'></i>",
-        "href": "/discounts"
+        "href": "/discounts",
+        "permission": "DISCOUNTS"
       },
       {
         "id": "nav_transactions",
@@ -336,7 +365,22 @@
         "title": "transactions",
         "color": "#3F99FF",
         "icon": "<i class='ri-exchange-dollar-line'></i>",
-        "href": "/transactions"
+        "href": "/transactions",
+        "permission":"TRANSACTIONS"
+      }
+    ]
+  },
+    {
+    "title": "plans_and_subscriptions",
+    "icon": "<i class='ri-codepen-line'></i>",
+    "menu": [
+      {
+        "id": "demo",
+        "key": "demo",
+        "title": "demo",
+        "color": "#3F99FF",
+        "icon": "<i class='ri-folders-line'></i>",
+        "href": "/demo"
       }
     ]
   }

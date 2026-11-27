@@ -47,7 +47,7 @@ const props = defineProps(["class"]);
   height: calc(100dvh - 70px);
 
   // Detect RContent inside RWrapperPage
-  &:has(.rty-content) { //:has(.rty-content) detects a descendant, including nested components.
+  &:has(.r-content) { //:has(.r-content) detects a descendant, including nested components.
     padding-left: 0;
     padding-right: 0;
   }
@@ -59,7 +59,7 @@ const props = defineProps(["class"]);
     grid-gap: 12px !important;
     height: calc(100dvh - 114px) !important;
 
-    &:has(.rty-content) {
+    &:has(.r-content) {
       padding-left: 0;
       padding-right: 0;
     }
@@ -67,7 +67,7 @@ const props = defineProps(["class"]);
 }
 
 
-// .r-wrapper-page:has(> .rty-content) { //Alternative: If you want to detect only direct children
+// .r-wrapper-page:has(> .r-content) { //Alternative: If you want to detect only direct children
 //   padding-left: 0;
 //   padding-right: 0;
 // }

@@ -99,7 +99,7 @@ const desc = computed(() => {
     .body { fill: color-mix(in srgb, currentColor 6%, transparent); stroke: currentColor; stroke-opacity: 0.35; stroke-width: 2; }
     .ring { stroke: currentColor; stroke-opacity: 0.35; stroke-width: 2; }
     .top  { fill: color-mix(in srgb, var(--color-primary) 22%, var(--bg-wrapper)); stroke: currentColor; stroke-opacity: 0.45; stroke-width: 2; }
-    .badge { fill: var(--color-primary); stroke: var(--bg-wrapper); stroke-width: 3; }
+    .badge { fill: var(--color-w-b-2); stroke: var(--bg-wrapper); stroke-width: 3; }
     .badge-icon { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; }
   .title { margin: 0; font-size: 14px; font-weight: 600; }
   .desc { margin: 0; font-size: 12px; color: var(--color-w-b-2); }

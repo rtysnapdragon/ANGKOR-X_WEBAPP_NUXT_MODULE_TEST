@@ -1,18 +1,24 @@
 <template>
   <fieldset
     class="r-checkboxes"
-    :class="[`r-checkboxes--${orientation}`, `r-checkboxes--${variant}`, { 'r-checkboxes--border': isBorder }]"
+    :class="[
+      `r-checkboxes--${orientation}`,
+      `r-checkboxes--${variant}`,
+      { 'r-checkboxes--border': isBorder },
+      ui.root,
+    ]"
     :disabled="disabled"
   >
-    <legend v-if="legend || $slots.legend" class="r-checkboxes__legend">
+    <legend v-if="legend || $slots.legend" class="r-checkboxes__legend" :class="ui.legend">
       <slot name="legend">{{ legend }}</slot>
       <span v-if="required" class="r-checkboxes__required" aria-hidden="true">*</span>
     </legend>
 
-    <div class="r-checkboxes__grid" :style="gridStyle">
+    <div class="r-checkboxes__grid" :class="ui.grid" :style="gridStyle">
       <RCheckbox
         v-for="(it, i) in normalized"
-        :key="`${it.value ?? i}`"
+        :key="typeof it.value === 'object' ? i : `${it.value}`"
+        :class="ui.item"
         :model-value="isSelected(it.value)"
         :value="it.value"
         :label="it.label"
@@ -20,6 +26,7 @@
         :name="name"
         :size="size"
         :variant="variant"
+        :indicator="indicator"
         :nowrap="nowrap"
         :disabled="disabled || it.disabled"
         @update:model-value="toggle(it, $event)"
@@ -36,8 +43,10 @@ import { computed } from 'vue'
 import RCheckbox from './RCheckbox.vue'
 
 /**
- * Like Nuxt UI's UCheckboxGroup. v-model is an array of item *values*.
- * items: primitives, or objects { value, label, description, disabled } (keys configurable).
+ * Checkbox group, same API shape as Nuxt UI's UCheckboxGroup.
+ * v-model is an array of item *values*.
+ * Items are primitives or objects: { value, label, description, disabled } (keys are configurable).
+ * Default layout is a responsive grid; each cell is `box + label` on one line (ellipsis).
  */
 const model = defineModel({ default: () => [] })
 const emit = defineEmits(['change'])
@@ -52,14 +61,17 @@ const props = defineProps({
   name: { type: String, default: undefined },
   required: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
-  orientation: { type: String, default: 'horizontal', validator: (v) => ['horizontal', 'vertical'].includes(v) }, // horizontal = grid
+  // horizontal (default) = responsive grid, vertical = one column
+  orientation: { type: String, default: 'horizontal', validator: (v) => ['horizontal', 'vertical'].includes(v) },
   variant: { type: String, default: 'list', validator: (v) => ['list', 'card'].includes(v) },
+  indicator: { type: String, default: 'start', validator: (v) => ['start', 'end'].includes(v) },
   size: { type: String, default: 'md', validator: (v) => ['sm', 'md', 'lg'].includes(v) },
   columns: { type: [Number, String], default: undefined }, // 3 → 3 equal columns, or any grid-template-columns
-  minItemWidth: { type: [Number, String], default: 160 }, // auto-fill column minimum
+  minItemWidth: { type: [Number, String], default: 150 }, // smallest grid column
   gap: { type: String, default: undefined }, // CSS gap, e.g. "10px 16px"
-  nowrap: { type: Boolean, default: true }, // box + label on one line (ellipsis)
+  nowrap: { type: Boolean, default: true }, // box + label stay on one line
   isBorder: { type: Boolean, default: true },
+  ui: { type: Object, default: () => ({}) }, // { root, legend, grid, item } extra classes
 })
 
 const normalized = computed(() =>
@@ -103,32 +115,38 @@ const slotProps = (it) => ({ item: it.raw, value: it.value, label: it.label, che
 
 <style lang="scss">
 .r-checkboxes {
-  min-inline-size: 0;
+  min-inline-size: 0; // fieldsets default to min-content width
   margin: 0;
   padding: 0;
   border: 0;
 
-  &__legend { padding: 0; margin-bottom: 8px; font-size: 12px; font-weight: 600; color: var(--color-w-b-2); }
+  &__legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-w-b-2);
+  }
   &__required { margin-left: 3px; color: var(--c-danger, #dc2626); }
 
   // default: responsive grid, every column at least --rcb-min wide
   &__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(var(--rcb-min, 160px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(var(--rcb-min, 150px), 1fr));
     gap: var(--rcb-gap, 10px 16px);
     align-items: start;
   }
-
   &--vertical &__grid { grid-template-columns: minmax(0, 1fr); }
 
   &--border {
-    padding: 8px 12px 12px;
+    padding: 4px 12px 12px;
     border: 1px solid var(--color-w-b-4);
     border-radius: 10px;
   }
+  // legend sits on the border line
   &--border &__legend { margin-bottom: 0; padding: 0 6px; }
 
-  // list: only the box + label are clickable, not the empty grid cell
+  // list: only box + label are clickable, not the empty rest of the grid cell
   &--list .r-checkbox { justify-self: start; }
 }
 </style>

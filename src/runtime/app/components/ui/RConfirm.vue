@@ -1,84 +1,91 @@
 <template>
   <Teleport to="body">
-  <Transition name="r-confirm">
-    <div v-if="!!confirmStore.data" class="r-confirm" @click.stop @pointerdown.stop @keydown.esc="!confirmStore.data?.persistent && onCancel()">
-      <!-- persistent=true means overlay click must NOT close the dialog -->
-      <div class="r-confirm__overlay" aria-hidden="true" @keydown.esc="!confirmStore.data?.persistent && onCancel()" />
-      <div class="r-confirm__wrapper" @pointerdown.stop @click.stop>
-        <div class="r-confirm__card" role="dialog" aria-modal="true" :aria-labelledby="title ? 'r-confirm-title' : undefined" @click.stop @pointerdown.stop>
+    <!-- `fade` mode: .fade-enter-active / .fade-leave-active run keyframes on the root and on the card.
+         Explicit durations so Vue never ends the transition early on a child's animationend. -->
+    <Transition name="fade" :duration="{ enter: 340, leave: 220 }">
+      <div
+        v-if="!!confirmStore.data"
+        class="r-confirm"
+        @click.stop
+        @pointerdown.stop
+        @keydown.esc="!confirmStore.data?.persistent && onCancel()"
+      >
+        <!-- persistent=true means Esc must NOT close the dialog -->
+        <div class="r-confirm__overlay" aria-hidden="true" />
 
-          <!-- Icon -->
-          <!-- <div
-            class="r-confirm__icon"
-            :class="typeClasses.iconBg"
-          >
-            <i
-              :class="[typeIcon, typeClasses.iconText]"
-              class="r-confirm__icon-svg"
-            />
-          </div> -->
-
-          <!-- <span class="text-2xl font-semibold text-[var(--txt-primary)]">{{ tr('common.confirm') }}</span> -->
-
-          <!-- Warning -->
+        <div class="r-confirm__content" @pointerdown.stop @click.stop>
           <div
-            v-if="type === 'delete'"
-            class="r-confirm__warning"
+            ref="cardRef"
+            class="r-confirm__card"
+            role="dialog"
+            aria-modal="true"
+            tabindex="-1"
+            :aria-labelledby="title ? 'r-confirm-title' : undefined"
+            @click.stop
+            @pointerdown.stop
           >
-            <i class="ri-error-warning-fill" />
+            <button
+              v-if="confirmStore?.data?.closable"
+              type="button"
+              class="r-confirm__close"
+              :aria-label="$t('cancel')"
+              :disabled="confirmStore.loading"
+              @click.stop="onCancel"
+            >
+              <i class="ri-close-line" />
+            </button>
 
-            <!-- <h4 v-if="description && type === 'delete'" >{{ description }}</h4> -->
-            <div v-if="type === 'delete'">
-              <h4>{{ tBy({en:'This action cannot be undone', km:'សកម្មភាពនេះមិនអាចបកប្រែវិញបានទេ' }) }}</h4>
-              <p>
-                {{ tBy({en:'Deleting this record will permanently remove all associated data.',
-                  km:'ការលុបបំបាត់កំណត់ត្រានេះនឹងលុបចោលទាំងស្រុងនូវទិន្នន័យទាំងអស់ដែលទាក់ង។'
-                }) }}
-              </p>
+            <!-- Body: title, message, then whatever description the caller passes (string / VNode / component) -->
+            <div class="r-confirm__body">
+              <h3 v-if="title" id="r-confirm-title" v-html="$t(`${type}`) ?? title" class="r-confirm__title" />
+
+              <p v-if="message" v-html="message" class="r-confirm__message" />
+
+              <div v-if="description" class="r-confirm__description r-confirm__extra">
+                <!-- String -->
+                <span v-if="typeof description === 'string'" v-html="description" />
+
+                <!-- Vue VNode -->
+                <component :is="description" v-else-if="isVNode(description)" />
+
+                <!-- Vue Component -->
+                <component :is="description" v-else-if="typeof description === 'object'" />
+              </div>
+
+              <!-- Component with props -->
+              <component
+                :is="confirmStore.data.descriptionComponent"
+                v-if="confirmStore.data?.descriptionComponent"
+                v-bind="confirmStore.data.descriptionProps || {}"
+              />
             </div>
-          </div>
 
-          <!-- Content -->
-          <div class="r-confirm__content">
-            <!-- <h3 v-if="title" class="r-confirm__title">
-              {{ title }}
-            </h3> -->
-            <h3 v-if="title" v-html="$t(`${type}`)  ?? title" class="r-confirm__title"> </h3>
-
-            <p v-if="message" v-html="message" class="r-confirm__description" />
-
-            <!-- Description rendering -->
-            <div v-if="description" class="r-confirm__description">
-              <!-- String -->
-              <span v-if="typeof description === 'string'" v-html="description" />
-
-              <!-- Vue VNode -->
-              <component v-else-if="isVNode(description)" :is="description" />
-              <!-- <div v-if="description" class="r-confirm__description">
-                <DescriptionRenderer :content="description" />
-              </div> -->
-
-              <!-- Vue Component -->
-              <component v-else-if="typeof description === 'object'" :is="description" />
+            <!-- Actions -->
+            <div class="r-confirm__actions">
+              <RBtn
+                type="cancel"
+                :label="$t('cancel')"
+                size="s"
+                variant="solid"
+                :no-icon="true"
+                :disabled="confirmStore.loading"
+                @click.stop="onCancel"
+              />
+              <RBtn
+                :type="type"
+                :icon="type"
+                :label="labelBtnConfirm"
+                size="s"
+                :variant="confirmStore.loading ? 'outline' : 'solid'"
+                :no-icon="!confirmStore.loading"
+                :loading="confirmStore.loading"
+                @click.stop="onConfirm"
+              />
             </div>
-
-            <!-- Component with props -->
-            <component
-              v-if="confirmStore.data?.descriptionComponent"
-              :is="confirmStore.data.descriptionComponent"
-              v-bind="confirmStore.data.descriptionProps || {}"
-            />
-          </div>
-
-          <!-- Actions -->
-          <div class="r-confirm__actions">
-            <RBtn type="cancel" :label="$t('cancel')" size="s" variant="solid" :noIcon="true" :disabled="confirmStore.loading"  @click.stop="onCancel"/>
-            <RBtn :type="type" :icon="type" :label="labelBtnConfirm" size="s" :variant="confirmStore.loading ? 'ghost' : 'solid'" :noIcon="!confirmStore.loading" :loading="confirmStore.loading" @click.stop="onConfirm" />
           </div>
         </div>
       </div>
-    </div>
-  </Transition>
+    </Transition>
   </Teleport>
   <!--
 EX
@@ -98,8 +105,7 @@ confirm.show({
 </template>
 
 <script setup>
-import { h, isVNode,computed ,defineComponent,onBeforeUnmount } from 'vue'
-import { storeToRefs } from 'pinia';
+import { h, isVNode, computed, defineComponent, onBeforeUnmount, nextTick } from 'vue'
 import { useConfirmStore } from '../../stores/confirm'
 const confirmStore = useConfirmStore();
 
@@ -149,7 +155,7 @@ const DescriptionRenderer = defineComponent({
 })
 // const title = computed(() => confirmStore.data?.title ?? "");
 // const description = computed(() => confirmStore.data?.description ?? "");
-// const confirmText = computed(() => confirmStore.data?.confirmText ?? "Confirm");
+const confirmText = computed(() => confirmStore.data?.confirmText ?? "Confirm");
 // const cancelText = computed(() => confirmStore.data?.cancelText ?? "Cancel");
 // const type = computed(() => confirmStore.data?.type ?? "confirm");
 const { t } = useI18n()
@@ -255,6 +261,17 @@ watch(
     }
   },
   { immediate: true }
+)
+
+// Move focus into the dialog when it opens so Esc works and keyboard users land inside it
+const cardRef = ref(null)
+watch(
+  () => !!confirmStore.data,
+  async (isOpen) => {
+    if (!isOpen) return
+    await nextTick()
+    cardRef.value?.focus({ preventScroll: true })
+  }
 )
 
 onBeforeUnmount(() => {
@@ -433,12 +450,17 @@ async function onCancel() {
 </script>
 
 <style lang="scss" scoped>
+// ClickUp-style motion: a fast start with a long, soft landing on the way in, and a quicker,
+// plainer exit so the UI never feels like it is making you wait.
+$ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+$ease-in: cubic-bezier(0.4, 0, 1, 1);
+
 .r-confirm {
   position: fixed;
   inset: 0;
   z-index: 2147483647;
 
-    // Block all pointer interactions with background elements.
+  // Block all pointer interactions with background elements.
   isolation: isolate;
   pointer-events: auto;
 
@@ -446,18 +468,17 @@ async function onCancel() {
     position: absolute;
     inset: 0;
     z-index: 0;
-    background: rgba(17, 24, 39, 0.55);
+    background: rgba(9, 11, 17, 0.55);
     backdrop-filter: blur(3px);
   }
 
-  &__wrapper {
+  // Centering layer. Clicks pass through it; only the card takes pointer events.
+  &__content {
     position: relative;
     z-index: 1;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     min-height: 100dvh;
     padding: 1rem;
     pointer-events: none;
@@ -467,161 +488,171 @@ async function onCancel() {
     position: relative;
     z-index: 2;
     width: 100%;
-    max-width: 460px;
-    padding: 1.5rem;
-
-    background: var(--bg-c-card);
-    color: var(--c-text);
-    border-radius: 1rem;
-
-    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
-    // box-shadow: 0 25px 50px -12px rgb(0 0 0 / 25%);
-
+    max-width: 440px;
+    padding: 1.25rem 1.375rem 1.125rem;
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
 
+    background: var(--bg-c-card);
+    color: var(--c-text);
+    // border: 1px solid color-mix(in srgb, var(--c-border) 70%, transparent);
+    border-radius: 1rem;
+    box-shadow:
+      0 24px 64px -16px rgba(0, 0, 0, 0.5),
+      0 2px 6px rgba(0, 0, 0, 0.2);
+    transform-origin: center;
+
     // Allow interactions inside the dialog.
     pointer-events: auto;
+    outline: none;
   }
 
-  &__icon {
-    width: 56px;
-    height: 56px;
+  &__close {
+    position: absolute;
+    top: 0.875rem;
+    right: 0.875rem;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--c-muted);
+    font-size: 1.125rem;
+    cursor: pointer;
+    transition:
+      background 0.15s ease,
+      color 0.15s ease,
+      transform 0.15s ease;
 
-    margin-inline: auto;
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--c-text) 10%, transparent);
+      color: var(--c-text);
+    }
 
-    border-radius: 999px;
+    &:active:not(:disabled) {
+      transform: scale(0.92);
+    }
 
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent, #4f63d2);
+      outline-offset: 2px;
+    }
+  }
+
+  &__body {
     display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  &__icon-svg {
-    font-size: 1.75rem;
-  }
-
-  &__content {
-    text-align: center;
+    flex-direction: column;
+    gap: 0.5rem;
+    // padding-right: 2rem; // room for the close button
+    text-align: left;
   }
 
   &__title {
-    font-family: var(--font-400);
-    font-size: 1.125rem;
-    font-weight: 900;
+    font-family: var(--font-600);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.3;
     color: var(--c-text);
+  }
+
+  &__message {
+    font-family: var(--font-400);
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--color-w-b-2);
   }
 
   &__description {
     font-family: var(--font-400);
-    margin-top: 0.5rem;
     font-size: 0.875rem;
+    line-height: 1.55;
     color: var(--c-muted);
-    line-height: 1.5;
   }
 
-  &__warning {
-    display: flex;
-    gap: 0.75rem;
-
-    padding: 1rem;
-
-    border: 1px solid var(--c-border);
-    background: var(--c-surface);
-    border-radius: 0.75rem;
-
-    i {
-      font-size: 1.125rem;
-      color: #dc2626;
-      flex-shrink: 0;
-    }
-
-    h4 {
-      font-family: var(--font-400);
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: var(--r-c-red, #991b1b);
-    }
-
-    p {
-      font-family: var(--font-400);
-      margin-top: 0.25rem;
-      font-size: 0.8125rem;
-      color: var(--color-w-b-3, #b91c1c);
-      line-height: 1.5;
-    }
+  &__extra {
+    margin-top: 0.25rem; // breathing room above a caller-supplied VNode (e.g. a checkbox row)
   }
 
   &__actions {
     display: flex;
     flex-direction: row;
-    gap: 0.50rem;
-    align-items: end;
-    justify-content: end;
-    white-space: nowrap !important;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    white-space: nowrap;
   }
 
-  &__btn {
-    flex: 1;
+  // ── fade mode ───────────────────────────────────────────────
+  // Classes land on this root element. The root fades (overlay + card together) and the card
+  // comes forward from the back (scale up) on top, so the card lands a beat after the backdrop.
+  &.fade-enter-active {
+    animation: s_wrapper 0.3s ease-out both;
 
-    &--cancel {
-      background: white;
+    .r-confirm__card {
+      animation: s_confirm 0.34s $ease-out both;
+    }
+  }
+
+  &.fade-leave-active {
+    animation: h_wrapper 0.2s ease-in both;
+
+    .r-confirm__card {
+      animation: h_confirm 0.2s $ease-in both;
     }
   }
 }
 
-.r-confirm__description{
-  font-family: var(--font-400);
-}
-/* Color Variants */
-.bg-green {
-  background: #dcfce7;
-}
-.text-green {
-  color: #16a34a;
+@keyframes s_wrapper {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
-.bg-red {
-  background: #fee2e2;
-}
-.text-red {
-  color: #dc2626;
+@keyframes s_confirm {
+  // Starts "behind" (smaller, faded) and comes forward to full size: no vertical movement
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
-.bg-yellow {
-  background: #fef9c3;
-}
-.text-yellow {
-  color: #ca8a04;
+@keyframes h_wrapper {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
 }
 
-.bg-blue {
-  background: #dbeafe;
-}
-.text-blue {
-  color: #2563eb;
-}
+@keyframes h_confirm {
+  // Recedes back the way it came
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
 
-.bg-indigo {
-  background: #e0e7ff;
-}
-.text-indigo {
-  color: #4f46e5;
-}
-
-/* Animation */
-.r-confirm-enter-active,
-.r-confirm-leave-active {
-  transition: all 0.2s ease;
-}
-
-.r-confirm-enter-from,
-.r-confirm-leave-to {
-  opacity: 0;
-
-  .r-confirm__card {
-    transform: scale(0.95);
+  to {
+    opacity: 0;
+    transform: scale(0.94);
   }
 }
 </style>

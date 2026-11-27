@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="group-btn-icons">
-      <RTooltip :is-popper="true" v-if="actionsDefault.length > 0" v-for="action in copyWith(actionsDefault)"
+      <RTooltip v-if="actionsDefault.length > 0" v-for="action in copyWith(actionsDefault)"
         :text="action?.label" :is-global="action?.disabled" :placement="action?.placement">
         <button v-if="
           showIfAllowed(

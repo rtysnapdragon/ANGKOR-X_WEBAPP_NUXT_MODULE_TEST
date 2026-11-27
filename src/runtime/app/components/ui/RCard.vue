@@ -58,9 +58,8 @@ function onClick(event: Event) {
 </template>
 
 <style lang="scss" scoped>
-/* ── BASE GLASS ── */
 .glass {
-  background: var(--glass-bg);
+  background: var(--r-table-bg) !important;
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--c-border);
@@ -83,14 +82,14 @@ function onClick(event: Event) {
     border-radius: inherit;
   }
 
-  &--bordered { border: 0.5px solid var(--c-active); }
+  // &--bordered { border: 0.5px solid var(--c-border); }
 
   // &--glass {
   //   @include glass;
   // }
 
   &--hoverable:hover {
-    box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+    // box-shadow: 0 8px 32px rgba(0,0,0,0.1);
     transform:  translateY(-1px);
   }
 

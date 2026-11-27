@@ -1,8 +1,9 @@
 import axios from "axios";
 import type { HttpOptions, Resp } from "../models/http.ts";
 import useOptions from "./useOptions";
+// import  { useRefreshToken } from './refreshToken'
 import { ref } from "vue";
-import { useToast, useOnline, useRefreshToken ,useUserData} from "#imports";
+import { useToast, useOnline ,useUserData,useRefreshToken} from "#imports";
 
 /**
  * const controller = new AbortController();
@@ -28,22 +29,8 @@ export const useHttp = async (
       };
     }
 
-    const userCatch = useUserData().value
-    // if (!options?.isGlobal) {
-    //   await useRefreshToken();
-    // }
-    // if (!options?.isGlobal) {
-    //   await useRefreshToken();
-    //   toast.add({title:"Refresh Token start -"})
-    // }
-    // if (!options?.isLogin) {
-    //   await useRefreshToken();
-    // }
-
-    if (!userCatch) {
-    // if (!userCatch && !options?.isGlobal) {
+    if (!options?.isGlobal) { //At this that cause reject request to backend with no any requests
       await useRefreshToken();
-      userCatch.value = null;
     }
     const httpConfig = useOptions(url, options);
 
@@ -90,10 +77,10 @@ export const useHttp = async (
 
     return { data: ref(response?.data), error: ref(null) };
   } catch (e: any) {
-    // On 401: try one token refresh then retry the original request
-    if (e?.response?.status === 401) {
-      await useRefreshToken(true);
-    }
+    // // On 401: try one token refresh then retry the original request
+    // if (e?.response?.status === 401) {
+    //   await useRefreshToken();
+    // }
 
     if (options?.alertError != null && typeof options?.alertError == "object") {
       alertToast(

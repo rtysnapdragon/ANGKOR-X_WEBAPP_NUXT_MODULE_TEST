@@ -340,7 +340,7 @@ const columns = [
   { title: "Salary", data: "salary", type: "currency", currency: "USD" },              // formatted, right-aligned
   { title: "Joined", data: "joinedAt", type: "date", width: 120 },                     // Intl date
   { title: "Active", data: "active", type: "boolean", align: "center" },
-  { title: "Bio", data: "bio", ellipsis: true, className: "min-width all" }, // collapses below tablet-l
+  // { title: "Bio", data: "bio", isLineClamp:true, className: "min-width all" }, // collapses below tablet-l
   // { title: "Bio", data: "bio", ellipsis: true, maxWidth: 220, className: "min-tablet-l" }, // collapses below tablet-l
   { title: "Status", data: "status",
     cellClass: (v) => (v === "Active" ? "text-green-600" : "text-gray-400"),
@@ -365,7 +365,7 @@ const columnDrawerAPI = [
 
   { data: 'FirstName', title: t('first_name'), hidden: false },
   { data: 'LastName', title: t('last_name'), hidden: false },
-  { data: 'Bio', title: t('bio'), isLineClamp: true, hidden: false },
+  { data: 'Bio', title: t('bio'),isLineClamp: true, clampLines: 1, className: 'min-width all' },
 
   { data: 'ProfilePhone', title: t('profile_phone'), hidden: true },
   { data: 'LocationKhmer', title: t('location_khmer'), hidden: true },
@@ -386,8 +386,10 @@ const columnDrawerAPI = [
   { data: 'IsDeleted', title: t('is_deleted'), render: '#IsDeleted', hidden: true },
 
   { data: 'LastLoginAt', title: t('last_login_at'), render: shortDate, hidden: false },
-  { data: 'CreatedBy', title: t('created_by'), render: '#CreatedBy', hidden: true },
-  { data: 'UpdatedBy', title: t('updated_by'), render: '#UpdatedBy', hidden: true },
+  { data: 'CreatedBy', title: t('created_by'), render: '#CreatedBy' },
+  { data: 'UpdatedBy', title: t('updated_by'), render: '#UpdatedBy'},
+  //   { data: 'CreatedBy', title: t('created_by'), render: '#CreatedBy', hidden: true },
+  // { data: 'UpdatedBy', title: t('updated_by'), render: '#UpdatedBy', hidden: true },
 ];
 
 const btnActionsList = (g) => [
@@ -419,7 +421,7 @@ const openEdit = (lang) => {
   Object.assign(form, { code: lang.code, name: lang.name, active: lang.active })
   initialForm.value = cloneDeep(form)
 }
-
+const deletingItem = ref()
 const confirmDelete = (lang) => {
   deletingItem.value = lang
   confirm.show({

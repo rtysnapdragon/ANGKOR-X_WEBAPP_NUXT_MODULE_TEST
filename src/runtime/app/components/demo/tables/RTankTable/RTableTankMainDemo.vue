@@ -1,24 +1,11 @@
 <template>
   <div class="demo-page">
     <RTabs v-model="tab" :items="tabItems" :content="false" class="w-full" />
-
     <!-- ───────────── LOCAL ───────────── -->
     <section v-if="tab === 'local'">
       <div class="demo-panel">
-        <!-- <div class="checkbox-list">
-          <RCheckbox
-            v-for="item in localFlagOptions"
-            :key="item.value"
-            v-model="localFlags"
-            :label="item.label"
-            :value="item.value"
-            variant="list"
-            size="sm"
-          />
-        </div> -->
         <RCheckboxes v-model="localFlags" :options="localFlagOptions"  
         />
-        <!-- :ui="{ root: 'checkbox-list' }" -->
         <div class="demo-selects">
           <RSelect v-model="localResponsive" :required="true" :local-data="{ data: responsiveItems }" pk="value" />
           <RSelect v-model="localDept" :required="true" :local-data="{ data: deptItems }" pk="value" />
@@ -126,6 +113,12 @@
             </div>
           </div>
         </template>
+        <template #Provider="{rowData}">
+          <ProviderLogo :provider="rowData.AuthProviderCode" />
+        </template>
+        <template #FirstName="{rowData}">
+          {{ `${rowData.FirstName} ${rowData?.LastName}` }}
+        </template>
         <template #CreatedBy="data">
           <div>
             <RProfileInfo :src="data.rowData?.CreatedBy?.CreatedByAvatar ?? ''" :gender="data.rowData.CreatedBy?.Gender ?? ''" :title="tBy({
@@ -138,8 +131,8 @@
         <template #UpdatedBy="data">
           <div>
             <RProfileInfo :src="data.rowData?.UpdatedBy?.UpdatedByAvatar ?? ''" :title="tBy({
-              km: data.rowData.UpdatedBy?.FullName ?? '',
-              en: data.rowData.UpdatedBy?.FullName ?? '',
+              km: data.rowData.UpdatedByName?.FullName ?? '',
+              en: data.rowData.UpdatedByName?.FullName ?? '',
             })
               " :subTitle="`${formatDateDiff(data.rowData.UpdatedAt,datetimeLong)}`" />
           </div>
@@ -263,13 +256,15 @@ const localOptions = computed(() => ({
   classSearch: 'w-[260px]',
   cardContainer: '.demo-cards',
   cardSelector: '.demo-card',
+  sortIcon: "css"
 }))
 // remount when structural options change
 const localKey = computed(() => [localFlags.value.includes('fixedColumns'), localResponsive.value?.value, has(localFlags.value, 'cards')].join('|'))
 
 const localColumns = [
   { data: 'Name', title: t('name'), className: 'all', orderable: true },                 // slot: #cell-Name
-  { data: 'Position', title: t('position'), className: 'min-tablet-p', ellipsis: true, maxWidth: 200 },
+  { data: 'Position', title: t('position'), className: 'min-tablet-p', ellipsis: true},
+  { data: 'Skill', title: t('skill'), className: 'min-tablet-p', ellipsis: true},
   { data: 'Department', title: t('department'), className: 'min-tablet-l' },
   { data: 'Email', title: t('email'), className: 'min-tablet-l' },
   { data: 'Phone', title: t('phone'), className: 'min-desktop' },
@@ -279,9 +274,15 @@ const localColumns = [
   { data: 'Description', title: t('description'), isLineClamp: true, className: 'none' },
   {
     data: 'Status', title: t('status'), className: 'all', header: '#header-Status',
-    cellClass: (v) => (v === 'Active' ? 'text-green-900' : 'text-gray-400'),
+    cellClass: (v) => (v === 'Active' ? 'text-green-900' : 'text-gray-400'), //cell class custom 
     render: (v, _t, _r, _m, { h }) => h(UBadge, { color: v === 'Active' ? 'success' : 'neutral', variant: 'subtle' }, () => v),
   },
+  //   // function returning a VNode / VNode[] / string
+  // { data: 'Status', render: (v, _t, row, _m, { h }) => h(UBadge, { label: v, color: 'success' }) },
+
+  // // component, or { component, props }
+  // { data: 'Status', render: StatusBadge },
+  // { data: 'Status', render: { component: StatusBadge, props: { size: 'sm' } } },
   {
     data: 'Salary', title: t('salary'), className: 'min-desktop', alignRight: true,
     format: (v) => v, // already formatted text; use type: 'currency' for numbers
@@ -339,21 +340,31 @@ const apiColumns = [
   { data: 'Username', title: t('username'), className: 'all' },                          // slot: #cell-Username
   { data: 'Email', title: t('email'), className: 'min-tablet-p', ellipsis: true, maxWidth: 220 },
   { data: 'Phone', title: t('phone'), className: 'min-tablet-p' },
+  { data: 'Status', title: t('status'), render: '#status', hidden: false },
   {
     data: 'StatusName', title: t('status'), className: 'all',
     render: (v, _t, row, _m, { h }) => h(UBadge, { color: row.IsActive ? 'success' : 'neutral', variant: 'subtle' }, () => v ?? '-'),
   },
+  { data: 'FirstName', title: t('name'),render: "#FirstName", hidden: false },
   { data: 'UserTypeName', title: t('user_type'), className: 'min-tablet-l' },
-  { data: 'AuthProviderName', title: t('auth_provider_name'), className: 'min-tablet-l', emptyText: '-' },
+  { data: 'AuthProviderName', title: t('auth_provider_name'), className: 'min-width',render:"#Provider", emptyText: '-' },
+
+  { data: 'ProfilePhone', title: t('profile_phone'), hidden: true },
+  { data: 'LocationKhmer', title: t('location_khmer'), hidden: true },
+  { data: 'LocationEnglish', title: t('location_english'), hidden: true },
+
   { data: 'IsVerified', title: t('is_verified'), type: 'boolean', align: 'center', className: 'min-desktop' },
   { data: 'IsStaff', title: t('is_staff'), type: 'boolean', align: 'center', className: 'none' },
   { data: 'IsSuperuser', title: t('is_superuser'), type: 'boolean', align: 'center', className: 'none' },
+  { data: 'IsActive', title: t('is_active'), render: '#IsActive', hidden: false },
+  { data: 'IsDeleted', title: t('is_deleted'), render: '#IsDeleted', hidden: true },
+
   { data: 'Birthdate', title: t('birthdate'), type: 'date', emptyText: '-', className: 'none' },
   { data: 'LastLoginAt', title: t('last_login_at'), type: 'datetime', className: 'min-tablet-l' },
   { data: 'CreatedAt', title: t('created_at'), type: 'datetime', className: 'none' },
   { data: 'Bio', title: t('bio'), isLineClamp: true, className: 'none' },
-  { data: 'UpdatedBy', title: t('updated_by'), render: "#UpdatedBy", className: 'none' },
-  { data: 'CreatedBy', title: t('created_by'), render: "#CreatedBy", className: 'none' },
+  { data: 'UpdatedBy', title: t('updated_by'), render: "#UpdatedBy", className: 'min-width' },
+  { data: 'CreatedBy', title: t('created_by'), render: "#CreatedBy", className: 'min-width' },
 ]
 
 function onApiReorder(_e, diff, { offset, page }) {
@@ -363,7 +374,7 @@ function onApiReorder(_e, diff, { offset, page }) {
 </script>
 
 <style lang="scss">
-.demo-page { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+// .demo-page { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
 .demo-panel { display: grid; gap: 10px; margin-bottom: 8px; }
 .demo-selects { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
 .demo-title { margin: 0 0 8px; font-size: 16px; font-weight: 700; }

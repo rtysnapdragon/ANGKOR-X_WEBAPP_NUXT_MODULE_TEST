@@ -1,5 +1,6 @@
 <template>
-  <div class="oc-profile-info">
+  <div class="r-profile-info">
+    <!-- v-if="isNotEmpty(src)" -->
     <RAvatar
       :size="size"
       :round="round"
@@ -8,6 +9,7 @@
       :errorType="errorType"
       :src="src"
     />
+    <!-- <span v-else></span> -->
     <RViewInfo :title="title" :subTitle="subTitle" :size="size">
       <template v-if="$slots.title" #title>
         <slot name="title"></slot>
@@ -54,7 +56,7 @@ const normalize = (value) => {
 </script>
 
 <style scoped>
-.oc-profile-info {
+.r-profile-info {
   display: flex;
   gap: 8px;
   align-items: center;

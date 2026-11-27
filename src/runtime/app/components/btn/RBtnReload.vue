@@ -19,7 +19,7 @@ const emit = defineEmits('onClick')
   justify-content: center;
   align-items: center;
   font-size: 15px;
-  background: var(--bg-content);
+  background: var(--r-table-bg);
   color: var(--color-w-b-1);
   cursor: pointer;
 

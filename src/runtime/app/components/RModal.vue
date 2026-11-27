@@ -48,7 +48,7 @@
 
       <!-- ── BODY ── -->
       <template #body>
-        <div class="rm-body" :class="[props.height, props.bodyClass, props.overflowAuto && 'overflow-auto']">
+        <div ref="bodyEl" class="rm-body" :class="[props.height, props.bodyClass, props.overflowAuto && 'overflow-auto', { 'is-scroll': hasScroll, 'is-scrolling': isScrolling }]">
           <slot />
         </div>
       </template>
@@ -62,9 +62,10 @@
     </UModal>
 
     <!-- Legacy table modal (styled elsewhere) -->
-    <!-- <Teleport to="body" v-else>
-      <div class="r-wrapper-modal" :class="isOpen ? 'modal-ani-show' : ''" v-show="isOpen">
-        <div class="overlay" @click.self="isOpen = false">
+    <Teleport to="body" v-else>
+      <Transition name="rm-popup">
+      <div class="r-wrapper-modal" :style="{ '--rm-w': width }" :class="isOpen ? 'modal-ani-show' : ''" v-show="isOpen">
+        <div class="overlay"  @click.self="fnOverlayClose()">
           <div class="r-modal" :class="props.height">
             <div class="r-modal-header" v-if="$slots.header">
               <div class="title"><slot name="header" /></div>
@@ -77,37 +78,7 @@
           </div>
         </div>
       </div>
-    </Teleport> -->
-    <Teleport to="body" v-else>
-      <div
-        class="r-wrapper-modal"
-        :class="isOpen ? 'modal-ani-show' : ''"
-        v-show="isOpen"
-      >
-        <div class="overlay" @click.self="fnOverlayClose()">
-          <div class="ocs-modal" :class="props.height">
-            <div class="r-modal-header" v-if="$slots.header">
-              <div class="title">
-                <slot name="header" />
-              </div>
-              <div
-                :class="['btn-close', noClose ? '!hidden' : '']"
-                @click="isOpen = false"
-              >
-                <i class="ri-close-large-fill"></i>
-              </div>
-            </div>
-
-            <div class="r-modal-body" ref="ref_body_h">
-              <slot />
-            </div>
-
-            <div class="r-modal-footer" v-if="$slots.footer">
-              <slot name="footer" />
-            </div>
-          </div>
-        </div>
-      </div>
+      </Transition>
     </Teleport>
   </div>
 </template>
@@ -146,9 +117,19 @@ const props = defineProps({
   width:        { type: String,  default: 'fit-content' },
 })
 
+const forTable = computed(() => props.forTable ?? false)
 // Portal content lives outside this component's DOM, so a CSS var set on our
 // root never reaches it. Set the var on the content element itself instead.
 const hasRadius = computed(() => props.modalRadius !== undefined && props.modalRadius !== null && props.modalRadius !== '')
+const bodyEl = ref(null)
+const hasScroll = ref(false)
+const checkScroll = () => {
+  const el = bodyEl.value
+  hasScroll.value = !!el && el.scrollHeight > el.clientHeight + 1
+}
+useResizeObserver(bodyEl, checkScroll)
+useMutationObserver(bodyEl, checkScroll, { childList: true, subtree: true })
+const { isScrolling } = useScroll(bodyEl, { idle: 700 })
 
 const contentStyle = computed(() => {
   const style = {}
@@ -167,6 +148,7 @@ function toggleFullscreen() {
   isFullscreen.value = !isFullscreen.value
 }
 function fnOverlayClose() {
+  // if (props.preventClose) return
   if (props.preventClose || props.preventClose == "") return;
   isOpen.value = false;
 }
@@ -195,12 +177,6 @@ function onCloseModal() {
 }
 </script>
 
-<!--
-  GLOBAL (non-scoped): UModal teleports to <body>, so scoped [data-v] never matches.
-  Everything is namespaced under .rm-* (injected via the ui prop) — no leakage.
-  No !important needed: Nuxt UI 4 / Tailwind 4 utilities sit in @layer, and
-  unlayered SFC CSS always wins over layered CSS.
--->
 <style lang="scss">
 /* ── Overlay ── */
 .rm-overlay {
@@ -213,7 +189,8 @@ function onCloseModal() {
 .rm-content {
   display: flex;
   flex-direction: column;
-  width: var(--rm-w, 560px);
+  // width: var(--rm-w, 560px);
+  width: var(--rm-w, min(560px, calc(100vw - 2rem)));
   height: var(--rm-h, auto);
   max-width: calc(100vw - 2rem);
   max-height: calc(100dvh - 4rem);
@@ -319,6 +296,32 @@ function onCloseModal() {
 
   &:hover { background: var(--c-hover); border-color: var(--c-accent); color: var(--c-accent); }
 }
+@mixin mac-scroll {
+  scrollbar-gutter: stable;
+
+  @supports selector(::-webkit-scrollbar) {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+  &::-webkit-scrollbar { width: 8px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar-thumb {
+    background-color: transparent;
+    background-clip: content-box;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    transition: background-color .3s ease;
+  }
+  &.is-scrolling::-webkit-scrollbar-thumb,
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, var(--c-text) 35%, transparent);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--c-text) 28%, transparent) transparent;
+  }
+  &.is-scroll { padding-right: 10px; }
+}
 
 /* ── Body / Footer content ── */
 .rm-body {
@@ -328,6 +331,7 @@ function onCloseModal() {
   padding: var(--sp-2) var(--sp-5);
   font-size: 13px;
   color: var(--c-text);
+  @include mac-scroll;
 }
 
 .rm-footer {
@@ -348,6 +352,39 @@ function onCloseModal() {
   }
 }
 
+@keyframes r-modal-overlay-in { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes r-modal-content-in {
+  0%   { opacity: 0; scale: .7; }
+  55%  { opacity: 1; scale: 1.04; }
+  78%  { scale: .985; }
+  100% { opacity: 1; scale: 1; }
+}
+
+@keyframes rm-rise {  
+  from { opacity: 0; translate: 0 14px; }
+  to   { opacity: 1; translate: 0 0; }
+}
+
+.rm-overlay[data-state='open'] {
+  animation: r-modal-overlay-in .3s ease-out both !important;
+}
+
+.rm-content {
+  will-change: opacity, scale;
+
+  &[data-state='open'] {
+    animation: r-modal-content-in .5s cubic-bezier(.22, 1, .36, 1) both !important;
+
+    .rm-ui-header { animation: rm-rise .4s .12s cubic-bezier(.22, 1, .36, 1) both; }
+    .rm-ui-body   { animation: rm-rise .4s .20s cubic-bezier(.22, 1, .36, 1) both; }
+    .rm-ui-footer { animation: rm-rise .4s .28s cubic-bezier(.22, 1, .36, 1) both; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rm-overlay, .rm-content, .rm-content * { animation-duration: .01ms !important; animation-delay: 0s !important; }
+}
 
 .r-wrapper-modal {
   position: fixed;
@@ -357,7 +394,7 @@ function onCloseModal() {
   height: 100vh;
   z-index: 100000;
 
-  .overlay {
+  &.overlay {
     width: 100%;
     height: 100%;
     background: #0000004e;
@@ -374,6 +411,7 @@ function onCloseModal() {
       width: 100%;
       box-sizing: border-box;
       border-radius: 14px;
+      padding: 13px;
     }
   }
 
@@ -411,11 +449,60 @@ function onCloseModal() {
       }
     }
   }
+
+  .r-modal-container {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+
+    .overlay {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      padding: 16px;
+      background: #0000004e;
+    }
+
+    .r-modal {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: min(420px, calc(100vw - 32px));
+      max-width: 100%;
+      max-height: calc(100dvh - 32px);
+      overflow: auto;
+      box-sizing: border-box;
+      border-radius: 14px;
+      background: var(--bg-card) !important;
+    }
+
+    /* Fade + depth animation */
+    .rm-popup-enter-active,
+    .rm-popup-leave-active {
+      transition:
+        opacity .22s ease,
+        transform .22s cubic-bezier(.16, 1, .3, 1);
+    }
+
+    .rm-popup-enter-from,
+    .rm-popup-leave-to {
+      opacity: 0;
+      transform: scale(.94) translateY(8px);
+    }
+
+    .rm-popup-enter-to,
+    .rm-popup-leave-from {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
 }
 </style>
 
-
-
-
-<!-- <RModal v-model="open" title="Report" expandable :modal-radius="16" />
-<RModal v-model="open" v-model:fullscreen="fs" expandable modal-radius="0" /> -->
+<!-- 
+<RModal v-model="open" title="Report" expandable :modal-radius="16" />
+<RModal v-model="open" v-model:fullscreen="fs" expandable modal-radius="0" />
+<RModal v-model="open" v-model:fullscreen="fs" expandable modal-radius="0" />
+-->

@@ -10,6 +10,7 @@ export interface DemoEmployee {
   NameEn: string
   Description: string
   Position: string
+  Skill: string
   Department: string
   Email: string
   Phone: string
@@ -30,6 +31,7 @@ const KM_LAST = ['ចាន់', 'សុខ', 'លឹម', 'ហេង', 'ផា�
 const EN_FIRST = ['Sokha', 'Dara', 'Sreyleak', 'Vannak', 'Chantha', 'Pisey', 'Rithy', 'Malis', 'Bopha', 'Kosal']
 const EN_LAST = ['Chan', 'Sok', 'Lim', 'Heng', 'Phan', 'Keo', 'Ly', 'Meas']
 const DEPARTMENTS = ['Engineering', 'Design', 'Marketing', 'Sales', 'Finance', 'Human Resources', 'IT', 'Operations']
+const SKILLS =  ['SQL', 'Power BI', 'Tableau', 'ETL', 'Data Modeling']
 const POSITIONS = ['Software Engineer', 'UI/UX Designer', 'Marketing Specialist', 'Sales Executive', 'Accountant', 'HR Officer', 'System Administrator', 'Project Manager']
 const STATUSES: DemoEmployee['Status'][] = ['Active', 'Active', 'Active', 'Away', 'Suspended']
 const DESCRIPTIONS = [
@@ -60,6 +62,7 @@ function createEmployee(id: number): DemoEmployee {
     NameEn: `${enFirst} ${enLast}`,
     Description: DESCRIPTIONS[i % DESCRIPTIONS.length],
     Position: POSITIONS[i % POSITIONS.length],
+    Skill: SKILLS[i % SKILLS.length],
     Department: dept,
     Email: `${enFirst}.${enLast}${id}@company.com`.toLowerCase(),
     Phone: `+855 ${10 + (i % 80)} ${100 + ((i * 37) % 900)} ${100 + ((i * 91) % 900)}`,

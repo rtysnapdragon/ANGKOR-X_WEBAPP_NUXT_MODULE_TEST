@@ -1,5 +1,5 @@
 import json from "../assets/json/menu_data.json";
-
+import { usePermissionConfig } from './usePermissionConfig'
 const { str,api } = helper();
 
 export default async () => {

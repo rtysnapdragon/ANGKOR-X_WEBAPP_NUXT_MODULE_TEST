@@ -1,11 +1,11 @@
 <template>
-  <div class="oc-group-view">
-    <div class="oc-title" :class="`${props.size} ${props.colorTitle}`">
+  <div class="r-group-view">
+    <div class="r-title" :class="`${props.size} ${props.colorTitle}`">
       <slot name="title" v-if="$slots.title"></slot>
       <div v-else>{{ title}}</div>
     </div>
 
-    <div class="oc-sub-title" :class="`${props.size} ${props.colorSubtitle}`" v-if="isNotEmpty(subTitle)">
+    <div class="r-sub-title" :class="`${props.size} ${props.colorSubtitle}`" v-if="isNotEmpty(subTitle)">
       {{ subTitle }}
     </div>
     <slot name="subTitle" v-if="$slots.subTitle"></slot>
@@ -36,13 +36,13 @@ const normalize = (value) => {
 </script>
 
 <style lang="scss" scoped>
-.oc-group-view {
+.r-group-view {
   display: flex;
   flex-direction: column;
   grid-gap: 4px;
   align-items: flex-start;
 
-  .oc-title {
+  .r-title {
     font-size: 13px;
     line-height: 13px;
     font-family: var(--font-400);
@@ -59,7 +59,7 @@ const normalize = (value) => {
     }
   }
 
-  .oc-sub-title {
+  .r-sub-title {
     font-size: 11px;
     line-height: 11px;
     font-family: var(--font-400);

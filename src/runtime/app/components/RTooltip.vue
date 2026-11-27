@@ -385,6 +385,11 @@ function onMouseLeave() {
   transform-origin: var(--reka-popover-content-transform-origin);
 }
 
+// :global(.rt-tooltip-animation) {
+//   animation: rt-tooltip-enter 160ms ease-out both;
+//   will-change: transform, opacity;
+// }
+
 :global(.rt-tooltip-animation) {
   animation: rt-tooltip-enter 160ms ease-out both;
   will-change: transform, opacity;
@@ -409,7 +414,20 @@ function onMouseLeave() {
   --tooltip-x: -6px;
   --tooltip-y: 0px;
 }
-
+//closing animation
+:global([data-state='closed'] .rt-tooltip-animation) {
+  animation: rt-tooltip-leave 120ms ease-in both;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 @keyframes rt-tooltip-enter {
   from {
     opacity: 0;
@@ -426,10 +444,6 @@ function onMouseLeave() {
   }
 }
 
-//closing animation
-:global([data-state='closed'] .rt-tooltip-animation) {
-  animation: rt-tooltip-leave 120ms ease-in both;
-}
 
 @keyframes rt-tooltip-leave {
   from {

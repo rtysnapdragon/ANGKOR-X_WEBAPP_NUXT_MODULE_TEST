@@ -131,7 +131,7 @@
           class="r-select-clear"
           @click.stop="clear"
         >
-          <i class="ri-close-circle-fill" />
+          <i class="ri-close-circle-line" />
         </button>
 
         <UIcon
@@ -846,11 +846,20 @@ function fnGenerateTextSubLabel(data, template) {
 
 <style lang="scss">
 .ui-select-base { // work
+  //original
   width: 100%;
   min-width: fit-content !important;
   display: flex;
   justify-content: start;
   align-items: center !important;
+  
+  // new - auto full width without prop :fullWidth = true
+  // width: 100% !important;
+  // min-width: 0 !important;
+  // max-width: 100%;
+  // display: flex;
+  // justify-content: start;
+  // align-items: center !important;
 
 //  display: flex !important; 
 //   flex-direction: row !important;
@@ -1087,7 +1096,7 @@ function fnGenerateTextSubLabel(data, template) {
   width: 20px !important;
   height: 20px !important;
   border: 0 !important;
-  background: var(--color-w-b-1) !important;
+  // background: var(--color-w-b-5) !important;
   cursor: pointer !important;
   color: var(--c-text) !important;
   transition: .2s;
@@ -1097,7 +1106,7 @@ function fnGenerateTextSubLabel(data, template) {
   }
 
   i {
-    font-size: 18px !important;
+    font-size: 16px !important;
   }
 }
 

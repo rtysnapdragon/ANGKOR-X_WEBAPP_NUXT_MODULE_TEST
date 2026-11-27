@@ -88,7 +88,7 @@ const emit = defineEmits([
 ]);
 
 const { t } = useI18n();
-const { confirmDestructive } = useConfirm();
+const confirm = useConfirmStore();
 
 const refForm = ref();
 const innerLoading = ref(false);
@@ -138,26 +138,28 @@ let asking = false; // the slider can fire both update:modelValue and closed for
 
 /** Close immediately — used after a successful save / for confirmed discards. */
 function closeNow() {
+  console.log("close or cancel ", show.value);
   show.value = false;
 }
 
 /** User-initiated close (X, Cancel, backdrop, Esc). Asks first when there are unsaved changes. */
 async function requestClose() {
-  if (busy.value || asking) return false;
+  // if (busy.value || asking) return false;
   asking = true;
   try {
     if (props.guardDirty && isDirty()) {
-      const ok = await confirmDestructive({
+      confirm.show({
         title: t("discardTitle"),
         description: t("discardBody"),
         confirmLabel: t("discard"),
         cancelLabel: t("keepEditing"),
         color: "warning",
+        onConfirm: () => {
+          closeNow();
+          return true;
+        }
       });
-      if (!ok) return false;
     }
-    closeNow();
-    return true;
   } finally {
     asking = false;
   }

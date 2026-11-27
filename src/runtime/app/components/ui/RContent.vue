@@ -1,7 +1,7 @@
 <template>
-    <div class="rty-content dynamic-height" :class="`${color} ${newClass}`"
+    <div class="r-content dynamic-height" :class="`${color} ${newClass}`"
         :style="{ '--dynamic-height': props.height + 'px' }">
-        <div class="rty-header" v-if="$slots['header']">
+        <div class="r-header" v-if="$slots['header']">
             <slot name="header"></slot>
         </div>
         <slot></slot>
@@ -19,16 +19,16 @@ const color = computed(() => props.color == 'wrapper' ? 'color-bg-wrapper' : 'co
     height: var(--dynamic-height) !important;
 }
 
-.rty-content {
+.r-content {
     padding: 20px;
-    background:    var(--bg-card) !important;
+    background:    var(--c-bg) !important;
     border-radius: var(--radius-lg,20px);
     display: flex;
     flex-direction: column;
     grid-gap: 12px;
     height: fit-content;
 
-    .rty-header {
+    .r-header {
         font-size: 14px;
         font-family: var(--font-500) !important;
         color: var(--color-w-b-1);

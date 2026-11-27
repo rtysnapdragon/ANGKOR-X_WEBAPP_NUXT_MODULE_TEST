@@ -1,5 +1,5 @@
 <template>
-  <div class="rt-wrapper" ref="refWrap" :class="{ 'is-mobile': screen.isMobile }">
+  <div class="rt-wrapper" ref="refWrap">
     <slot name="headerTable" v-if="$slots.headerTable" />
 
     <OCTableHeader :options="opts" v-model:selected="record" v-model:searching="searching"
@@ -17,7 +17,7 @@
       <div class="rt-loader flex justify-center items-center" v-if="!$slots.loading && loading">
         <RLoading :loading="true" />
       </div>
-      <div class="rt-card-scroll" ref="refCardScroll" v-if="!$slots.loading || !loading">
+      <div class="rt-card-scroll" v-if="!$slots.loading || !loading">
         <slot name="template" v-bind="[dataTemplate]" />
       </div>
       <div class="flex justify-center items-center absolute top-0 w-full h-full"
@@ -57,11 +57,9 @@
               <th v-for="(h, i) in heads" :key="h.id" :data-col="h.id" :class="thCls(h)" :style="pin(i)"
                 :aria-sort="ARIA[h.column.getIsSorted()]"
                 @click="h.column?.getCanSort() && h.column.toggleSorting()">
-                <label v-if="h.id === SEL" class="r-table-checkbox oc-checkbox  tbl-checkbox">
-                  <input  type="checkbox" :checked="nSel > 0"
-                    :class="{ minus: nSel > 0 && nSel < rows?.length }" @click.stop @change="pageSelect(nSel === 0)" />
-                    <span class="r-table-checkbox__box"> <i class="ri-check-line" /> </span>
-                </label>
+                <RCheckbox v-if="h.id === SEL" class="rt-check" :model-value="nSel > 0"
+                  :indeterminate="nSel > 0 && nSel < nSelectable" :disabled="!nSelectable"
+                  :aria-label="t('select_all_this_page')" @click.stop @update:model-value="pageSelect" />
                 <template v-else>
                   <!-- <span v-html="mt(h.column).title" /> -->
                   <slot v-if="mt(h.column).headerSlot" :name="mt(h.column).headerSlot"
@@ -102,20 +100,13 @@
                   </RTooltip>
 
                   <!-- checkbox handle -->
-                  <!-- <template v-if="cell.column.id === SEL">
-                    <slot name="checkbox" v-bind="sp(cell, row)" />
-                    <input type="checkbox" class="oc-checkbox" :checked="row.getIsSelected()" :disabled="!row.getCanSelect()"
-                      @change="onRowCheck(row, $event.target.checked)" />
-                  </template> -->
-
-                  <!-- Checkbox handle -->
                   <template v-if="cell.column.id === SEL">
                     <slot name="checkbox" v-bind="sp(cell, row)" />
-                    <label class="r-table-checkbox oc-checkbox">
-                      <input type="checkbox" :checked="row.getIsSelected()" :disabled="!row.getCanSelect()" @change="onRowCheck(row, $event.target.checked)" />
-                      <span class="r-table-checkbox__box"> <i class="ri-check-line" /> </span>
-                    </label>
+                    <RCheckbox class="rt-check" :model-value="row.getIsSelected()"
+                      :disabled="row.getCanSelect?.() === false" :aria-label="rowCheckLabel"
+                      @update:model-value="onRowCheck(row, $event)" />
                   </template>
+
                   <!-- drag handle -->
                   <RTooltip v-else-if="mt(cell.column).kind === 'drag'" class="inline-flex align-middle" :text="t('reorder_row')">
                     <span class="oc-drag-handle" :class="{ disabled: !canReorderNow }"
@@ -241,8 +232,6 @@ import { useTable,  tableFeatures,  sortFns, filterFns,
 } from "@tanstack/vue-table";
 import { debounce, get, isEqual, sum } from "lodash-es";
 
-const screen = useScreenStore();
-
 const SEL = "_sel", CTL = "_ctl", ACT = "_act", DRG = "_drg";
 const CTL_W = 36; // width the expand control adds once columns collapse
 const BP = [["mobile-p", 320], ["mobile-l", 480], ["tablet-p", 768], ["tablet-l", 1024], ["desktop", Infinity]];
@@ -273,21 +262,11 @@ const refBody = ref();
 onBeforeUnmount(() => off.forEach((fn) => fn()));
 
 // ───────────── config ─────────────
-const _opts = computed(() => ({
+const opts = computed(() => ({
   isScroll: true, scrollX: false, info: true, searching: true, paging: true, reload: true,
   order: { idx: 0, dir: "" }, lengthMenu: [10, 25, 50, 100], showNoData: true, ...props.options,
 }));
-const opts = computed(() => ({
-  isScroll: true, scrollY: 400, scrollX: false, info: true, destroy: true, retrieve: true,
-  searching: true, paging: true, reload: true,
-  order: { idx: 0, dir: "" },
-  responsive: "auto",
-  lengthMenu: [10, 25, 50, 100],
-  pageLength: props.api ? 1000 : 10,
-  layout: { topStart: null, topEnd: null, bottomStart: null, bottomEnd: null },
-  showNoData: true,
-  ...props.options,
-}));
+
 const api = computed(() => {
   if (!props.api) return;
   const a = typeof props.api === "string" ? { url: props.api, method: "get" } : props.api;
@@ -302,7 +281,7 @@ const hasBtns = computed(() => !props.hideGroupBtnSelect && (!!props.selectAllPk
 const _cols = computed(() => {
   const fixed = !!opts.value.fixedColumns;
   const hasDrag = !!opts.value.rowReorder && !api.value;
-  const dragOff = opts.value.rowReorder ? 1 : 0; // allow data api rowRecorder 
+  const dragOff = opts.value.rowReorder ? 1 : 0; // allow data api rowRecorder
   const base = props.columns?.length
     ? props.columns
     : (props.data?.[0] ? Object.keys(props.data[0]).map((k) => ({ title: k, data: k })) : []);
@@ -518,6 +497,7 @@ const heads = computed(() => (tick.value, colDefs.value, [...(table.getHeaderGro
 const rows  = computed(() => (tick.value, tableData.value, [...(opts.value.paging ? table.getRowModel().rows : preRows())].filter(Boolean)));
 const total = computed(() => (api.value ? apiTotal.value : (tick.value, tableData.value, preRows()?.length)));
 const nSel = computed(() => rows.value?.filter((r) => r.getIsSelected())?.length);
+const nSelectable = computed(() => rows.value?.filter((r) => r.getCanSelect?.() !== false)?.length);
 const dataTemplate = computed(() => rows.value.map((r) => r.original)); //As a safety net, add a bump after the options have synced:
 // watch([tableData, colDefs], () => nextTick(() => tick.value++), { flush: "post" });
 watch(tableData, (d) => {
@@ -616,9 +596,9 @@ function __pin(i) { // DataTables FixedColumns → sticky offsets from measured 
 
 function pin(i) {  // DataTables FixedColumns → sticky offsets from measured widths
   const f = opts.value.fixedColumns;
-  const dragOff = opts.value.rowReorder ? 1 : 0; //// allow data api rowRecorder 
+  const dragOff = opts.value.rowReorder ? 1 : 0; //// allow data api rowRecorder
   if (!f) return;
-  // const dragOff = opts.value.rowReorder && !api.value ? 1 : 0; // not allow data api rowRecorder  
+  // const dragOff = opts.value.rowReorder && !api.value ? 1 : 0; // not allow data api rowRecorder
   const w = heads.value.map((h) => colW.value[h.id] ?? 0);
   const s0 = f.start ?? f.left ?? 0;
   const start = s0 ? s0 + dragOff : 0, end = f.end ?? f.right ?? 0;
@@ -654,6 +634,7 @@ watch(sel, (s) => { // model → table
   if (!isEqual(map, selMap.value)) setSelMap(map);
 }, { immediate: true });
 
+const rowCheckLabel = computed(() => tBy({ en: "Select row", km: "ជ្រើសរើសជួរដេក", zh: "选择此行" }));
 function onRowCheck(row, checked) {
   row.toggleSelected(checked);
   emits("actionCheck", checked ? row.original : selNow);
@@ -661,7 +642,10 @@ function onRowCheck(row, checked) {
 function pageSelect(on) {
   table.setRowSelection((prev) => {
     const next = { ...prev };
-    rows.value.forEach((r) => (on ? (next[r.id] = true) : delete next[r.id]));
+    rows.value.forEach((r) => {
+      if (!on) delete next[r.id];
+      else if (r.getCanSelect?.() !== false) next[r.id] = true; // respect options.enableRowSelection
+    });
     return next;
   });
   emits("actionCheck", on ? selNow : []);
@@ -710,8 +694,6 @@ async function getData(force = false) {
     // if (!alive) return null;
     if (error.value) throw error.value;
     let res = data.value;
-    console.log("res data in table ------------- ", res)
-    console.log("[RTableTank] api", { rows: Array.isArray(res) ? res.length : typeof res });
     // if (pkOnly.value) listAllSelect = res?.[props.selectAllPk] ?? [];
     // if (pkOnly.value) {
     //   listAllSelect = res?.[props.selectAllPk] ?? [];
@@ -751,7 +733,7 @@ async function getData(force = false) {
     toast.add({ color: "red", title: `${isNotEmpty(e?.Message) ? e.Message : e}` });
     return [];
   } finally {
-    // alive && 
+    // alive &&
     if (ctl === mine) loading.value = false;
   }
 }
@@ -909,10 +891,7 @@ async function recalc() {
   //   }
   // }
   const hide = new Set();
-  const _mode = opts.value.responsive ?? "class"; // 'class' | 'auto' | false
-  const __mode = opts.value.responsive ?? "auto"; // 'auto' (OCTable behavior) | 'class' (tokens only) | false
-  const r = opts.value.responsive;
-  const mode = r === false ? false : r === "class" ? "class" : "auto"; // object/true/'auto' → auto
+  const mode = opts.value.responsive ?? "class"; // 'class' | 'auto' | false
   if (mode !== false && !opts.value.fixedColumns && !opts.value.scrollX) {
     const cur = BP.findIndex(([, max]) => window.innerWidth <= max);
     const forced = (d) => classes(d).includes("none") || classes(d).some((k) => {
@@ -925,8 +904,7 @@ async function recalc() {
 
     if (mode === "auto") { // opt-in: also collapse by priority when it overflows
       let width = sum(shown.filter((d) => !hide.has(d.id)).map((d) => w[d.id] ?? 0));
-      const _avail = el.clientWidth;
-      const avail = el.clientWidth - 2;
+      const avail = el.clientWidth;
       if (hide.size || width > avail) {
         width += CTL_W;
         shown.filter((d) => !hide.has(d.id) && !classes(d).includes("all")) //I added && !classes(d).includes("all") to the forced filter, so all always wins, as in DataTables.
@@ -948,7 +926,6 @@ function fit() {
   const wrap = refWrap.value;
   if (!wrap || !opts.value.isScroll) return; // isScroll=false → page scrolls with the table
   const desk = window.innerWidth > props.minWidth;
-  const minH = `${opts.value.scrollY ?? 400}px`;
   const paged = opts.value.paging || opts.value.info;
   const det = sum([refTotal, refAfter1, refAfter2].map((r) => r.value?.offsetHeight || 0));
   const inContent = !!wrap.closest(".oc-content");
@@ -974,12 +951,10 @@ function fit() {
   set(body, window.innerHeight - (body.getBoundingClientRect().top + (inContent ? 38 : 18) + extra + 15), "400px");
 }
 
-const _refit = async () => { await recalc(); fit(); };
-const refit = async () => { if (dragging) return; await recalc(); fit(); };
+const refit = async () => { await recalc(); fit(); };
 const layout = debounce(refit, 200);
 
 watch([tableData, colDefs, () => props.showTemplate, hasBtns], refit, { flush: "post" });
-watch(() => screen.isMobile, () => refit());
 
 let lastW = 0;
 onMounted(async () => {
@@ -1012,7 +987,7 @@ onMounted(async () => {
 
 
 /* ── Row reorder (local data) ── */
-const canReorderNow = computed(() => { //// allow data api rowRecorder 
+const canReorderNow = computed(() => { //// allow data api rowRecorder
   if (!opts.value.rowReorder || isShowSelected.value) return false;
   if (api.value) return !loading.value;
   return !sorting.value.length && !query.value;
@@ -1025,7 +1000,7 @@ const canReorderNow = computed(() => { //// allow data api rowRecorder
 
   let sortable, startNext = null;
 
-function __moveRow(from, to, e) { // /// don't allow data api rowRecorder 
+function __moveRow(from, to, e) { // /// don't allow data api rowRecorder
   const before = resultData.value;
   const after = [...before];
   const [moved] = after.splice(from, 1);
@@ -1042,7 +1017,7 @@ function __moveRow(from, to, e) { // /// don't allow data api rowRecorder
 }
 
 
-function moveRow(from, to, e) {/// allow data api rowRecorder 
+function moveRow(from, to, e) {/// allow data api rowRecorder
   const before = resultData.value;
   const after = [...before];
   const [moved] = after.splice(from, 1);
@@ -1104,9 +1079,9 @@ function moveRow(from, to, e) {/// allow data api rowRecorder
 // });
 
 // let Sortable;
-async function __initSortable() {
-  // const want = !!opts.value.rowReorder && !api.value; // ///don't  allow data api rowRecorder 
-  // const want = !!opts.value.rowReorder;   // was: && !api.value ///// allow data api rowRecorder 
+async function initSortable() {
+  // const want = !!opts.value.rowReorder && !api.value; // ///don't  allow data api rowRecorder
+  // const want = !!opts.value.rowReorder;   // was: && !api.value ///// allow data api rowRecorder
   // if (!want) { sortable?.destroy(); sortable = null; return; }
   const want = !!opts.value.rowReorder;
   if (!want || !refBody.value) { sortable?.destroy(); sortable = null; return; }
@@ -1117,7 +1092,7 @@ async function __initSortable() {
   if (!refBody.value) return;
   // if (!Sortable) {
   //   try { ({ default: Sortable } = await import("sortablejs"));
-  //   // if (!alive) return; 
+  //   // if (!alive) return;
   // }
   //   catch { return warnOnce(tBy({
   //     km: "`rowReorder` ត្រូវការ package `sortablejs`: npm i sortablejs",
@@ -1157,98 +1132,11 @@ async function __initSortable() {
   });
 }
 
-// onMounted(initSortable);
-// watch(() => opts.value.rowReorder, () => nextTick(initSortable)); /// allow data api rowRecorder 
-// // watch(() => [opts.value.rowReorder, !!api.value], () => nextTick(initSortable)); ///don't  allow data api rowRecorder 
-// onBeforeUnmount(() => { sortable?.destroy(); sortable = null; });
-// watch(canReorderNow, (v) => sortable?.option("disabled", !v));
-
-let Sortable, initing = false, dragging = false;
-
-function destroySortable() {
-  try { sortable?.destroy(); } catch {}
-  sortable = null;
-}
-async function initSortable() {
-  if (!opts.value.rowReorder || !refBody.value) return destroySortable();
-  if (sortable && sortable.el !== refBody.value) destroySortable(); // tbody was re-created
-  if (sortable || initing) return;
-  initing = true;
-  try {
-    Sortable ??= (await import("sortablejs")).default;
-    if (sortable || !refBody.value || !opts.value.rowReorder) return; // re-check after the await
-    sortable = Sortable.create(refBody.value, {
-      draggable: "tr.rt-row",
-      animation: 200,
-      easing: "cubic-bezier(0.2, 0, 0, 1)",
-      ghostClass: "rt-ghost",
-      chosenClass: "rt-chosen",
-      disabled: !canReorderNow.value,
-      onStart: (e) => { dragging = true; startNext = e.item.nextSibling; },
-      onEnd: (e) => {
-        dragging = false;
-        const parent = e.from;
-        if (parent?.isConnected && e.item?.isConnected)
-          parent.insertBefore(e.item, startNext?.parentNode === parent ? startNext : null);
-        startNext = null;
-        const a = e.oldDraggableIndex, b = e.newDraggableIndex;
-        if (a == null || b == null || a === b) return;
-        const from = rows.value[a]?.index, to = rows.value[b]?.index;
-        if (from != null && to != null) moveRow(from, to, e);
-      },
-    });
-  } finally {
-    initing = false;
-  }
-}
 onMounted(initSortable);
-watch(() => opts.value.rowReorder, () => nextTick(initSortable));
+watch(() => opts.value.rowReorder, () => nextTick(initSortable)); /// allow data api rowRecorder
+// watch(() => [opts.value.rowReorder, !!api.value], () => nextTick(initSortable)); ///don't  allow data api rowRecorder
+onBeforeUnmount(() => { sortable?.destroy(); sortable = null; });
 watch(canReorderNow, (v) => sortable?.option("disabled", !v));
-onBeforeUnmount(destroySortable);
-
-/* ── Row reorder (card template) ── */
-const refCardScroll = ref();
-let cardSortable = null;
-
-async function initCardSortable() {
-  const want = !!opts.value.rowReorder && props.showTemplate;
-  const root = refCardScroll.value;
-  // container = options.cardContainer (selector) or the first element the slot renders
-  const el = want && root ? (opts.value.cardContainer ? root.querySelector(opts.value.cardContainer) : root.firstElementChild) : null;
-  if (!el) { cardSortable?.destroy(); cardSortable = null; return; }
-  if (cardSortable && cardSortable.el !== el) { cardSortable.destroy(); cardSortable = null; } // re-created by v-if / slot
-  if (cardSortable) return;
-
-  const { default: Sortable } = await import("sortablejs");
-  if (!el.isConnected) return;
-  el.classList.add("rt-card-sortable");
-  let next = null;
-  cardSortable = Sortable.create(el, {
-    ...(opts.value.cardSelector ? { draggable: opts.value.cardSelector } : {}),
-    ...(opts.value.cardHandle ? { handle: opts.value.cardHandle } : {}),
-    animation: 200,
-    easing: "cubic-bezier(0.2, 0, 0, 1)",
-    ghostClass: "rt-ghost",
-    chosenClass: "rt-chosen",
-    disabled: !canReorderNow.value,
-    onStart: (e) => { next = e.item.nextSibling; },
-    onEnd: (e) => {
-      if (e.from?.isConnected && e.item?.isConnected) // give the DOM back to Vue, then re-render from data
-        e.from.insertBefore(e.item, next?.parentNode === e.from ? next : null);
-      next = null;
-      const a = e.oldDraggableIndex ?? e.oldIndex, b = e.newDraggableIndex ?? e.newIndex;
-      if (a == null || b == null || a === b) return;
-      const from = rows.value[a]?.index, to = rows.value[b]?.index;
-      if (from != null && to != null) moveRow(from, to, e);
-    },
-  });
-}
-
-watch([() => props.showTemplate, () => opts.value.rowReorder, loading, rows],
-  () => nextTick(initCardSortable), { flush: "post" });
-watch(canReorderNow, (v) => cardSortable?.option("disabled", !v));
-onMounted(initCardSortable);
-onBeforeUnmount(() => { cardSortable?.destroy(); cardSortable = null; });
 
 // ───────────── public api ─────────────
 const filter = () => { if (!api.value) return; setPag({ ...pag.value, pageIndex: 0 }); return load(true); };
@@ -1279,11 +1167,8 @@ const warned = new Set();
 const attrs = useAttrs();
 const inst = getCurrentInstance();
 
-const _KNOWN_OPTS = ["isScroll", "scrollX", "info", "searching", "paging", "reload", "order",
+const KNOWN_OPTS = ["isScroll", "scrollX", "info", "searching", "paging", "reload", "order",
   "lengthMenu", "pageLength", "showNoData", "fixedColumns", "rowReorder"];
-const KNOWN_OPTS = ["isScroll", "scrollY", "scrollX", "info", "destroy", "retrieve", "searching",
-  "paging", "reload", "order", "responsive", "lengthMenu", "pageLength", "layout", "showNoData",
-  "fixedColumns", "rowReorder", "classSearch", "enableRowSelection","cardContainer", "cardSelector", "cardHandle"];
 const _KNOWN_COL = ["id", "title", "data", "render", "orderable", "className", "hidden",
   "alignRight", "sortData", "isLineClamp", "responsivePriority"];
 const KNOWN_COL = ["id", "title", "data", "render", "header", "orderable", "className", "hidden",
@@ -1531,7 +1416,7 @@ function checkOptions() {
       en: "`options.rowReorder` only works with local `data`, not `api`.",
       zh: "`options.rowReorder` 仅适用于本地 `data`，不适用于 `api`。",
     }));
-    if (o.rowReorder && !inst?.vnode.props?.onOnRowReorder && (api.value || !props.stateKey)) warnOnce(tBy({ ///// allow data api rowRecorder 
+    if (o.rowReorder && !inst?.vnode.props?.onOnRowReorder && (api.value || !props.stateKey)) warnOnce(tBy({ ///// allow data api rowRecorder
       km: "`rowReorder` បានបើក ប៉ុន្តែគ្មាន listener `@on-row-reorder` ទេ។ លំដាប់ថ្មីនឹងមិនត្រូវបានរក្សាទុកទេ។",
       en: "`rowReorder` is on but there is no `@on-row-reorder` listener. The new order will not be saved.",
       zh: "已启用 `rowReorder`，但没有 `@on-row-reorder` 监听器，新的顺序不会被保存。",
@@ -1542,11 +1427,10 @@ function checkOptions() {
       zh: "已启用 `rowReorder`，但没有 `@on-row-reorder` 监听器，也没有 `stateKey`。新的顺序不会被保存。",
     }));
   }
-  if (o.responsive != null && typeof o.responsive !== "boolean" && typeof o.responsive !== "object"
-    && !["class", "auto"].includes(o.responsive)) warnOnce(tBy({
-    km: "`options.responsive` ត្រូវតែជា 'auto', 'class', boolean ឬ object។",
-    en: "`options.responsive` must be 'auto', 'class', a boolean or an object.",
-    zh: "`options.responsive` 必须是 'auto'、'class'、布尔值或对象。",
+  if (o.responsive != null && ![true, false, "class", "auto"].includes(o.responsive)) warnOnce(tBy({
+    km: "`options.responsive` ត្រូវតែជា 'class', 'auto' ឬ false។",
+    en: "`options.responsive` must be 'class', 'auto' or false.",
+    zh: "`options.responsive` 必须是 'class'、'auto' 或 false。",
   }));
 }
 
@@ -1738,7 +1622,7 @@ remove: select-all-pk="SelectAllIds"
 
 
 
-V2 implement -> 
+V2 implement ->
 Two conventions for slots, with no render needed:
 
 A parent slot named cell-<id> becomes the cell renderer for the column with that id or data.
@@ -1778,19 +1662,8 @@ none	                always collapsed
 never	                never shown (hidden from the table and the child row)
 min-*, max-*, not-*	  collapse by breakpoint, e.g. min-tablet-l
 
-Collapsing is now class-driven by default, so without a token nothing collapses on its own and the table scrolls horizontally. 
+Collapsing is now class-driven by default, so without a token nothing collapses on its own and the table scrolls horizontally.
 The old overflow behavior is opt-in with options.responsive: 'auto'. The values are 'class' (default), 'auto' and false (off).
-
-
-
-How it behaves
-Desktop and tablet: columns collapse until what remains fits. Nothing scrolls sideways. If the all columns alone are wider than the container, the overflow is clipped.
-Mobile (< 768px): the same collapse runs first, and the remaining all and min-width columns scroll sideways only if they still don't fit.
-options.responsive: 'class': collapse uses tokens only. This is the opt-in value from my last message.
-options.responsive: false: nothing collapses.
-
-I assumed screen.setSize is already called somewhere in your app, because OCTableHeader depends on the same store. 
-If it isn't, screen.isMobile stays false (width 0 is < 768, so it would actually stay true), so check that it updates on resize.
 */
 </script>
 
@@ -1809,7 +1682,7 @@ $bd: 1px solid var(--border-table);
 }
 
 .rt-wrapper {
-  --rt-bg: var(--r-table-bg);
+  --rt-bg: var(--bg-content);
   --rt-page: var(--bg-wrapper);
   height: 100%;
   display: flex;
@@ -1829,8 +1702,8 @@ $bd: 1px solid var(--border-table);
   //   .rt-expand { margin-right: 4px; }
   // }
 
-  // .rt-table tbody tr.rt-draggable { cursor: grab; 
-  //   // user-select: none; 
+  // .rt-table tbody tr.rt-draggable { cursor: grab;
+  //   // user-select: none;
   // }
   // .rt-table tbody tr.rt-chosen { cursor: grabbing; }
   // .rt-table tbody tr.rt-ghost > td {
@@ -1846,11 +1719,6 @@ $bd: 1px solid var(--border-table);
   .rt-table tbody tr.rt-chosen * { cursor: grabbing !important; }
 
   .rt-table td.rt-ellipsis { overflow: hidden; text-overflow: ellipsis; } // Allow auto isLineClamp to open if until truncated happen
-
-  .rt-card-sortable > * { cursor: grab; } // card recorder
-  .rt-card-sortable > .rt-chosen,
-  .rt-card-sortable > .rt-chosen * { cursor: grabbing !important; }
-  .rt-card-sortable > .rt-ghost { opacity: 0.5; outline: 2px dashed var(--color-primary); }
 
   .rt-btn {
     display: flex;
@@ -1934,11 +1802,6 @@ $bd: 1px solid var(--border-table);
     &::-webkit-scrollbar-thumb:hover { background: var(--color-w-b-3); }
   }
 
-  // new
-  .rt-scroll { overflow-x: hidden; overflow-y: auto; }        // never scroll sideways...
-  &.is-mobile .rt-scroll { overflow-x: auto; }                // ...except on mobile
-  .no-scroll-table .rt-scroll { overflow: visible; height: auto; } // keep this rule after the two above
-  //----
   .no-scroll-table .rt-scroll { overflow: visible; height: auto; } // sticky header follows the page
 
   // ── table ──
@@ -1988,7 +1851,8 @@ $bd: 1px solid var(--border-table);
     th[style*="sticky"] { z-index: 3; }
 
     .min-width { width: 1px !important; white-space: nowrap; }
-    // .oc-checkbox-col { padding: 8px 10px !important; input { margin: 0 !important; } }
+    .oc-checkbox-col { padding: 8px 10px !important; }
+    .rt-check { display: inline-grid; vertical-align: middle; }
     .td-collapse { padding: 4px 8px !important; }
     &:not(.collapsed) .td-collapse { padding: 0 !important; }
     tr.rt-empty td { text-align: center; padding: 20px 10px; }
@@ -2102,7 +1966,7 @@ $bd: 1px solid var(--border-table);
       }
 
       .dtr-colon { color: var(--color-w-b-2); }
-      .dtr-data { 
+      .dtr-data {
          min-width: 0;
         color: var(--color-w-b-1);
         white-space: normal;
@@ -2253,67 +2117,6 @@ $bd: 1px solid var(--border-table);
     cursor: pointer;
 
     i { font-size: 13px; line-height: 13px; pointer-events: none; }
-  }
-}
-
-
-.r-table-checkbox {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  line-height: 1;
-
-  input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-    pointer-events: none;
-
-    &:checked + .r-table-checkbox__box {
-      border-color: var(--c-accent);
-      background: color-mix(in srgb, var(--c-accent) 10%, var(--c-surface));
-
-      i {
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
-
-    &:focus-visible + .r-table-checkbox__box {
-      outline: 2px solid color-mix(in srgb, var(--c-accent) 35%, transparent);
-      outline-offset: 3px;
-    }
-
-    &:disabled + .r-table-checkbox__box {
-      opacity: .45;
-      cursor: not-allowed;
-    }
-  }
-
-  &__box {
-    display: grid;
-    width: 16px;
-    height: 16px;
-    place-items: center;
-    border: 1.5px solid var(--color-w-b-3);
-    border-radius: 4px;
-    background: var(--c-surface);
-    transition: all var(--t-fast) var(--ease-out);
-
-    i {
-      color: var(--c-accent);
-      font-size: 11px;
-      font-weight: 700;
-      opacity: 0;
-      transform: scale(.5);
-      transition: all var(--t-fast) var(--ease-out);
-    }
-  }
-
-  &:hover input:not(:disabled) + &__box {
-    border-color: var(--c-accent);
   }
 }
 </style>

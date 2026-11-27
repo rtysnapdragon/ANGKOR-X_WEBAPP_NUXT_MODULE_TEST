@@ -1,16 +1,16 @@
 <template>
   <Popover ref="refPopover" class="relative" v-slot="{ open }">
     <RTooltip :text="$t('filter')">
-      <PopoverButton class="ocs-btn-filter" @click="fnOpen(open)">
+      <PopoverButton class="r-btn-filter" @click="fnOpen(open)">
         <i class="ri-equalizer-2-line"></i>
       </PopoverButton>
     </RTooltip>
-    <PopoverPanel class="ocs-popover" :class="props.class" v-slot="{ close }">
-      <div class="oc-filter-header">
+    <PopoverPanel class="r-popover" :class="props.class" v-slot="{ close }">
+      <div class="r-filter-header">
         <h3 class="font-medium text-sm">{{ $t("filter") }}</h3>
         <i class="ri-close-fill cursor-pointer" @click="fnClose(close)"></i>
       </div>
-      <div class="oc-filter-body">
+      <div class="r-filter-body">
         <slot>
           <RForm ref="refForm" :state="state" class="space-y-3 grid items-center" :class="[width]">
             <div v-if="isNotEmpty(tabs)">
@@ -50,7 +50,7 @@
           </RForm>
         </slot>
       </div>
-      <div class="oc-filter-footer">
+      <div class="r-filter-footer">
         <RBtn type="cancel" :noIcon="true" :label="$t('close')" :isLabelBold="true" size="xs" variant="solid"
           @click="fnClose(close)" />
         <RBtn type="apply" :noIcon="true" :label="$t('apply')" :isLabelBold="true" size="xs" variant="solid"
@@ -370,7 +370,7 @@ defineExpose({
 </script>
 
 <style lang="scss">
-.ocs-btn-filter {
+.r-btn-filter {
   width: 36px;
   height: 36px;
   border-radius: 10px;
@@ -379,25 +379,25 @@ defineExpose({
   align-items: center;
   font-size: 15px;
   color: var(--color-w-b-1);
-  background: var(--bg-content);
+  background: var(--bg-content) !important;
 
   &:focus-visible {
     outline: none;
   }
 }
 
-.oc-content,
-.oc-modal {
-  .ocs-btn-filter {
-    background: var(--bg-wrapper) !important;
+.r-content,
+.r-modal {
+  .r-btn-filter {
+    background: var(--r-table-bg) !important;
   }
 }
 
-.ocs-popover {
+.r-popover {
   position: absolute;
   margin-top: 14px;
   z-index: 100;
-  background: var(--bg-content);
+  background: var(--r-table-bg);
   border-radius: 12px;
   box-shadow: 6px 6px 20px #0000002d;
 
@@ -428,7 +428,7 @@ defineExpose({
   }
 }
 
-.oc-filter-header {
+.r-filter-header {
   position: relative;
   display: flex;
   justify-content: space-between;
@@ -438,11 +438,11 @@ defineExpose({
   padding: 0px 15px 0px 18px;
 }
 
-.oc-filter-body {
+.r-filter-body {
   padding: 0 18px 6px;
 }
 
-.oc-filter-footer {
+.r-filter-footer {
   display: flex;
   align-items: center;
   justify-content: end;
