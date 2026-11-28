@@ -26,7 +26,7 @@
           {{ props.data.subLabel }}
         </div>
         <div v-if="isNotEmpty(props.data.breadcrumb)">
-          <OCBreadcrumb
+          <RBreadcrumb
             :items="props.data.breadcrumb.items"
             @click="(item) => props.data.breadcrumb.onClick(item.to)"
           />

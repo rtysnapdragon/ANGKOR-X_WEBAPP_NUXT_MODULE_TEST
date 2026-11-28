@@ -7,6 +7,14 @@ const props = defineProps({
     type: Number,
     default: 0,
   },
+  numFontSize: {
+    type: Number,
+    default: 30,
+  },
+  loading: {
+    type: Boolean,
+    default: false,
+  },
   duration: {
     type: Number,
     default: 800,
@@ -150,7 +158,12 @@ function animateTo(target, from = displayed.value) {
     return
   }
 
-  if (!mounted || props.duration <= 0) {
+  // if (!mounted || props.duration <= 0) {
+  //   displayed.value = target
+  //   return
+  // }
+
+  if (!mounted || props.loading || props.duration <= 0) {
     displayed.value = target
     return
   }
@@ -194,6 +207,17 @@ watch(
 )
 
 watch(
+  () => props.loading,
+  (loading) => {
+    if (loading) {
+      stopAnimation()
+      displayed.value = Number(props.value) || 0
+    } else {
+      animateTo(props.value)
+    }
+  },
+)
+watch(
   () => props.duration,
   () => animateTo(props.value),
 )
@@ -213,10 +237,11 @@ onBeforeUnmount(() => {
 <template>
   <span class="animated-number">
     <span
-      class="animated-number__value"
+      :class="animated-number__value"
       aria-hidden="true"
+      :style="{ '--num-font-size': `${numFontSize}px` }"
     >
-      {{ displayedText }}
+      {{ formatNumber(displayedText) }}
     </span>
 
     <span class="animated-number__sr">
@@ -235,7 +260,7 @@ onBeforeUnmount(() => {
 
   &__value {
     display: inline-block;
-    font-size: 30px;
+    font-size: var(--num-font-size, 30px);
     font-weight: 900;
   }
 

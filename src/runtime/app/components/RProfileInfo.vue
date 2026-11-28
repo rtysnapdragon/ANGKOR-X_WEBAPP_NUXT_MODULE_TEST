@@ -14,6 +14,14 @@
       <template v-if="$slots.title" #title>
         <slot name="title"></slot>
       </template>
+      <template v-else #title>
+        <span
+          :class="{ 'is-clickable': isClick }"
+          @click="isClick && emit('titleClick')"
+        >
+          {{ title }}
+        </span>
+      </template>
       <template v-if="$slots.subTitle" #subTitle>
         <slot name="subTitle"></slot>
       </template>
@@ -34,7 +42,9 @@ const props = defineProps([
   "round",
   "border",
   "errorType",
+  "isClick"
 ]);
+const emit = defineEmits(['titleClick'])
 const title = computed(() => normalize(props.title));
 const subTitle = computed(() => normalize(props.subTitle));
 const src = computed(() => props.src);
@@ -43,6 +53,7 @@ const size = computed(() => props.size ?? "s");
 const round = computed(() => props.round ?? "l");
 const border = computed(() => props.border ?? "m");
 const errorType = computed(() => props.errorType ?? "user");
+const isClick = computed(() => props.isClick || false);
 const normalize = (value) => {
   if (
     value == null ||
@@ -53,6 +64,11 @@ const normalize = (value) => {
   }
   return value;
 };
+
+function handleTitleClick(event) {
+  if (!props.isClick || !title.value) return
+  emit('titleClick', event)
+}
 </script>
 
 <style scoped>
@@ -60,5 +76,14 @@ const normalize = (value) => {
   display: flex;
   gap: 8px;
   align-items: center;
+}
+
+.is-clickable {
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
 }
 </style>

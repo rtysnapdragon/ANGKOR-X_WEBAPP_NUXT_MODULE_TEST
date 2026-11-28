@@ -6,8 +6,11 @@
     :modules="[FreeMode, Mousewheel]"
     slides-per-view="auto"
     :space-between="variant === 'pill' ? 8 : 6"
-    free-mode
+    :free-mode="{ enabled: true, sticky: false }"
     :mousewheel="{ forceToAxis: true }"
+    :simulate-touch="true"
+    :allow-touch-move="true"
+    :touch-start-prevent-default="false"
     @swiper="onSwiper"
   >
     <SwiperSlide v-for="t in tabs" :key="t.key" class="dt-slide">
@@ -67,17 +70,33 @@ watch(active, async () => {
 -->
 <style lang="scss">
 /* ── tab bar ── */
-.dt {
-  margin-bottom: var(--sp-4);
+// .dt {
+//   margin-bottom: var(--sp-4);
 
-  // soft edge fade = "there's more to swipe"
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, black 14px, black calc(100% - 14px), transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, black 14px, black calc(100% - 14px), transparent 100%);
+//   // soft edge fade = "there's more to swipe"
+//   -webkit-mask-image: linear-gradient(90deg, transparent 0, black 14px, black calc(100% - 14px), transparent 100%);
+//   mask-image: linear-gradient(90deg, transparent 0, black 14px, black calc(100% - 14px), transparent 100%);
+// }
+.dt {
+  width: 100%;
+  overflow: hidden;
+  touch-action: pan-x;
+  cursor: grab;
+  margin: 0 50px !important;
+
+  &:active {
+    cursor: grabbing;
+  }
 }
 
-.dt-slide { width: auto; } // required by slides-per-view="auto"
-
+.dt-slide {
+  width: auto;
+  flex-shrink: 0;
+}
 .dt-tab {
+  touch-action: pan-x;
+  user-select: none;
+  -webkit-user-select: none;
   display: inline-flex;
   align-items: center;
   gap: 6px;

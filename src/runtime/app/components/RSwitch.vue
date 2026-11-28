@@ -1,265 +1,149 @@
-<script setup lang="ts">
-import { computed } from 'vue'
+<script setup>
+const model = defineModel('checked', { type: Boolean, default: false })
+const props = defineProps({
+  size: { type: [String, Number], default: 'md' }, // xs | sm | md | lg | px
+  mode: { type: String, default: 'default' },      // default | icon | text | icon-text
+  disabled: Boolean,
+  readonly: Boolean,
+  loading: Boolean,
+  activeColor: { type: String, default: 'var(--c-success)' },
+  inactiveColor: { type: String, default: 'color-mix(in srgb, var(--c-muted) 40%, transparent)' },
+  checkedIcon: { type: String, default: 'ri-check-line' },
+  uncheckedIcon: { type: String, default: 'ri-close-line' },
+  checkedText: { type: String, default: 'ON' },
+  uncheckedText: { type: String, default: 'OFF' },
+})
 
-type SwitchMode =
-  | 'default'
-  | 'icon'
-  | 'text'
-  | 'icon-text'
-
-type SwitchSize =
-  | 'xs'
-  | 'sm'
-  | 'md'
-  | 'lg'
-
-interface Props {
-  modelValue?: boolean
-
-  disabled?: boolean
-  readonly?: boolean
-  loading?: boolean
-
-  id?: string
-  name?: string
-
-  size?: SwitchSize
-  mode?: SwitchMode
-
-  checkedIcon?: string
-  uncheckedIcon?: string
-
-  checkedText?: string
-  uncheckedText?: string
-
-  activeColor?: string
-  inactiveColor?: string
-}
-
-const props = withDefaults(
-  defineProps<Props>(),
-  {
-    modelValue: false,
-
-    disabled: false,
-    readonly: false,
-    loading: false,
-
-    size: 'md',
-    mode: 'default',
-
-    activeColor: 'var(--color-green)',
-    inactiveColor: 'var(--color-w-b-6)',
-
-    checkedIcon: 'ri-check-line',
-    uncheckedIcon: 'ri-close-line',
-
-    checkedText: 'ON',
-    uncheckedText: 'OFF'
-  }
-)
-
-const emit = defineEmits<{
-  'update:modelValue': [boolean]
-  change: [boolean]
-}>()
+const emit = defineEmits(['onChange']) // update:checked is already declared by defineModel
+const SIZES = { xs: 18, sm: 20, md: 24, lg: 28 }
+const h = computed(() => (typeof props.size === 'number' ? props.size : SIZES[props.size] ?? 24))
+const showIcon = computed(() => props.mode.includes('icon'))
+const showText = computed(() => props.mode.includes('text'))
 
 function toggle() {
-  if (
-    props.disabled ||
-    props.readonly ||
-    props.loading
-  ) return
-
-  const value = !props.modelValue
-
-  emit('update:modelValue', value)
-  emit('change', value)
+  if (props.disabled || props.readonly || props.loading) return
+  model.value = !model.value
+  emit('onChange', model.value)
 }
-
-const sizes = computed(() => {
-  switch (props.size) {
-    case 'xs':
-      return {
-        track: '32px',
-        height: '18px',
-        thumb: '14px',
-        move: '14px'
-      }
-
-    case 'sm':
-      return {
-        track: '36px',
-        height: '20px',
-        thumb: '16px',
-        move: '16px'
-      }
-
-    case 'lg':
-      return {
-        track: '52px',
-        height: '28px',
-        thumb: '24px',
-        move: '24px'
-      }
-
-    default:
-      return {
-        track: '42px',
-        height: '24px',
-        thumb: '20px',
-        move: '18px'
-      }
-  }
-})
 </script>
 
 <template>
   <button
-    :id="id"
-    :name="name"
     type="button"
     role="switch"
-    :aria-checked="modelValue"
-    :disabled="disabled"
     class="r-switch"
-    :class="{
-      'r-switch--checked': modelValue,
-      'r-switch--disabled': disabled
-    }"
-    :style="{
-      '--switch-width': sizes.track,
-      '--switch-height': sizes.height,
-      '--thumb-size': sizes.thumb,
-      '--thumb-move': sizes.move,
-      '--switch-active': activeColor,
-      '--switch-inactive': inactiveColor
-    }"
+    :class="{ 'is-on': model, 'is-readonly': readonly, 'has-text': showText }"
+    :aria-checked="model"
+    :aria-busy="loading"
+    :disabled="disabled"
+    :style="{ '--h': `${h}px`, '--sw-on': activeColor, '--sw-off': inactiveColor }"
     @click="toggle"
   >
-    <span
-      class="r-switch__thumb"
-      :class="{
-        'r-switch__thumb--checked': modelValue
-      }"
-    >
-      <template v-if="loading">
-        <i class="ri-loader-4-line animate-spin" />
-      </template>
-
-      <template v-else-if="mode === 'icon'">
-        <i
-          :class="
-            modelValue
-              ? checkedIcon
-              : uncheckedIcon
-          "
-        />
-      </template>
-
-      <template v-else-if="mode === 'text'">
-        <span class="r-switch__text">
-          {{
-            modelValue
-              ? checkedText
-              : uncheckedText
-          }}
+    <span class="r-switch__track">
+      <Transition name="r-fade">
+        <span v-if="showText" :key="model" class="r-switch__text" :class="{ on: model }">
+          {{ model ? checkedText : uncheckedText }}
         </span>
-      </template>
+      </Transition>
 
-      <template v-else-if="mode === 'icon-text'">
-        <div class="r-switch__content">
-          <i
-            :class="
-              modelValue
-                ? checkedIcon
-                : uncheckedIcon
-            "
-          />
-          <span>
-            {{
-              modelValue
-                ? checkedText
-                : uncheckedText
-            }}
-          </span>
-        </div>
-      </template>
-
-      <slot
-        name="thumb"
-        :checked="modelValue"
-      />
+      <span class="r-switch__thumb">
+        <Transition name="r-fade" mode="out-in">
+          <i v-if="loading" class="ri-loader-4-line r-spin" />
+          <i v-else-if="showIcon" :key="model" :class="model ? checkedIcon : uncheckedIcon" />
+        </Transition>
+      </span>
     </span>
+
+    <span v-if="$slots.default" class="r-switch__label"><slot :checked="model" /></span>
   </button>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 .r-switch {
-  position: relative;
-
-  width: var(--switch-width);
-  height: var(--switch-height);
-
-  border-radius: 9999px;
-
-  background: var(--switch-inactive);
-
-  transition: .25s;
-
+  --w: calc(var(--h) * 1.8);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0;
+  font: inherit;
+  color: var(--c-text);
+  background: none;
+  border: 0;
   cursor: pointer;
+
+  &.has-text { --w: calc(var(--h) * 2.6); }
+  &:disabled { opacity: .5; cursor: not-allowed; }
+  &.is-readonly { cursor: default; }
+  &:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; border-radius: 9999px; }
+
+  &__track {
+    position: relative;
+    flex-shrink: 0;
+    width: var(--w);
+    height: var(--h);
+    border-radius: 9999px;
+    background: var(--sw-off);
+    transition: background .3s var(--ease-out, ease), box-shadow .3s var(--ease-out, ease);
+  }
+  &.is-on &__track {
+    background: var(--sw-on);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--sw-on) 40%, transparent);
+  }
+
+  &__thumb {
+    position: absolute;
+    inset-block: 2px;
+    inset-inline-start: 2px;
+    width: calc(var(--h) - 4px);
+    display: grid;
+    place-items: center;
+    font-size: calc(var(--h) * .55);
+    color: var(--c-muted);
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgb(0 0 0 / .25);
+    transition: translate .3s cubic-bezier(.34, 1.4, .64, 1), color .3s;
+  }
+  &.is-on &__thumb { translate: calc(var(--w) - var(--h)) 0; color: var(--sw-on); }
+  [dir='rtl'] &.is-on &__thumb { translate: calc(var(--h) - var(--w)) 0; }
+
+  &__text {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding-inline: var(--h) 0; // keeps the label clear of the thumb
+    font-size: calc(var(--h) * .42);
+    font-weight: 700;
+    color: var(--c-muted);
+    pointer-events: none;
+
+    &.on { padding-inline: 0 var(--h); color: #fff; }
+  }
+
+  &__label { font-size: .8125rem; font-weight: 500; }
 }
 
-.r-switch--checked {
-  background: var(--switch-active);
-}
+.r-fade-enter-active, .r-fade-leave-active { transition: opacity .2s, scale .2s; }
+.r-fade-enter-from, .r-fade-leave-to { opacity: 0; scale: .6; }
 
-.r-switch--disabled {
-  opacity: .5;
-  cursor: not-allowed;
-}
+.r-spin { animation: r-spin .8s linear infinite; }
+@keyframes r-spin { to { rotate: 360deg; } }
 
-.r-switch__thumb {
-  position: absolute;
-
-  left: 2px;
-  top: 50%;
-
-  transform: translateY(-50%);
-
-  width: var(--thumb-size);
-  height: var(--thumb-size);
-
-  border-radius: 9999px;
-
-  background: white;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  transition: .25s;
-
-  box-shadow:
-    0 1px 3px rgba(0,0,0,.2);
-}
-
-.r-switch__thumb--checked {
-  transform:
-    translateY(-50%)
-    translateX(var(--thumb-move));
-}
-
-.r-switch__text {
-  font-size: 9px;
-  font-weight: 600;
-}
-
-.r-switch__content {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-
-  font-size: 9px;
+@media (prefers-reduced-motion: reduce) {
+  .r-switch, .r-switch * { transition: none !important; }
 }
 </style>
+
+<!-- 
+<RSwitch v-model="active" />
+<RSwitch v-model="active" mode="icon" size="lg" />
+<RSwitch v-model="active" mode="text" checked-text="ON" unchecked-text="OFF" />
+<RSwitch v-model="active" :loading="saving" @on-change="save" />
+replaces .ui-switch-chip
+<RSwitch :model-value="row.IsActive" readonly @click="openTab('active')">Active</RSwitch>
+
+<RSwitch v-model:checked="active" />
+<RSwitch v-model:checked="active" mode="icon" size="lg" @on-change="save" />
+<RSwitch :checked="row.IsActive" readonly @click="openTab('active')">Active</RSwitch>
+ -->

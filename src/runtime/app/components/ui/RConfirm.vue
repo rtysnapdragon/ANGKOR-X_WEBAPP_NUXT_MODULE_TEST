@@ -25,7 +25,7 @@
             @pointerdown.stop
           >
             <button
-              v-if="confirmStore?.data?.closable"
+              v-if="confirmStore?.data?.hasCloseBtn ?? false"
               type="button"
               class="r-confirm__close"
               :aria-label="$t('cancel')"
@@ -225,6 +225,11 @@ watch(
       }
       if (confirmStore.data.type == "info") {
         type.value = "info";
+        labelBtnConfirm.value = t("ok");
+        description.value = "";
+      }
+     if (confirmStore.data.type == "cancel") {
+        type.value = "cancel";
         labelBtnConfirm.value = t("ok");
         description.value = "";
       }

@@ -139,7 +139,7 @@ const slotProps = (it) => ({ item: it.raw, value: it.value, label: it.label, che
   &--vertical &__grid { grid-template-columns: minmax(0, 1fr); }
 
   &--border {
-    padding: 4px 12px 12px;
+    padding: 12px;
     border: 1px solid var(--color-w-b-4);
     border-radius: 10px;
   }

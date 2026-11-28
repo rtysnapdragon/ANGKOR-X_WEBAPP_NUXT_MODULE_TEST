@@ -318,14 +318,21 @@ const _opts = computed(() => ({
   order: { idx: 0, dir: "" }, lengthMenu: [10, 25, 50, 100], showNoData: true, ...props.options,
 }));
 const opts = computed(() => ({
-  isScroll: true, scrollY: 400, scrollX: false, info: true, destroy: true, retrieve: true,
-  searching: true, paging: true, reload: true,
+  isScroll:  props.options?.isScroll ?? true ,
+  scrollY: 400, 
+  scrollX: false, 
+  info:  props.options?.info ?? true ,
+  destroy: props.options?.destroy ?? true ,
+  retrieve:  props.options?.retrieve ?? true ,
+  searching: props.options?.searchable ?? true , 
+  paging:  props.options?.paging ?? true , 
+  reload:  props.options?.reload ?? true ,
   order: { idx: 0, dir: "" },
   responsive: "auto",
   lengthMenu: [10, 25, 50, 100],
   pageLength: props.api ? 1000 : 10,
   layout: { topStart: null, topEnd: null, bottomStart: null, bottomEnd: null },
-  showNoData: true,
+  showNoData: props.options?.showNoData ?? true ,
   ...props.options,
 }));
 const api = computed(() => {
