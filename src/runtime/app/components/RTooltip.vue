@@ -5,7 +5,7 @@
       <Teleport :to="to">
         <Transition appear v-bind="transitionClasses">
           <div
-            v-if="open && !prevent && isVisible && !isGlobal"
+            v-if="open  && hasText && !prevent && isVisible && !isGlobal"
             ref="container"
             :class="[ui.container, ui.width, 'z-10']"
           >
@@ -39,7 +39,8 @@
         </Transition>
       </Teleport>
     </div>
-
+    <!-- No text: render trigger only -->
+    <slot v-else-if="!hasText" />
     <!-- Default Tooltip Fallback -->
     <UPopover v-else :prevent="prevent" :mode="mode" :dismissible="noClose" :modal="modal" :align="align" :disabled="disabled" :text="text" :openDelay="openDelay" :closeDelay="closeDelay" :content="{
       align: align,
@@ -133,8 +134,19 @@ const open = ref(false);
 let openTimeout = null;
 let closeTimeout = null;
 
-const isVisible = computed(() => !!(useSlots().text || props.text));
+const _hasText = computed(() => {
+  const value = props.text
+  return value !== null &&
+    value !== undefined &&
+    String(value).trim().length > 0
+})
+const hasText = computed(() => {
+  const value = props.text
+  return value !== null && value !== undefined && String(value).trim() !== ''
+})
 
+const _isVisible = computed(() => !!(useSlots().text || props.text));
+const isVisible = computed(() => hasText.value && (!!useSlots().text || hasText.value))
 const ui = {
   wrapper: "relative inline-flex w-full",
   // base: '[@media(pointer:coarse)]:hidden h-full px-2 py-1 text-xs font-normal relative',

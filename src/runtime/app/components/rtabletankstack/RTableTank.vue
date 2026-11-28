@@ -18,7 +18,9 @@
         <RLoading :loading="true" />
       </div>
       <div class="rt-card-scroll" ref="refCardScroll" v-if="!$slots.loading || !loading">
-        <slot name="template" v-bind="[dataTemplate]" />
+        <!-- <slot name="template" v-bind="[dataTemplate]" /> -->
+        <!-- <slot name="template" v-bind="{ 0: dataTemplate, rows: dataTemplate }" /> -->
+        <slot name="template" v-bind="[dataTemplate]" :rows="dataTemplate" />
       </div>
       <div class="flex justify-center items-center absolute top-0 w-full h-full"
         v-if="!dataTemplate?.length && !loading && opts.showNoData">
@@ -743,10 +745,13 @@ const FMT = {
   number: (v, c) => new Intl.NumberFormat(locale.value, c.formatOptions).format(v),
   currency: (v, c) => new Intl.NumberFormat(locale.value, { style: "currency", currency: c.currency ?? "USD", ...c.formatOptions }).format(v),
   percent: (v, c) => new Intl.NumberFormat(locale.value, { style: "percent", ...c.formatOptions }).format(v),
-  date: (v, c) => new Intl.DateTimeFormat(locale.value, { dateStyle: "medium", ...c.formatOptions }).format(new Date(v)),
-  datetime: (v, c) => new Intl.DateTimeFormat(locale.value, { dateStyle: "medium", timeStyle: "short", ...c.formatOptions }).format(new Date(v)),
+  // date: (v, c) => new Intl.DateTimeFormat(locale.value, { dateStyle: "medium", ...c.formatOptions }).format(new Date(v)),
+  // datetime: (v, c) => new Intl.DateTimeFormat(locale.value, { dateStyle: "medium", timeStyle: "short", ...c.formatOptions }).format(new Date(v)),
+  date: (v, c) => String(formatDateDiff(v, c.dateFormat ?? "date", c.dateOptions)),
+  datetime: (v, c) => String(formatDateDiff(v, c.dateFormat ?? "datetime", c.dateOptions)),
   boolean: (v) => (v ? tBy({ en: "Yes", km: "បាទ/ចាស", zh: "是" }) : tBy({ en: "No", km: "ទេ", zh: "否" })),
 };
+
 function fmt(cell) {
   const m = mt(cell.column), v = cell.getValue();
   if (m.type === "boolean") return FMT.boolean(v);
@@ -1554,7 +1559,7 @@ const _KNOWN_COL = ["id", "title", "data", "render", "orderable", "className", "
   "alignRight", "sortData", "isLineClamp", "responsivePriority"];
 const KNOWN_COL = ["id", "title", "data", "render", "header", "orderable", "className", "hidden",
   "alignRight", "align", "sortData", "isLineClamp", "responsivePriority", "type", "format", "currency",
-  "formatOptions", "emptyText", "width", "minWidth", "maxWidth", "cellClass", "headerClass", "ellipsis"];
+  "formatOptions", "emptyText", "width", "minWidth", "maxWidth", "cellClass", "headerClass", "ellipsis","dateFormat", "dateOptions"];
 // and in KNOWN_OPTS add: "responsive"
 const IGNORED_PROPS = ["waitFilter"]; // accepted by RTankTable only
 
@@ -2072,6 +2077,24 @@ Column render usage with className:
 
 min-*, max-*, not-*	: collapse by breakpoint =>	missing
 responsivePriority : decides which column collapses first	missing
+
+{ data: "StartsAt",    title: t("starts_at"),   type: "datetime", dateFormat: "datetimeLong", className: "min-width" },
+{ data: "LastLoginAt", title: t("last_login"),  type: "datetime", dateFormat: "datetimeLong" },
+{ data: "Birthday",    title: t("birthday"),    type: "date" },                                   // helper default "date"
+{ data: "EndsAt",      title: t("ends_at"),     type: "datetime", dateOptions: { lang: "en", period: "ampm" } },
+
+// With template card can use many options
+<template #template="{ 0: rows }">
+  <div class="role-grid">
+    <article v-for="role in rows" :key="role.Id">
+
+<template #template="{ rows }">
+  <div class="role-grid">
+    <article v-for="role in rows" :key="role.Id">
+
+<template #template="role">
+  <div class="role-grid">
+    <article v-for="role in role[0]" :key="role.Id">
 
 
 // OCColumn

@@ -64,33 +64,6 @@ const ease = (t) =>
     ? 4 * t * t * t
     : 1 - Math.pow(-2 * t + 2, 3) / 2
 
-// const formatter = computed(() => {
-//   const decimals = Math.max(0, Math.floor(props.decimals || 0))
-
-//   const options = props.format === 'compact'
-//     ? {
-//         notation: 'compact',
-//         maximumFractionDigits: Math.max(decimals, 1),
-//       }
-//     : {
-//         minimumFractionDigits: decimals,
-//         maximumFractionDigits: decimals,
-//       }
-
-//   if (props.isIncrease !== null) {
-//     options.signDisplay = 'never'
-//   }
-
-//   if (props.format === 'percent') {
-//     options.style = 'percent'
-//   }
-
-//   try {
-//     return new Intl.NumberFormat(props.locale, options)
-//   } catch {
-//     return new Intl.NumberFormat(undefined, options)
-//   }
-// })
 const formatter = computed(() => {
   const decimals = Math.max(0, Math.floor(props.decimals || 0))
 
@@ -131,7 +104,20 @@ const render = (number) => {
   return `${props.prefix}${sign.value}${value}${props.suffix}`
 }
 
+const displayedText = computed(() =>
+  `${props.prefix}${sign.value}${localizedText.value}${props.suffix}`
+)
+
 const finalText = computed(() => {
+  if (!Number.isFinite(Number(props.value))) return props.fallback
+
+  return `${props.prefix}${sign.value}${formatNumber(Number(props.value), {
+    minimumFractionDigits: props.decimals,
+    maximumFractionDigits: props.decimals,
+  })}${props.suffix}`
+})
+
+const _finalText = computed(() => {
   if (props.value == null || !Number.isFinite(Number(props.value))) {
     return props.fallback
   }
@@ -139,7 +125,7 @@ const finalText = computed(() => {
   return render(Number(props.value))
 })
 
-const displayedText = computed(() => render(displayed.value))
+const _displayedText = computed(() => render(displayed.value))
 
 function stopAnimation() {
   if (animationFrame !== null) {
@@ -194,6 +180,21 @@ function animateTo(target, from = displayed.value) {
   animationFrame = requestAnimationFrame(tick)
 }
 
+const localizedText = computed(() => {
+  const number = displayed.value
+
+  if (!Number.isFinite(number)) return props.fallback
+
+  return formatNumber(number, {
+    minimumFractionDigits: props.decimals,
+    maximumFractionDigits: props.decimals,
+    ...(props.format === 'compact' && !props.isFullNum
+      ? { notation: 'compact' }
+      : {}),
+    ...(props.format === 'percent' ? { style: 'percent' } : {}),
+  })
+})
+
 watch(
   () => props.value,
   (newValue) => {
@@ -241,7 +242,7 @@ onBeforeUnmount(() => {
       aria-hidden="true"
       :style="{ '--num-font-size': `${numFontSize}px` }"
     >
-      {{ formatNumber(displayedText) }}
+      {{ displayedText}}
     </span>
 
     <span class="animated-number__sr">

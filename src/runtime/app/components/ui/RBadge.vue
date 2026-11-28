@@ -1,7 +1,8 @@
 <script setup>
 /**
- * RBadge — standalone badge (no UBadge underneath). API mirrors Nuxt UI 4 UBadge, plus dot / pulse / pill / mode.
- * Tokens: --tone-* + .tone--* rules in _color.scss · size scale --fs-* --py-* --px-* --gap-* in _vars.scss
+ * RBadgeUi — Nuxt UI 4 UBadge wrapper: named static colors, light/dark tokens, extra props + slots.
+ * UBadge stays `neutral`; color/variant visuals come from _color.scss (.tone--*) through --t-* vars.
+ * Tokens: --tone-* in _color.scss · size scale --fs-* --py-* --px-* --gap-* in _vars.scss
  *
  * color   semantic : primary | secondary | success | info | warning | error | neutral
  *         named    : red | orange | yellow | lime | green | emerald | teal | cyan | sky | blue | violet | purple | pink | rose | gray
@@ -10,7 +11,8 @@
  *         legacy (old API, rendered as soft): default | success | danger | warning | info | muted
  * size    xs | sm | md | lg | xl
  * mode    auto (follows page theme) | light | dark (forced)
- * slots   dot · leading · default · trailing
+ * slots   dot · leading · default · count · trailing · close
+ * emits   close (when `closable`)
  */
 const props = defineProps({
   label: [String, Number],
@@ -24,26 +26,30 @@ const props = defineProps({
   mode: { type: String, default: 'auto' },
   // 'xs' | 'sm' | 'md' | 'lg' | 'xl'
   size: { type: String, default: 'sm' },
-  icon: String, // leading by default; trailing when `trailing` is set
-  leading: Boolean, // force `icon` to the leading side
+  icon: String, // UBadge: leading by default; trailing when `trailing` is set
+  leading: Boolean,
   leadingIcon: String,
-  trailing: Boolean, // move `icon` to the trailing side
+  trailing: Boolean,
   trailingIcon: String,
   avatar: Object, // { src?, alt?, text? }
+  square: Boolean,
+  as: { type: [String, Object, Function], default: undefined }, // UBadge default ('span') | 'a' | 'button' | component
+  ui: Object, // UBadge parts (base, label, leadingIcon…) + own parts: dot, count, close
   dot: Boolean, // status dot before the label
   pulse: Boolean, // animated ring on the dot
   pill: Boolean, // fully rounded
-  square: Boolean, // equal padding, for icon-only badges
-  as: { type: [String, Object, Function], default: 'span' }, // 'span' | 'a' | 'button' | component
-  ui: Object, // extra classes per part: { root, dot, leading, label, trailing }
+  count: [Number, String], // small counter chip after the label
+  closable: Boolean, // close button after the label → emits `close`
+  closeLabel: { type: String, default: 'Close' }, // aria-label of the close button
 })
+
+const emit = defineEmits(['close'])
 
 // Old API: variant="success" → soft + semantic color
 const LEGACY = {
   default: 'neutral', muted: 'neutral', success: 'success', danger: 'error', warning: 'warning', info: 'info',
 }
 const CSS_COLOR = /^(#|rgb|hsl|hwb|lab|lch|oklab|oklch|color\(|var\()/i
-const AVATAR_SIZE = { xs: '3xs', sm: '3xs', md: '2xs', lg: '2xs', xl: 'xs' }
 
 const color = computed(() => LEGACY[props.variant] ?? props.color)
 const variant = computed(() => (LEGACY[props.variant] ? 'soft' : props.variant))
@@ -55,55 +61,73 @@ const vars = computed(() => {
   const v = (p) => `var(--tone-${color.value}${key(p)}, var(--tone-neutral${key(p)}))`
   return { '--t-fill': v('fill'), '--t-on': v('on'), '--t-fg': v('fg') }
 })
-
-const isLeading = computed(() => !!(props.leadingIcon || (props.icon && (props.leading || !props.trailing))))
-const isTrailing = computed(() => !!(props.trailingIcon || (props.icon && props.trailing)))
-const leadingName = computed(() => props.leadingIcon ?? props.icon ?? '')
-const trailingName = computed(() => props.trailingIcon ?? props.icon ?? '')
 </script>
 
 <template>
-  <component
-    :is="as"
-    class="r-badge tone"
+  <UBadge
+    color="neutral"
+    :variant="variant"
+    :size="size"
+    :square="square"
+    :icon="icon"
+    :leading="leading"
+    :leading-icon="leadingIcon"
+    :trailing="trailing"
+    :trailing-icon="trailingIcon"
+    :avatar="avatar"
+    :as="as"
+    :ui="ui"
+    class="r-badge-ui tone"
     :class="[
       `tone--${variant}`,
-      `r-badge--${size}`,
-      { 'r-badge--pill': pill, 'r-badge--square': square, [`tone--${mode}`]: mode !== 'auto' },
-      ui?.root,
+      `r-badge-ui--${size}`,
+      { 'r-badge-ui--pill': pill, 'r-badge-ui--square': square, [`tone--${mode}`]: mode !== 'auto' },
     ]"
     :style="vars"
   >
-    <slot v-if="dot || $slots.dot" name="dot">
-      <span class="r-badge__dot" :class="[{ 'is-pulse': pulse }, ui?.dot]" aria-hidden="true" />
-    </slot>
+    <template v-if="$slots.leading" #leading="slotProps">
+      <slot name="leading" v-bind="slotProps" />
+    </template>
 
-    <slot name="leading">
-      <UAvatar v-if="avatar" v-bind="avatar" :size="AVATAR_SIZE[size]" class="r-badge__avatar" :class="ui?.leading" />
-      <UIcon v-else-if="isLeading" :name="leadingName" class="r-badge__icon" :class="ui?.leading" />
-    </slot>
+    <template #default>
+      <slot v-if="dot || $slots.dot" name="dot">
+        <span class="r-badge-ui__dot" :class="[{ 'is-pulse': pulse }, ui?.dot]" aria-hidden="true" />
+      </slot>
 
-    <slot>
-      <span v-if="label != null" class="r-badge__label" :class="ui?.label">{{ label }}</span>
-    </slot>
+      <slot>
+        <span v-if="label != null" class="r-badge-ui__label">{{ label }}</span>
+      </slot>
 
-    <slot name="trailing">
-      <UIcon v-if="isTrailing" :name="trailingName" class="r-badge__icon" :class="ui?.trailing" />
-    </slot>
-  </component>
+      <slot name="count">
+        <span v-if="count != null && count !== ''" class="r-badge-ui__count" :class="ui?.count">{{ count }}</span>
+      </slot>
+
+      <button
+        v-if="closable"
+        type="button"
+        class="r-badge-ui__close"
+        :class="ui?.close"
+        :aria-label="closeLabel"
+        @click.stop="emit('close', $event)"
+      >
+        <slot name="close"><UIcon name="i-lucide-x" /></slot>
+      </button>
+    </template>
+
+    <template v-if="$slots.trailing" #trailing="slotProps">
+      <slot name="trailing" v-bind="slotProps" />
+    </template>
+  </UBadge>
 </template>
 
 <style lang="scss" scoped>
-// Colors / variants live in _color.scss (.tone--*) · sizes in _vars.scss — only layout here
-.r-badge {
-  display: inline-flex;
-  align-items: center;
-  border-radius: var(--radius-sm, 6px);
+// Colors / variants live in _color.scss (.tone--*) · sizes in _vars.scss — overrides UBadge's own scale
+.r-badge-ui {
+  border-radius: var(--radius-s, 6px);
   font: inherit;
   font-weight: 500;
   line-height: 1.25;
   white-space: nowrap;
-  vertical-align: middle;
 
   // size scale lives in _vars.scss (--fs/--py/--px/--gap-*); fallbacks keep it working without it
   @each $s, $fs, $py, $px, $gap in (
@@ -118,7 +142,7 @@ const trailingName = computed(() => props.trailingIcon ?? props.icon ?? '')
       padding: var(--py-#{$s}, #{$py}) var(--px-#{$s}, #{$px});
       font-size: var(--fs-#{$s}, #{$fs});
 
-      &.r-badge--square {
+      &.r-badge-ui--square {
         padding: var(--py-#{$s}, #{$py});
       }
     }
@@ -138,16 +162,6 @@ const trailingName = computed(() => props.trailingIcon ?? props.icon ?? '')
     text-overflow: ellipsis;
   }
 
-  &__icon {
-    flex-shrink: 0;
-    width: 1.15em;
-    height: 1.15em;
-  }
-
-  &__avatar {
-    flex-shrink: 0;
-  }
-
   &__dot {
     flex-shrink: 0;
     width: 0.6em;
@@ -156,18 +170,51 @@ const trailingName = computed(() => props.trailingIcon ?? props.icon ?? '')
     background: var(--t-dot, currentColor);
 
     &.is-pulse {
-      animation: r-badge-pulse 1.8s ease-out infinite;
+      animation: r-badge-ui-pulse 1.8s ease-out infinite;
+    }
+  }
+
+  &__count {
+    min-width: 1.6em;
+    padding: 0 0.4em;
+    border-radius: var(--radius-full, 9999px);
+    background: color-mix(in oklab, currentColor 16%, transparent);
+    font-size: 0.9em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  &__close {
+    display: inline-grid;
+    place-items: center;
+    margin-inline-end: -0.2em;
+    padding: 0.15em;
+    border-radius: var(--radius-full, 9999px);
+    opacity: 0.7;
+    cursor: pointer;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+
+    &:hover {
+      opacity: 1;
+      background: color-mix(in oklab, currentColor 16%, transparent);
+    }
+
+    &:focus-visible {
+      opacity: 1;
+      outline: 2px solid currentColor;
+      outline-offset: 1px;
     }
   }
 }
 
-@keyframes r-badge-pulse {
+@keyframes r-badge-ui-pulse {
   0%   { box-shadow: 0 0 0 0 color-mix(in oklab, var(--t-dot, currentColor) 55%, transparent); }
   100% { box-shadow: 0 0 0 0.5em transparent; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .r-badge__dot.is-pulse {
+  .r-badge-ui__dot.is-pulse {
     animation: none;
   }
 }
