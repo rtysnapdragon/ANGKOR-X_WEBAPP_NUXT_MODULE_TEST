@@ -374,7 +374,8 @@ watch(isOpen, (open, was) => {
   &__custom{
     display: flex;
     justify-content: space-between;
-    padding: 10px 15px;
+    padding: 15px 15px;
+    width: 100%;
 
     &__container{
       display: flex;

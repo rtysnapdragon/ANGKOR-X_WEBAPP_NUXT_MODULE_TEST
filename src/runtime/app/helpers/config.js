@@ -1,3 +1,4 @@
+const ev = import.meta.env
 const BASE_URL =
   import.meta.env.VITE_API_URL || "http://localhost:8080";
 
@@ -13,6 +14,8 @@ const serverUrl =
 export default {
   BASE_URL,
   webUrl: import.meta.env.VITE_WEB_URL || "http://localhost:3001",
+  wsUrl: ev.VITE_WS_URL,
+
   apiUrl: serverUrl,
 
   // Do not expose real secrets in frontend code.

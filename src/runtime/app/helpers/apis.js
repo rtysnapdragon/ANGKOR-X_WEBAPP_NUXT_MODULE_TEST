@@ -154,48 +154,63 @@ const api = {
 
 
   // ── NOTIFICATIONS ──
-  notification: {
-    // POST /api/v1/notification/get — list with payload
-    get: 'api/v1/notification/get', // by user
-    list: 'api/v1/notifications/list',
+  // notification: {
+  //   // POST /api/v1/notification/get — list with payload
+  //   get: 'api/v1/notification/unreadOnly', // by user
+  //   list: 'api/v1/notifications/list', //boder filter : Read,Unread, default all list
     
-    // GET /api/v1/notification/countunread — unread count
-    getUnread: 'api/v1/notification/countunread',
+  //   // GET /api/v1/notification/countunread — unread count
+  //   getUnread: 'api/v1/notification/countunread',
     
-    // GET /api/v1/notification/countunreadbyappmodes — grouped counts
-    countUnreadByAppModes: '/api/v1/notification/countunreadbyappmodes',
+  //   // GET /api/v1/notification/countunreadbyappmodes — grouped counts
+  //   countUnreadByAppModes: '/api/v1/notification/countunreadbyappmodes',
     
-    // POST /api/v1/notification/markallasread
-    markAllAsRead: '/api/v1/notifications/markallasread',
+  //   // POST /api/v1/notification/markallasread
+  //   markAllAsRead: '/api/v1/notifications/markallasread',
     
-    // POST /api/v1/notification/markasread — single
-    markAsRead: '/api/v1/notifications/markasread',
+  //   // POST /api/v1/notification/markasread — single
+  //   markAsRead: '/api/v1/notifications/markasread',
     
-    // POST /api/v1/notification/createtoken — push token
-    createToken: '/api/v1/notification/createtoken',
-    createNotificationToken: '/api/v1/notification/createtoken',
+  //   // POST /api/v1/notification/createtoken — push token
+  //   createToken: '/api/v1/notification/createtoken',
+  //   createNotificationToken: '/api/v1/notification/createtoken',
     
-    // GET /api/v1/notification/delete?Id=... — delete single (per RULES_SYSTEM.md)
-    delete: '/api/v1/notification/clear',
+  //   // GET /api/v1/notification/delete?Id=... — delete single (per RULES_SYSTEM.md)
+  //   delete: '/api/v1/notification/clear',
     
-    // GET /api/v1/notification/deleteall — delete all
-    deleteAll: '/api/v1/notification/clearall',
+  //   // GET /api/v1/notification/deleteall — delete all
+  //   deleteAll: '/api/v1/notification/clearall',
     
-    // POST /api/v1/notification/markasreadbytype — mark by type
-    markAsReadByType: '/api/v1/notification/markasreadbytype', 
-  },
+  //   // POST /api/v1/notification/markasreadbytype — mark by type
+  //   markAsReadByType: '/api/v1/notification/markasreadbytype', 
+  // },
 
-    //   notification: {
-    //   list: "/api/v1/notification/get",
-    //   getUnread: "/api/v1/notification/countunread",
-    //   markAllRead: "/api/v1/notification/markallasread",
-    //   markRead: "/api/v1/notification/markasread",
-    //   createToken: "/api/v1/notification/createtoken",
-    //   delete: "/api/v1/notification/delete",
-    //   deleteAll: "/api/v1/notification/deleteall",
-    //   markAsReadByType: "api/notification/markasreadbytype",
-    //   countUnreadByAppModes: "api/notification/countunreadbyappmodes",
-    // },
+  // ── NOTIFICATIONS ──
+  notification: {
+    get: 'api/v1/notification/unreadOnly',
+    list: '/api/v1/notification/list',
+    getUnreadCount: '/api/v1/notification/countunread',
+    countUnreadByAppModes: '/api/v1/notification/countunreadbyappmodes',
+    markAllAsRead: '/api/v1/notification/markallasread',
+    markAsRead: '/api/v1/notification/markasread',
+    createToken: '/api/v1/notification/createtoken',
+    delete: `/api/v1/notification/delete`, // GET method via delete?Id=Id
+    deleteAll: '/api/v1/notification/clearall',
+    markAsReadByType: '/api/v1/notification/markasreadbytype',
+    links: '/api/v1/notifications/links',
+    types: '/api/v1/notifications/types',
+    tokens: '/api/v1/notifications/tokens',
+    settings: {
+      get: '/api/v1/notifications/settings/get',
+      upsert: '/api/v1/notifications/settings/upsert',
+    },
+    announcement:{
+      visible:'/api/v1/announcements/visible',
+      read: '/api/v1/announcements/read',
+      acknowledge: '/api/v1/announcements/acknowledge',
+      get:'api/v1/announcements'
+    },
+  },
 
   // ── USER ──
   users: {
@@ -209,21 +224,24 @@ const api = {
     detail:'/api/v1/users/detail',
     update: '/api/v1/users/update',
     delete: '/api/v1/users/delete',
-    changePassword:'api/v1/users/profile/changePassword',
+    
+    /* User account operations*/
+    changePassword:'api/v1/users/changePassword',
+    changePhone: '/api/v1/users/changePhone',
+    changeEmail: '/api/v1/users/changeEmail',
     resetPassword:'/api/v1/users/resetPassword',
+    buildPassword: '/api/v1/users/buildPassword' // For user OAuth (Google & Telegram)
   },
+
   // ── USER PROFILE ──
-  // Consumed by `app/stores/userProfile.js` through `helper().api`. Plain
-  // strings only: the store passes them straight to `useHttp`, which supplies
-  // the auth headers. `userInfo` / `userUpdate` / the change* endpoints are
-  // POST, the signature endpoints are GET.
   userProfile:{
+    changePassword:'api/v1/users/profile/changePassword',
+    changePhone: '/api/v1/user/profile/changePhone',
+    changeEmail: '/api/v1/user/profile/changeEmail',
+    changeAvatar: '/api/v1/user/profile/avatar',
+
     userInfo: '/api/v1/user/profile/info',
     userUpdate: '/api/v1/user/profile/update',
-    userInfoChangePhone: '/api/v1/user/profile/changePhone',
-    userChangeEmail: '/api/v1/user/profile/changeEmail',
-    userChangePassword: '/api/v1/user/profile/changePassword',
-    userAvatar: '/api/v1/user/profile/avatar',
     // Addresses (1:N) bound to the Cambodian catalogue — POST only.
     userAddress: '/api/v1/user/profile/address',
     userAddressSave: '/api/v1/user/profile/address/save',
@@ -342,7 +360,9 @@ const api = {
 
     getPermissionCatalog: '/api/v1/rbac/permissions/catalog/get', //POST // { UserId: userId }
     getUserAccess:'api/v1/rbac/users/permissions/detail/get', // POST // { UserId: userId }),
-    saveAccess: '/api/v1/rbac/users/access/update' // POST // { UserId: userId, Roles: roles, Permissions: permissions }),
+    saveAccess_1: '/api/v1/rbac/users/access/update', // POST // { UserId: userId, Roles: roles, Permissions: permissions }),
+    // permissions
+    saveAccess: '/api/v1/permission/user_access/update' // POST // { UserId: userId, Roles: roles, Permissions: permissions }),
   },
 
   // ── MESSAGING ──
@@ -352,11 +372,11 @@ const api = {
     send: 'api/v1/messaging/send',
     markRead: 'api/v1/messaging/mark-read',
     notifications: 'api/v1/messaging/notifications/list',
-    markNotificationRead: 'api/v1/messaging/notifications/mark-read',
-    markAllNotificationsRead: 'api/v1/messaging/notifications/read-all',
+    markNotificationRead: 'api/v1/messaging/notifications/markRead',
+    markAllNotificationsRead: 'api/v1/messaging/notifications/readAll',
     monitor: {
-      topConversations: 'api/v1/messaging/monitor/top-conversations',
-      activeUsers: 'api/v1/messaging/monitor/active-users',
+      topConversations: 'api/v1/messaging/monitor/top_conversations',
+      activeUsers: 'api/v1/messaging/monitor/active_users',
     },
   },
 

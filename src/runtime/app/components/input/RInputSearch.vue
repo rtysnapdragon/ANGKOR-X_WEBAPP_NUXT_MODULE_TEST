@@ -76,7 +76,7 @@ defineExpose({ remoteData, ocInput });
   border: none !important;
   box-shadow: none !important;
   border-radius: 10px !important;
-  background: var(--bg-content) !important;
+  background: var(--r-table-bg) !important;
   height: 36px;
 
   &:focus {

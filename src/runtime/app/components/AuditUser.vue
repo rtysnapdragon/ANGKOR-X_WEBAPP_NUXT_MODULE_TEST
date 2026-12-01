@@ -39,11 +39,11 @@ const build = (p) => {
   const d = props.data
   const user = d?.[`${p}By`]
   const at = d?.[`${p}At`]
-  const queryData = {
-    Id: d.CreatedById ?? null,
+  const queryData = queryParams('user',{
+    ReferenceId: d.CreatedById ?? null,
     Username: d.CreatedBy ?? null,
-    Code: d.CreatedByCode ?? null,
-  }
+    ReferenceCode: d.CreatedByCode ?? null,
+  })
   if (!user && !at) return null
   return {
     key: p,
@@ -58,7 +58,7 @@ const build = (p) => {
         // },
       onTitleClick: () => {
         if (props.isClick && user) {
-          router.push(localePath(`/user_and_privilege/user_management/info${paramData}`))
+          router.push(localePath(`/user_and_privilege/user_management/info${queryData}`))
         }
       },
     },

@@ -24,6 +24,7 @@ export const useMenuStore = defineStore("MenuStore", {
       this.current = data;
     },
     getActionPermission(permission) {
+      console.log("Permission -- in getActionPermission in menu store ------", permission)
       if (isEmpty(permission)) return 1;
       if (permission.toLowerCase() == "dev") return 1;
       const p = this.current?.actions?.find(

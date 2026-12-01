@@ -63,6 +63,20 @@ export const usePermissionStore = defineStore("PermissionStore", {
 
       return data.some((e) => e.Name === state.currName);
     },
+    can: (state) => (action, name) => {
+      const a = String(action).toLowerCase();
+      const n = String(name ?? state.currName).toLowerCase();
+      const walk = (nodes = []) =>
+        nodes.some(
+          (e) =>
+            (String(e.Name).toLowerCase() === n &&
+              (e.Actions ?? []).some(
+                (x) => String(x.Name).toLowerCase() === a && Number(x.Value) === 1
+              )) ||
+            walk(e.Children)
+        );
+      return walk(state.data);
+    },
   },
   actions: {
     setCurrName(key) {

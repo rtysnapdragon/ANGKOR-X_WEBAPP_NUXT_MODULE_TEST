@@ -4,8 +4,9 @@
     <div class="pg__left">
       <slot name="footerLeft" />
       <div v-if="options?.info" class="pg__info">
-        <span class="pg__info-label">{{ t('total_record') }}</span>
-        <strong class="pg__info-count">: <AnimatedValue :value="total" :num-font-size="12" :loading="loading"/></strong>
+        {{ moreFn?.showing(Number(perPage),Number(total)) }}
+        <!-- <span class="pg__info-label">{{ t('total_record') }}</span>
+        <strong class="pg__info-count">: <AnimatedValue :value="total" :num-font-size="12" :loading="loading"/></strong> -->
         <!-- <span v-if="total > 0" class="pg__info-range">{{ fmt(from) }}–{{ fmt(to) }}</span> -->
       </div>
       <div class="pg__other">
@@ -15,7 +16,8 @@
 
     <!-- right: rows per page + pager -->
     <div v-if="options?.paging" ref="paginationTBL" class="pg__right">
-      <RSelectRecord v-model="selected" mode="nuxtui" @select="emit('selectRecords', selected)" />
+      <!-- <RSelectRecord v-model="selected" mode="nuxtui" @select="emit('selectRecords', selected)" /> -->
+      <RSelectRecord v-model="selected" mode="nuxtui" :total="total" @select="emit('selectRecords', selected)" />
 
       <nav class="pg__nav" :aria-label="t('pagination')">
         <UPagination
@@ -118,7 +120,9 @@ useOnScroll(paginationTBL)
 
 // phones: current page + controls only (SSR-safe, no manual resize listener)
 const isMobile = useMediaQuery('(max-width: 767px)')
-
+const moreFn = computed(() => ({
+  showing: (n, t) => tBy({en:`Showing ${fmt(n)} of ${fmt(t)} events`, km:`កំពុងបង្ហាញ ${fmt(n)} ក្នុងចំណោម ${fmt(t)}`}),
+}))
 /* ───────── numbers ───────── */
 const total = computed(() => Math.max(0, Number(props.total) || 0))
 // the select is the source of truth once the user has picked a value

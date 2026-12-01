@@ -259,7 +259,10 @@
 
     <RTableFooter class="rt-footer" :class="{ 'rt-sticky': !opts?.isScroll }" :options="opts" v-if="!isTotalDetail"
       :page-count="record" :total="total" v-model:page="page" @change-pagination="changePagination"
-      v-model:selected="record" @select-records="fnSelectRecord(record)" :loading="loading" />
+      v-model:selected="record" @select-records="fnSelectRecord(record)" :loading="loading">
+      <slot v-if="$slots.footerLeft" name="footerLeft" />
+      <slot v-if="$slots.footerCenter" name="footerCenter" />
+    </RTableFooter>
 
     <RModal v-model="isLineClamp"  :no-header=true>
       <!-- <div class="btn-close-detail" @click="isLineClamp = false"><i class="ri-close-large-fill"></i></div> -->

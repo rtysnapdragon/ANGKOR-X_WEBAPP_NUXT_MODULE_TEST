@@ -1,6 +1,6 @@
 <template>
     <!-- RTableTankTree -->
-    <div class="ocs-wrapper-tree-table relative">
+    <div class="rty-wrapper-tree-table relative">
         <div class="mb-2.5">
             <RTableHeader :options="options" @search-table="searchTable" @clear-search="clearSearch" @reload="reload">
                 <template v-for="slotName in slotHeader" #[slotName] :key="slotName">
@@ -10,11 +10,14 @@
         </div>
 
         <div class="relative">
-            <div ref="refContainerTable" class="p-2.5 overflow-x-auto max-w-full ocs-rounded color-bg-content relative">
-                <table class="tree-table">
+            <div ref="refContainerTable" class="p-2.5 overflow-x-auto max-w-full rty-rounded color-bg-content relative">
+                <div v-if="showBar" class="rt-progress" :style="{ '--rt-head-h': `${headH}px` }" aria-hidden="true">
+                    <UProgress size="xs" animation="carousel" />
+                </div>
+                <table class="tree-table" :class="{ measuring }">
                     <thead v-if="!options.hideColumnHeader">
                         <tr v-for="hg in table.getHeaderGroups()" :key="hg.id">
-                            <th v-for="header in hg.headers" :key="header.id"
+                            <th v-for="header in hg.headers" :key="header.id" :data-col="header.column.id"
                                 :class="[header.column.columnDef.meta?.className]">
                                 {{ header.column.columnDef.header }}
                             </th>
@@ -22,34 +25,19 @@
                     </thead>
 
                     <tbody>
+                        <!-- Root rows only: RRowTreeTable renders its own children recursively -->
                         <template v-if="!loading && !noData">
-                            <tr v-for="row in table.getRowModel().rows" :key="row.id"
-                                :class="{ branch: row.getCanExpand() }" :data-tt-id="row.id" :data-tt-depth="row.depth"
-                                @click="(e) => handleRowClick(e, row.original.data)"
-                                @mouseover="(e) => handleRowHover(e, row.original.data)"
-                                @mouseleave="(e) => handleRowLeave(e, row.original.data)">
-                                <td v-for="(cell, ci) in row.getAllCells()" :key="cell.id"
-                                    :class="[cell.column.columnDef.meta?.className, options.hideColumnHeader ? '!px-0' : '']"
-                                    @click.stop="(e) => handleColumnClick(e, row.original.data, cell.column.columnDef.meta?.title)">
-                                    <div class="flex items-center">
-                                        <!-- Indenter (first column only) -->
-                                        <div v-if="ci === 0" class="indenter shrink-0"
-                                            :style="{ marginLeft: `${row.depth * 22}px` }">
-                                            <a v-if="row.getCanExpand()" href="#"
-                                                :title="row.getIsExpanded() ? 'Collapse' : 'Expand'"
-                                                @click.prevent.stop="row.toggleExpanded()" />
-                                        </div>
-
-                                        <slot v-if="cell.column.columnDef.meta?.render"
-                                            :name="renderTemplate(cell.column.columnDef.meta)"
-                                            :cellData="cell.getValue()" :rowData="row.original.data"
-                                            :row="row" :fnRowOnClick="handleRowClick"
-                                            :fnColumnOnClick="handleColumnClick" :fnRowOnHover="handleRowHover"
-                                            :fnRowOnLeave="handleRowLeave" />
-                                        <span v-else>{{ cell.getValue() }}</span>
-                                    </div>
-                                </td>
-                            </tr>
+                            <RRowTreeTable v-for="row in rootRows" :key="row.id" :row="row" :option="options"
+                                :collapsed="collapsed" :detail-ids="detailOpen" :colspan="colspan"
+                                :expanded="row.getIsExpanded()" @toggle-detail="toggleDetail"
+                                @fn-row-on-click="(e, d, tr) => emits('fnRowOnClick', e, d, tr)"
+                                @fn-row-on-hover="(e, d, tr) => emits('fnRowOnHover', e, d, tr)"
+                                @fn-row-on-leave="(e, d, tr) => emits('fnRowOnLeave', e, d, tr)"
+                                @fn-column-on-click="(e, d, tr, title) => emits('fnColumnOnClick', e, d, tr, title)">
+                                <template v-for="col in renderCols" :key="col.title" #[renderTemplate(col)]="p">
+                                    <slot :name="renderTemplate(col)" v-bind="p" />
+                                </template>
+                            </RRowTreeTable>
                         </template>
 
                         <tr v-if="!loading && noData" style="background-color: transparent;">
@@ -65,14 +53,14 @@
                 </table>
             </div>
 
-            <div class="ocs-loading-tree-table ocs-rounded" v-if="waitTreeTableInit || loadingLocal"></div>
+            <div class="rty-loading-tree-table rty-rounded" v-if="waitTreeTableInit || loadingLocal"></div>
 
-            <div class="transition-all absolute top-[1px] left-0 z-10 w-full px-1"
+            <!-- <div class="transition-all absolute top-[1px] left-0 z-10 w-full px-1"
                 v-if="waitTreeTableInit || loadingLocal">
                 <UProgress size="xs" animation="carousel" />
-            </div>
+            </div> -->
 
-            <div class="ocs-wait-tree-table-init" :class="options.hideColumnHeader ? 'hidden-header-column' : ''"
+            <div class="rty-wait-tree-table-init" :class="options.hideColumnHeader ? 'hidden-header-column' : ''"
                 v-if="waitTreeTableInit || loadingLocal"></div>
         </div>
 
@@ -87,7 +75,7 @@
 
 <script setup>
 import { useTable, tableFeatures, rowExpandingFeature, createExpandedRowModel,
-    columnVisibilityFeature ///<td v-for="(cell, ci) in row.getVisibleCells()" :key="cell.id">
+    columnVisibilityFeature
 } from '@tanstack/vue-table'
 
 const { t } = useI18n()
@@ -95,13 +83,16 @@ const toast = useToast()
 const slots = useSlots()
 
 const props = defineProps(['options', 'columns', 'localData', 'api', 'pk', 'parentId', 'keySearch', 'searchLocal'])
-const emits = defineEmits(['mapData', 'fnRowOnClick', 'fnColumnOnClick', 'fnRowOnHover', 'fnRowOnLeave'])
+const emits = defineEmits(['mapData', 'fnRowOnClick', 'fnColumnOnClick', 'fnRowOnHover', 'fnRowOnLeave',
+// 'reload'
+])
 const loading = defineModel('loading', { default: false })
 
 const refContainerTable = ref(null)
 const slotHeader = ['headerLeft', 'headerCenter', 'headerApplyFilter', 'headerRight']
 
 // ---------- Options / props (same as OC) ----------
+// responsive: false (default) | 'class' (tokens only) | 'auto' (tokens + collapse by priority on overflow)
 const options = computed(() => ({
     isScroll: true,
     reload: true,
@@ -110,6 +101,7 @@ const options = computed(() => ({
     info: true,
     hideColumnHeader: false,
     scrollY: 400,
+    responsive: false,
     ...props.options
 }))
 
@@ -117,8 +109,10 @@ const columns = computed(() => {
     const actionBTNs = [{ title: t('action'), data: null, className: 'min-width all', render: '#actions' }]
     return props.columns.concat(slots.actions ? actionBTNs : [])
 })
+const renderCols = computed(() => columns.value.filter((c) => c?.render))
 
-const localData = computed(() => (props.api ? [] : props.localData))
+const _localData = computed(() => (props.api ? [] : props.localData))
+const localData = computed(() => props.api ? [] : toRows(props.localData))
 const api = computed(() => props.api)
 const pk = computed(() => isNotEmpty(props.pk) ? props.pk : 'Id')
 const parentId = computed(() => isNotEmpty(props.parentId) ? props.parentId : 'ParentId')
@@ -135,7 +129,9 @@ const expanded = ref(true) // true = all expanded (initialState: 'expanded')
 
 // ---------- Flat list -> tree ({ data, children }) ----------
 const treeData = computed(() => {
-    const list = resultData.value ?? []
+    // const _list = resultData.value ?? []
+    // const _nodes = new Map(list.map(item => [item[pk.value], { data: item, children: [] }]))
+    const list = Array.isArray(resultData.value) ? resultData.value : []   // was: resultData.value ?? []
     const nodes = new Map(list.map(item => [item[pk.value], { data: item, children: [] }]))
     const roots = []
     list.forEach(item => {
@@ -148,6 +144,14 @@ const treeData = computed(() => {
     return roots
 })
 
+const toRows = (v) => {
+    if (Array.isArray(v)) return v
+    for (const k of ['data', 'Data', 'Items', 'items', 'rows', 'Rows']) {
+        if (Array.isArray(v?.[k])) return v[k]
+    }
+    if (v != null && import.meta.dev) console.warn('[RTableTankTree] expected an array, got:', v)
+    return []
+}
 // ---------- TanStack table ----------
 const columnDefs = computed(() => columns.value.map((col, i) => ({
     id: `${col?.title ?? 'col'}-${i}`,
@@ -159,12 +163,13 @@ const columnDefs = computed(() => columns.value.map((col, i) => ({
 // v9: features + row models are registered explicitly (core row model is automatic)
 const features = tableFeatures({
     rowExpandingFeature,
-    columnVisibilityFeature, //<td v-for="(cell, ci) in row.getVisibleCells()" :key="cell.id">
+    columnVisibilityFeature,
     expandedRowModel: createExpandedRowModel(),
 })
 
 const table = useTable({
     features,
+    autoResetExpanded: false,   // new
     get data() { return treeData.value },
     get columns() { return columnDefs.value },
     state: {
@@ -177,7 +182,100 @@ const table = useTable({
     getSubRows: (row) => row.children
 })
 
+// Root rows only (depth 0 is always present); children are rendered recursively by RRowTreeTable
+const rootRows = computed(() => table.getRowModel().rows.filter((r) => r.depth === 0))
+const colspan = computed(() => table.getVisibleLeafColumns().length)
+
+// ---------- Responsive columns (same tokens as RTableTank) ----------
+// className: all | none | never | min-width | min-/max-/not-<mobile-p|mobile-l|tablet-p|tablet-l|desktop>
+// responsivePriority: lower = kept longer (default 10000)
+const BP = [['mobile-p', 320], ['mobile-l', 480], ['tablet-p', 768], ['tablet-l', 1024], ['desktop', Infinity]]
+const DETAIL_W = 36 // width the detail toggle adds once columns collapse
+
+const collapsed = ref([])           // column ids hidden by the responsive pass
+const detailOpen = ref(new Set())   // row ids whose detail row is open
+const measuring = ref(false)
+let seq = 0
+const searchKeys = computed(() =>
+    isNotEmpty(props.keySearch) ? props.keySearch : Object.keys(dataTemp.value?.[0] ?? {})
+)
+
+const tokens = (d) => String(d.meta?.className ?? '').split(/\s+/).filter(Boolean)
+const firstId = computed(() => columnDefs.value[0]?.id)
+
+// `never` and `hidden: true` are always off
+const baseVis = computed(() => Object.fromEntries(
+    columnDefs.value.filter((d) => d.meta?.hidden || tokens(d).includes('never')).map((d) => [d.id, false])
+))
+
+const bpIdx = (name) => BP.map(([n], j) => (n === name || n.startsWith(name + '-') ? j : -1)).filter((j) => j > -1)
+
+async function recalc() {
+    const el = refContainerTable.value
+    const mode = options.value.responsive
+    if (!mode) {
+        collapsed.value = []
+        table.setColumnVisibility(baseVis.value)
+        return
+    }
+    if (!el?.offsetWidth) return
+
+    const me = ++seq
+    measuring.value = true
+    collapsed.value = []
+    table.setColumnVisibility(baseVis.value)
+    await nextTick()
+    if (me !== seq) return
+
+    const w = {}
+    el.querySelectorAll('thead th[data-col]').forEach((th) => (w[th.dataset.col] = th.offsetWidth))
+    const cur = BP.findIndex(([, max]) => el.clientWidth <= max)
+    const isAll = (d) => d.id === firstId.value || tokens(d).includes('all') // first column keeps the indenter
+
+    const forced = (d) => tokens(d).some((k) => {
+        if (k === 'none') return true
+        const [, kind, name] = k.match(/^(min|max|not)-(.+)$/) ?? []
+        const idx = kind ? bpIdx(name) : []
+        if (!idx.length) return false
+        return kind === 'min' ? cur < Math.min(...idx) : kind === 'max' ? cur > Math.max(...idx) : idx.includes(cur)
+    })
+
+    const shown = columnDefs.value.filter((d) => baseVis.value[d.id] !== false)
+    const hide = new Set(shown.filter((d) => forced(d) && !isAll(d)).map((d) => d.id))
+
+    if (mode === 'auto') {
+        let width = shown.filter((d) => !hide.has(d.id)).reduce((s, d) => s + (w[d.id] ?? 0), 0)
+        const avail = el.clientWidth - 2
+        if (hide.size || width > avail) {
+            width += DETAIL_W
+            shown.filter((d) => !hide.has(d.id) && !isAll(d))
+                .sort((a, b) =>
+                    (b.meta?.responsivePriority ?? 1e4) - (a.meta?.responsivePriority ?? 1e4)
+                    || columnDefs.value.indexOf(b) - columnDefs.value.indexOf(a))
+                .forEach((d) => { if (width > avail) { hide.add(d.id); width -= w[d.id] ?? 0 } })
+        }
+    }
+
+    collapsed.value = [...hide]
+    table.setColumnVisibility({ ...baseVis.value, ...Object.fromEntries([...hide].map((id) => [id, false])) })
+    measuring.value = false
+}
+
+const toggleDetail = (id) => {
+    const s = new Set(detailOpen.value)
+    s.has(id) ? s.delete(id) : s.add(id)
+    detailOpen.value = s
+}
+
+let layoutTimer
+const layout = () => {
+    clearTimeout(layoutTimer)
+    layoutTimer = setTimeout(recalc, 200)
+}
+
 // ---------- Lifecycle ----------
+let ro
+let lastW = 0
 const onResize = () => calcHeight()
 
 onMounted(async () => {
@@ -186,10 +284,23 @@ onMounted(async () => {
     if (!isNotEmpty(api.value)) dataTemp.value = localData.value
 
     window.addEventListener('resize', onResize)
+
+    // container width only (no height feedback loop)
+    if (refContainerTable.value) {
+        ro = new ResizeObserver(([e]) => {
+            const w = Math.round(e.contentRect.width)
+            if (w !== lastW) { lastW = w; layout() }
+        })
+        ro.observe(refContainerTable.value)
+    }
+    await nextTick()
+    recalc()
 })
 
 onUnmounted(() => {
     controller?.abort()
+    ro?.disconnect()
+    clearTimeout(layoutTimer)
     window.removeEventListener('resize', onResize)
 })
 
@@ -201,31 +312,49 @@ watch(() => api.value?.filter, async (n) => {
     }
 }, { deep: true })
 
+// watch(localData, (n) => {
+//     if (isNotEmpty(n)) {
+//         resultData.value = n
+//         dataTemp.value = n
+//     }
+// }, { deep: true })
+
 watch(localData, (n) => {
-    if (isNotEmpty(n)) {
-        resultData.value = n
-        dataTemp.value = n
-    }
+    if (!isNotEmpty(n)) return
+    dataTemp.value = n
+    resultData.value = isNotEmpty(searching.value)
+        ? searchData(searching.value.toLowerCase(), n, searchKeys.value)
+        : n
 }, { deep: true })
 
+let firstData = true
 watch(resultData, async (n) => {
+    detailOpen.value = new Set()
     if (isNotEmpty(n)) {
         noData.value = false
-        expanded.value = true
+        // expanded.value = true
+        if (firstData) { expanded.value = true; firstData = false }   // only once
         await nextTick()
         calcHeight()
+        recalc()
     } else {
         noData.value = true
         calcHeight(true)
     }
 }, { deep: true, immediate: true })
 
+// column structure / responsive mode changed
+watch([() => columnDefs.value.map((d) => d.id).join('|'), () => options.value.responsive],
+    () => nextTick(recalc))
+
+
 watch(searching, (n) => {
     setTimeout(() => {
         resultData.value = isNotEmpty(n)
-            ? searchData(n.toLowerCase(), dataTemp.value, keySearch.value)
+            ? searchData(n.toLowerCase(), dataTemp.value, keySearch.value ?? keySearch.value)
             : dataTemp.value
         loading.value = false
+        expanded.value = true            // new
     }, 100)
 })
 
@@ -260,12 +389,34 @@ function searchTable(s) {
     loading.value = true
 }
 
-async function reload() {
+async function __reload() { // with expose ,no emit
     calcHeight(true)
     if (loading.value) return
     resultData.value = await getData()
 }
 
+async function reload() {
+    calcHeight(true)
+    if (loading.value) return
+    const keep = expanded.value
+    resultData.value = await getData()
+    await nextTick()
+    expanded.value = keep
+
+    // local data: re-apply the current localData (and search), nothing else
+    if (!isNotEmpty(api.value)) {
+        loading.value = true
+        dataTemp.value = localData.value
+        resultData.value = isNotEmpty(searching.value)
+            ? searchData(searching.value.toLowerCase(), localData.value, searchKeys.value)
+            : [...localData.value] // new array, so the resultData watcher fires
+        setTimeout(() => { loading.value = false }, 150)
+        return
+    }
+
+    // API data: same as OCTreeTable
+    resultData.value = await getData()
+}
 // ---------- Data ----------
 let controller
 async function getData() {
@@ -293,15 +444,26 @@ async function getData() {
 
         emits('mapData', result)
 
-        if (isNotEmpty(result?.data)) {
-            if (!Array.isArray(result.data)) {
-                noData.value = true
-                return []
-            }
-            result = result.data
-        }
+        // if (isNotEmpty(result?.data)) {
+        //     if (!Array.isArray(result.data)) {
+        //         noData.value = true
+        //         return []
+        //     }
+        //     result = result.data
+        // }
 
-        if (!isNotEmpty(result)) noData.value = true
+        if (isNotEmpty(result?.data) && !Array.isArray(result.data)) {
+            noData.value = true
+            return []
+        }
+        result = toRows(result)
+
+        // if (!isNotEmpty(result)) noData.value = true
+
+        if (!result.length) noData.value = true
+        keySearch.value = isNotEmpty(props.keySearch) ? props.keySearch : result.length ? Object.keys(result[0]) : []
+        dataTemp.value = result
+        return result
 
         keySearch.value = isNotEmpty(props.keySearch) ? props.keySearch : isNotEmpty(result) ? Object.keys(result[0]) : []
         dataTemp.value = result
@@ -314,35 +476,6 @@ async function getData() {
         loading.value = false
         setTimeout(() => { waitTreeTableInit.value = false }, 255)
     }
-}
-
-// ---------- Events (ignore clicks inside the expand/collapse indenter) ----------
-const inIndenter = (e) => !!e.target.closest?.('.indenter')
-
-function handleRowHover(e, rowItem) {
-    e.preventDefault()
-    e.stopPropagation()
-    emits('fnRowOnHover', e, rowItem, e.currentTarget)
-}
-
-function handleRowLeave(e, rowItem) {
-    e.preventDefault()
-    e.stopPropagation()
-    emits('fnRowOnLeave', e, rowItem, e.currentTarget)
-}
-
-function handleRowClick(e, rowItem) {
-    e.preventDefault()
-    e.stopPropagation()
-    if (inIndenter(e)) return
-    emits('fnRowOnClick', e, rowItem, e.currentTarget)
-}
-
-function handleColumnClick(e, rowItem, title) {
-    e.preventDefault()
-    e.stopPropagation()
-    if (inIndenter(e)) return
-    emits('fnColumnOnClick', e, rowItem, e.currentTarget?.closest('tr'), title)
 }
 
 function renderTemplate(col) {
@@ -375,24 +508,62 @@ function calcHeight() {
     el.style.setProperty('min-height', `${options.value.scrollY}px`)
 }
 
+//---------- Measure the header and show the bar for local loads too-------
+// const headH = ref(0)
+// const showBar = computed(() => loading.value || waitTreeTableInit.value || loadingLocal.value)
+// const measureHead = () => {
+//     headH.value = options.value.hideColumnHeader
+//         ? 0
+//         : refContainerTable.value?.querySelector('thead')?.offsetHeight ?? 0
+// }
+// watch(showBar, measureHead, { flush: 'post' })
+// onMounted(() => nextTick(measureHead))   // add inside your existing onMounted
+
 // ---------- Expose ----------
 const expandAll = () => table.toggleAllRowsExpanded(true)
 const collapseAll = () => table.toggleAllRowsExpanded(false)
 const container = () => refContainerTable.value
 
-defineExpose({ reload, expandAll, collapseAll, calcHeight, container })
+defineExpose({ reload, expandAll, collapseAll, calcHeight, container, responsive: recalc })
 </script>
 
 <style lang="scss">
-.ocs-wrapper-tree-table {
+.rty-wrapper-tree-table {
     &.parent-background {
         table.tree-table tbody tr.branch {
             background-color: #F6F6F6;
         }
     }
 
+    .rt-progress {
+        position: sticky;      // follows the header while the body scrolls
+        top: 0;
+        height: 0;             // takes no space, so there is no layout shift
+        z-index: 6;            // above the loading overlay (z-index 5)
+        pointer-events: none;
+
+        > * {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: var(--rt-head-h, 0px);   // sits directly below the thead
+        }
+    }
+
+    table.tree-table thead th {           // so the header and bar stay together when scrolling
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        background: var(--bg-content);
+    }
+
+
     table.tree-table {
         width: 100%;
+
+        &.measuring {
+            width: auto !important;
+        }
 
         thead tr {
             font-size: 12px;
@@ -460,17 +631,75 @@ defineExpose({ reload, expandAll, collapseAll, calcHeight, container })
                 }
             }
         }
+
+        // responsive: toggle + detail row
+        .rt-expand {
+            display: inline-flex;
+            align-items: center;
+            padding: 0;
+            margin-inline-end: 4px;
+            border: 0;
+            background: transparent;
+            color: rgba(0, 0, 0, 0.5);
+            font-size: 20px;
+            line-height: 14px;
+            cursor: pointer;
+        }
+
+        tr.child {
+            &:hover {
+                background-color: transparent;
+            }
+
+            td.child {
+                padding: 0 10px;
+                white-space: normal;
+            }
+        }
+
+        ul.dtr-details {
+            display: grid;
+            grid-template-columns: max-content max-content minmax(0, 1fr); // title | colon | data
+            column-gap: 10px;
+            margin: 0;
+            padding: 12px 10px;
+            list-style: none;
+
+            li {
+                display: grid;
+                grid-template-columns: subgrid;
+                grid-column: 1 / -1;
+                align-items: center;
+                padding: 4px 0;
+            }
+
+            .dtr-title {
+                color: var(--color-w-b-2);
+                white-space: nowrap;
+            }
+
+            .dtr-colon {
+                color: var(--color-w-b-2);
+            }
+
+            .dtr-data {
+                min-width: 0;
+                white-space: normal;
+                overflow-wrap: anywhere;
+            }
+        }
     }
 
-    .ocs-wait-tree-table-init {
+    .rty-wait-tree-table-init {
         position: absolute;
-        top: 52.5px;
+        // top: 52.5px;
         left: 0;
         width: 100%;
-        height: calc(100% - 52.5px);
+        // height: calc(100% - 52.5px);
+        top: 56.5px; height: calc(100% - 56.5px); //so the overlay starts below the bar instead of covering it.
         overflow: hidden;
         z-index: 5;
-        background: var(--bg-content);
+        background: var(--r-table-bg);
 
         &.hidden-header-column {
             top: 0;
@@ -478,7 +707,7 @@ defineExpose({ reload, expandAll, collapseAll, calcHeight, container })
         }
     }
 
-    .ocs-loading-tree-table {
+    .rty-loading-tree-table {
         position: absolute;
         inset: 0;
         overflow: hidden;
@@ -497,13 +726,14 @@ defineExpose({ reload, expandAll, collapseAll, calcHeight, container })
 }
 
 .dark {
-    .ocs-wrapper-tree-table {
+    .rty-wrapper-tree-table {
         &.parent-background table.tree-table tbody tr.branch {
             background-color: #373737;
         }
 
         table.tree-table {
-            div.indenter a::before {
+            div.indenter a::before,
+            .rt-expand {
                 color: #dee2e6;
             }
 

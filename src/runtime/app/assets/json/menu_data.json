@@ -180,6 +180,14 @@
         "title": "user_web",
         "icon": "<i class='ri-user-voice-line'></i>",
         "href": "/user_web"
+      },
+      {
+        "permission": "USER_SYSTEM",
+        "color": "#F15BB5",
+        "id": "nav_user_system",
+        "title": "user_system",
+        "icon": "<i class='ri-user-voice-line'></i>",
+        "href": "/user_system"
       }
     ]
   },

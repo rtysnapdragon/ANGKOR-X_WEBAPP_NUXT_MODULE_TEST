@@ -19,7 +19,7 @@
 
         <!-- Dropdown items -->
         <template #item="{ item }">
-          <span :class="{ 'selected-item': model === item.value }">
+          <span :class="{ 'selected-item': model === item.value, 'is-disabled': item.disabled }">
             {{ formatNumber(item.value) }}
           </span>
         </template>
@@ -52,9 +52,11 @@
             v-for="item in items"
             :key="item"
             class="item"
-            :class="{ active: model === item }"
+            :class="{ active: model === item, disabled: isDisabled(item) }"
+            :aria-disabled="isDisabled(item)"
             @click="fnClick(item)"
-          >
+            >
+            <!-- :class="{ active: model === item }" -->
             <span>{{ formatNumber(item) }}</span>
           </div>
         </FwbListGroup>
@@ -74,6 +76,8 @@ const props = defineProps({
   mode:  { type: String, default: 'flowbite' },
   /** Override the items list. Defaults to [10, 20, 50, 100] */
   items: { type: Array, default: () => [10, 20, 50, 100] },
+  /** Total records. >0 disables sizes larger than the first size that fits all records. */
+  total: { type: Number, default: null },
   /** ui override passthrough for nuxtui mode */
   ui:    { type: Object, default: () => ({}) },
 })
@@ -89,17 +93,29 @@ const emit = defineEmits(['select'])
 // Now we track properly via @show/@hide events on fwb-dropdown.
 const isOpen = ref(false)
 
+const maxEnabled = computed(() => {
+  if (!(props.total > 0)) return Infinity            // unknown/0 → disable nothing
+  const sorted = props.items.map(Number).sort((a, b) => a - b)
+  return sorted.find(n => n >= props.total) ?? Infinity
+})
+
+// current selection is never disabled (total can shrink after a filter)
+const isDisabled = (n) => Number(n) > maxEnabled.value && n !== model.value
+
 function fnClick(val) {
+  if (isDisabled(val)) return;
   model.value = val
   emit('select', val)
 }
 
 // ── USelect: items must be objects with value + label ─────────────────────
 const selectItems = computed(() =>
-  props.items.map(n => ({ value: n, label: String(n) }))
+  // props.items.map(n => ({ value: n, label: String(n) }))
+  props.items.map(n => ({ value: n, label: String(n), disabled: isDisabled(n) }))
 )
 
 function onSelect(val) {
+  if (isDisabled(val)) return;
   model.value = val
   emit('select', val)
 }
@@ -216,6 +232,13 @@ const mergedUI = computed(() => ({
 
       &:hover { color: var(--c-accent); }     // Bug fix: --color-primary → --c-accent (SARIKA token)
       &.active { color: var(--c-accent); }
+
+      &.disabled {  
+        opacity: .35;
+        cursor: not-allowed;
+        pointer-events: none;
+        &:hover { color: var(--color-w-b-1); }
+      }
     }
   }
 }
@@ -316,6 +339,11 @@ const mergedUI = computed(() => ({
 }
 
 // Individual option item inside dropdown
+.rsr-u-content [data-slot="item"][data-disabled] {
+  opacity: .35 !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+}
 .rsr-u-item,
 [data-slot="item"].rsr-u-item {
   height:          25px !important;

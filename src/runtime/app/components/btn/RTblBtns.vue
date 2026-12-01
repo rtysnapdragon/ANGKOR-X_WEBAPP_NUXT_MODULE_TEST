@@ -201,7 +201,8 @@ function click(e, per, label, action) {
       title: `You don't have permission to ${label}.`,
       description: `Contact to administrator for permission.`,
       duration: 5000,
-      type: "warning",
+      color: 'warning', //color: primary | success | warning | error | info
+      type: "foreground",
     });
   }
 }

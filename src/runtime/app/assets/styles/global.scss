@@ -59,7 +59,11 @@ body {
   color: var(--color-primary) !important;
 }
 
-.oc-radius {
+.color-bg-content{
+  background: var(--r-table-bg) !important;
+}
+
+.r-radius {
   border-radius: var(--border-radius);
 
   input {
@@ -67,7 +71,7 @@ body {
   }
 }
 
-.oc-form-group {
+.r-form-group {
   label {
     font-size: 13px;
   }
@@ -120,19 +124,19 @@ h6 {
 }
 
 // Border radius
-.ocs-rounded {
+.rty-rounded {
   border-radius: 10px !important;
 }
 
-.ocs-rounded-m {
+.rty-rounded-m {
   border-radius: 8px !important;
 }
 
-.ocs-rounded-input {
+.rty-rounded-input {
   border-radius: 8px !important;
 }
 
-.ocs-rounded-s {
+.rty-rounded-s {
   border-radius: 6px !important;
 }
 
@@ -152,7 +156,7 @@ h6 {
 }
 
 // Text truncation
-.ocs-truncate-2row {
+.rty-truncate-2row {
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
@@ -160,7 +164,7 @@ h6 {
   -webkit-box-orient: vertical;
 }
 
-.ocs-truncate {
+.rty-truncate {
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
@@ -168,11 +172,11 @@ h6 {
   -webkit-box-orient: vertical;
 }
 
-$oc-checkbox-padding: 6px;
+$r-checkbox-padding: 6px;
 
 // Checkbox styles
 input[type="checkbox"] {
-  &.oc-checkbox {
+  &.r-checkbox {
     all: unset;
     position: relative;
     margin: unset;
@@ -192,10 +196,10 @@ input[type="checkbox"] {
     &:focus::after {
       content: "";
       position: absolute;
-      top: -$oc-checkbox-padding;
-      bottom: -$oc-checkbox-padding;
-      left: -$oc-checkbox-padding;
-      right: -$oc-checkbox-padding;
+      top: -$r-checkbox-padding;
+      bottom: -$r-checkbox-padding;
+      left: -$r-checkbox-padding;
+      right: -$r-checkbox-padding;
       border: 2px solid var(--color-primary);
       border-radius: 9px;
       box-sizing: content-box;
@@ -229,7 +233,7 @@ input[type="checkbox"] {
       align-items: center;
       justify-content: center;
       opacity: 0;
-      transition: all 0.2s var(--ocs-curve);
+      transition: all 0.2s var(--rty-curve);
       transform: scale(0);
       line-height: 16px;
       font-weight: bold !important;
@@ -284,19 +288,19 @@ th[class*="dt-orderable-"] .dt-column-order {
     }
   }
 }
-.ocs-label {
+.rty-label {
   font-size: 12px;
   font-weight: 500;
   color: var(--color-w-b-3);
   user-select: none;
 }
-.ocs-value {
+.rty-value {
   font-size: 14px;
   font-weight: 500;
   color: var(--color-w-b-1);
   user-select: none;
 }
-.ocs-text-header {
+.rty-text-header {
   font-size: 16px;
   font-weight: 600;
   color: var(--color-w-b-1);

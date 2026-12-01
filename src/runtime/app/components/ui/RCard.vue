@@ -1,150 +1,151 @@
 <script setup lang="ts">
-// RCard — glass morphism card
-const props = withDefaults(defineProps<{
+// RCard — flat surface card
+type Padding =
+  'none' | 'xs' | 's' | 'sm' | 'md' | 'lg'
+
+withDefaults(defineProps<{
   title?:     string
   subtitle?:  string
   icon?:      string
-  class?:string
-  glass?:     boolean
-  padding?:   'none' | 'sm' | 'md' | 'lg'
+  padding?:   Padding
   hoverable?: boolean
-  hasBorder?:  boolean
+  hasBorder?: boolean
 }>(), {
-  padding:  'md',
-  hasBorder: false,
+  padding: 'md',
 })
 
-const emits = defineEmits(['click'])
-const classStye = computed(() => props.class)
-
-function onClick(event: Event) {
-  emits('click', event)
-}
+const emits = defineEmits<{
+  click: [event: MouseEvent]
+}>()
 </script>
 
 <template>
-  <div :class="[
-    'r-card', 
-    classStye,
-    `r-card--pad-${padding}`,
-    { 'r-card--glass': glass, 'r-card--hoverable': hoverable, 'r-card--bordered': hasBorder }
-  ]" @click="onClick">
-    <!-- Header -->
-    <div v-if="$slots.header || title" class="r-card__header">
+  <!-- `class` falls through to the root -->
+  <div
+    :class="[
+      'r-card',
+      `r-card--pad-${padding}`,
+      {
+        'r-card--hoverable': hoverable,
+        'r-card--bordered': hasBorder,
+      },
+    ]"
+    @click="emits('click', $event)"
+  >
+    <div
+      v-if="$slots.header || title"
+      class="r-card__header"
+    >
       <slot name="header">
         <div class="r-card__title-wrap">
-          <UIcon v-if="icon" :name="icon" class="r-card__icon" />
+          <UIcon
+            v-if="icon"
+            :name="icon"
+            class="r-card__icon"
+          />
           <div>
-            <p class="r-card__title">{{ title }}</p>
-            <p v-if="subtitle" class="r-card__subtitle">{{ subtitle }}</p>
+            <p class="r-card__title">
+              {{ title }}
+            </p>
+            <p
+              v-if="subtitle"
+              class="r-card__subtitle"
+            >
+              {{ subtitle }}
+            </p>
           </div>
         </div>
       </slot>
-      <div v-if="$slots.actions" class="r-card__actions">
+      <div
+        v-if="$slots.actions"
+        class="r-card__actions"
+      >
         <slot name="actions" />
       </div>
     </div>
 
-    <!-- Body -->
     <div class="r-card__body">
       <slot />
     </div>
 
-    <!-- Footer -->
-    <div v-if="$slots.footer" class="r-card__footer">
+    <div
+      v-if="$slots.footer"
+      class="r-card__footer"
+    >
       <slot name="footer" />
     </div>
   </div>
 </template>
 
 <style lang="scss" scoped>
-.glass {
-  background: var(--r-table-bg) !important;
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--c-border);
-  // box-shadow: var(--glass-shadow);
-}
-
 .r-card {
-  @extend .glass;
-  background:    var(--c-surface);
-  border-radius: var(--radius-lg);
-  overflow:      hidden;
-  position: relative;
+  overflow: clip;
+  border-radius: var(--radius-lg, 20px);
+  // one flat surface, same as RContent
+  background: var(--c-bg) !important;
 
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 60%);
-    pointer-events: none;
-    border-radius: inherit;
+  &--bordered {
+    border: 1px solid var(--c-border);
   }
-
-  // &--bordered { border: 0.5px solid var(--c-border); }
-
-  // &--glass {
-  //   @include glass;
-  // }
 
   &--hoverable:hover {
-    // box-shadow: 0 8px 32px rgba(0,0,0,0.1);
-    transform:  translateY(-1px);
+    transform: translateY(-1px);
   }
 
-  /* Padding variants */
-  &--pad-none .r-card__body { padding: 0; }
-  &--pad-xs   .r-card__body { padding: var(--space-1); }
-  &--pad-s   .r-card__body { padding: var(--space-2); }
-  &--pad-sm   .r-card__body { padding: var(--space-3); }
-  &--pad-md   .r-card__body { padding: var(--space-4) var(--space-5); }
-  &--pad-lg   .r-card__body { padding: var(--space-6) var(--space-8); }
+  &--pad-none &__body { padding: 0; }
+  &--pad-xs &__body { padding: var(--space-1); }
+  &--pad-s &__body { padding: var(--space-2); }
+  &--pad-sm &__body { padding: var(--space-3); }
+  &--pad-md &__body {
+    padding: var(--space-4) var(--space-5);
+  }
+  &--pad-lg &__body {
+    padding: var(--space-6) var(--space-8);
+  }
 
   &__header {
-    display:       flex;
-    align-items:   center;
+    display: flex;
+    align-items: center;
     justify-content: space-between;
-    padding:       var(--space-4) var(--space-5);
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
     border-bottom: 1px solid var(--c-border);
-    gap:           var(--space-3);
   }
 
   &__title-wrap {
-    display:     flex;
+    display: flex;
     align-items: center;
-    gap:         var(--space-3);
+    gap: var(--space-3);
   }
 
   &__icon {
-    font-size:  1.2rem;
-    color:      var(--c-accent);
     flex-shrink: 0;
+    font-size: 1.2rem;
+    color: var(--c-accent);
   }
 
   &__title {
-    font-size:   0.9rem;
+    font-size: 0.9rem;
     font-weight: 600;
-    color:       var(--c-text);
+    color: var(--c-text);
   }
 
   &__subtitle {
-    font-size: 0.78rem;
-    color:     var(--c-muted);
     margin-top: 2px;
+    font-size: 0.78rem;
+    color: var(--c-muted);
   }
 
   &__actions {
-    display:     flex;
-    align-items: center;
-    gap:         var(--space-2);
+    display: flex;
     flex-shrink: 0;
+    align-items: center;
+    gap: var(--space-2);
   }
 
   &__footer {
-    padding:    var(--space-3) var(--space-5);
+    padding: var(--space-3) var(--space-5);
     border-top: 1px solid var(--c-border);
-    background: rgba(0,0,0,0.02);
   }
 }
 </style>

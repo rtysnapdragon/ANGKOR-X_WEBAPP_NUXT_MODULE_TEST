@@ -7,7 +7,7 @@
       {
         'is-checked': checked,
         'is-indeterminate': isIndeterminate,
-        'is-disabled': disabled,
+        'is-disabled': looksDisabled,
         'is-nowrap': nowrap,
         'is-end': indicator === 'end',
         'has-text': hasText(),
@@ -15,6 +15,7 @@
       rootAttrs.class,
     ]"
     :style="rootAttrs.style"
+    @click.capture="onRootClick"
   >
     <span class="r-checkbox__box">
       <input
@@ -27,6 +28,7 @@
         :checked="checked"
         :disabled="disabled"
         :required="required"
+        :aria-disabled="!permitted || undefined"
         :aria-describedby="hasDesc() ? `${computedId}-desc` : undefined"
         v-bind="inputAttrs"
         @change="onChange"
@@ -84,11 +86,43 @@ const props = defineProps({
   size: { type: String, default: 'md', validator: (v) => ['sm', 'md', 'lg'].includes(v) },
   variant: { type: String, default: 'list', validator: (v) => ['list', 'card'].includes(v) },
   indicator: { type: String, default: 'start', validator: (v) => ['start', 'end'].includes(v) },
+  permission: { type: String, default: undefined },  // action: 'update' | 'assign' ...
+  resource:   { type: String, default: undefined },  // Name ក្នុង tree (ឧ. 'Permissions')
 })
 
 const slots = useSlots()
 const attrs = useAttrs()
 const el = ref()
+// script
+const perm = usePermissionStore()   // ប្រសិនបើមិន auto-import: import { usePermissionStore } from '~/stores/permission'
+
+const toast = useToast()
+
+// មើលទៅដូច disabled ពេលមិនមានសិទ្ធិ ប៉ុន្តែ input មិនត្រូវបានបិទ
+const looksDisabled = computed(() => props.disabled || !permitted.value)
+
+let lastToastAt = 0
+function denyToast() {
+  const now = Date.now()
+  if (now - lastToastAt < 1500) return // កុំឲ្យ toast ជាប់គ្នាពេលចុចច្រើនដង
+  lastToastAt = now
+  toast.add({
+    color: 'warning',
+    icon: 'i-lucide-lock',
+    title: tBy({
+      en: "You don't have permission to do this",
+      km: 'អ្នកមិនមានសិទ្ធិធ្វើសកម្មភាពនេះទេ',
+    }),
+  })
+}
+// capture: ចាប់ click មុនវាទៅដល់ input
+function onRootClick(e) {
+  if (props.disabled || permitted.value) return
+  e.preventDefault() // បញ្ឈប់ការ toggle របស់ browser
+  denyToast()
+}
+const permitted = computed(() => !props.permission || perm.can(props.permission, props.resource))
+const isDisabled = computed(() => props.disabled || !permitted.value)
 
 const rootAttrs = computed(() => ({ class: attrs.class, style: attrs.style }))
 const inputAttrs = computed(() => {
@@ -118,6 +152,8 @@ function syncDom() {
 }
 
 function onChange(e) {
+   if (!permitted.value) return syncDom()
+  // if (isDisabled.value) return syncDom()
   const on = e.target.checked
   const cur = model.value
   if (Array.isArray(cur)) {

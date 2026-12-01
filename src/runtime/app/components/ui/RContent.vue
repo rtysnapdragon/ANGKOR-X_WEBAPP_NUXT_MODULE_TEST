@@ -21,7 +21,7 @@ const color = computed(() => props.color == 'wrapper' ? 'color-bg-wrapper' : 'co
 
 .r-content {
     padding: 20px;
-    background:    var(--c-bg) !important;
+    background:    var(--r-table-bg);
     border-radius: var(--radius-lg,20px);
     display: flex;
     flex-direction: column;

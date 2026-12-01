@@ -5,7 +5,7 @@ import techPermission from "../assets/json/tech_permission.json";
 const { api, config, str } = helper();
 const toast = useToast();
 
-export const usePermissionStore = defineStore("PermissionStore", {
+export const usePermissionStore1 = defineStore("PermissionStore", {
   state: () => ({
     loading: false,
     currName: "",
@@ -90,7 +90,7 @@ export const usePermissionStore = defineStore("PermissionStore", {
 });
 
 if (import.meta.hot) {
-  import.meta.hot.accept(acceptHMRUpdate(usePermissionStore, import.meta.hot));
+  import.meta.hot.accept(acceptHMRUpdate(usePermissionStore1, import.meta.hot));
 }
 
 function isTesting() {

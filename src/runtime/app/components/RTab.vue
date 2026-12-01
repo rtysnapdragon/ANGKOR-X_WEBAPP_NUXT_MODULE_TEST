@@ -37,9 +37,16 @@ const slotName = (n) => (n === 'item' ? 'content' : n)
 
 // hook classes per UTabs slot; caller `ui` (slot -> class string) is appended, not replaced.
 // The `link` variant keeps Nuxt UI's native look.
-const base = computed(() =>
+const _base = computed(() =>
   props.variant === 'link' ? {} : { list: 'r-tabs__list', indicator: 'r-tabs__indicator', trigger: 'r-tabs__trigger' },
 )
+const base = computed(() => ({
+  root: 'w-full flex flex-col items-start justify-start',
+  list: 'r-tabs__list !justify-start !w-full',
+  indicator: 'r-tabs__indicator',
+  trigger: 'r-tabs__trigger',
+}))
+
 const mergedUI = computed(() => {
   const user = props.ui || {}
   return Object.fromEntries(
@@ -79,24 +86,31 @@ defineExpose({
 <style lang="scss">
 /* Global on purpose: classes are applied through UTabs' `ui` slots. Nuxt UI 4 utilities live
    in @layer, so these unlayered rules win without !important. */
+/* Force UTabs and its internal list to align left */
 .r-tabs__list {
-  position: relative;
-  isolation: isolate;
+  display: flex !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  margin-right: auto !important;
+  margin-left: 0 !important;
+  width: 100% !important;
   min-width: 0;
-  width: fit-content; // tabs hug their labels
-  max-width: 100%; // and scroll sideways when they don't fit
   gap: 6px;
-  padding: 0;
+  padding: 0 !important;
   background: transparent;
   border-radius: 0;
   overflow-x: auto;
   overflow-y: hidden;
-
-  @media (max-width: 540px) {
-    &::-webkit-scrollbar { display: none; }
-  }
 }
 
+.r-tabs__list > * {
+  flex: 0 0 auto !important;
+}
+
+/* Force triggers not to expand */
+.r-tabs__trigger {
+  flex: 0 0 auto !important;
+}
 // .r-tabs__indicator {
 //   background: var(--bg-wrapper) !important;
 //   border-radius: var(--r-md, 8px);
@@ -126,7 +140,7 @@ defineExpose({
 
   // Active
   &[data-state='active'] {
-    color: var(--color-text-in-primary-500, #fff);
+    color: var(--c-text, #fff);
     font-weight: 600;
     background: var(--color-primary);
     box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
