@@ -5,12 +5,13 @@
 @use "sass:list";
 :root {
   /* ── SURFACES ── */
-  --color-primary: #d11717;
+  --color-primary: #ff5b5b;
   --bg-primary: #f8f9fb;
   --bg-secondary: #ffffff;
   --bg-tertiary: #f1f3f6;
   --bg-c-card:#f9f9f9;
   --r-table-bg: #fcfcfc;
+
 
   /* ── COLOR PALETTE ── */
   --c-bg:        #ffffff;
@@ -33,6 +34,7 @@
   --color-w-b-4: #d0d2d6;
   --color-w-b-5: #f8f5f0;
   --color-w-b-6: #e8e2d9;
+  --sub-text:#4b4a49;
 
   --color-green:   #4ade80;
   --color-blue:    #60a5fa;
@@ -134,6 +136,8 @@
   --color-w-b-5: #f8f5f0;
   --color-w-b-6: #9e7575;
 
+  --sub-text:#ada7a7;
+  
   --glass-bg:      rgba(19, 19, 26, 0.72);
   --glass-blur:    blur(24px) saturate(180%);
   --glass-blur-sm: blur(12px) saturate(150%);

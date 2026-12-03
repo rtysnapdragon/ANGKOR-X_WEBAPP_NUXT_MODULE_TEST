@@ -51,7 +51,7 @@
 
     <!-- table -->
     <div class="rt-container" ref="refContainer" v-show="!showTemplate"
-      :class="{ 'have-border': haveBorder, 'is-not-check': !hasCheck, 'no-scroll-table': !opts?.isScroll }">
+      :class="{ 'has-border': hasBorder, 'is-not-check': !hasCheck, 'no-scroll-table': !opts?.isScroll ,'no-cell-border': opts?.cellBorder === false}">
       <div class="rt-scroll" ref="refScroll">
         <!-- <div v-if="barOn && opts?.loadingBar !== false" class="rt-progress"
           :class="`is-${opts?.loadingBar ?? 'bottom'}`" :style="{ '--rt-head-h': `${headH}px` }" aria-hidden="true">
@@ -294,7 +294,7 @@ const ARIA = { asc: "ascending", desc: "descending" };
 
 const props = defineProps({
   api: [String, Object], data: Array, columns: Array, keyTable: null, options: { type: Object, default: () => ({}) },
-  showTemplate: Boolean, selectedPk: String, isTotalDetail: Boolean, haveBorder: Boolean,
+  showTemplate: Boolean, selectedPk: String, isTotalDetail: Boolean, hasBorder: Boolean,
   minWidth: { type: Number, default: 768 }, stateKey: String, autoload: { type: Boolean, default: true },
   selectAllPk: String, hideGroupBtnSelect: Boolean,
 });
@@ -2107,6 +2107,9 @@ responsivePriority?: number   // lower = kept longer (default 10000)
 
 // OCColumnMeta
 priority?: number
+
+<RTableTank :options="{ cellBorder: false }" />                 <!-- no lines between rows or under the header -->
+<RTableTank :options="{ cellBorder: false }" have-border />     <!-- no cell lines, outer frame only -->
 */
 </script>
 
@@ -2255,10 +2258,14 @@ $bd: 1px solid var(--border-table);
 
     &.is-not-check { padding-top: 10px; }
     &.no-scroll-table { height: auto; }
-    &.have-border {
+    &.has-border {
       border: $bd;
-
       tbody tr:last-child td { border-bottom-color: transparent; }
+    }
+    // SCSS, inside .rt-container next to &.have-border
+    &.no-cell-border .rt-table {
+      th, td { border-bottom-color: transparent; }
+      tbody tr:last-child td { border-bottom-color: transparent; }   // already there, kept for clarity
     }
 
     @media (max-width: 540px) {
@@ -2739,7 +2746,7 @@ $bd: 1px solid var(--border-table);
 .r-content .rt-wrapper .rt-container {
   padding: 12px 8px 10px 14px;
 
-  &.have-border { background: transparent; }
+  &.has-border { background: transparent; }
 }
 
 .dark .rt-wrapper {

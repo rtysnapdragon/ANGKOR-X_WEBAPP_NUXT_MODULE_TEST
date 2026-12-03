@@ -54,6 +54,16 @@ export default {
     { Value: 7, Name: 'ថ្ងៃអាទិត្យ', EnglishName: 'Sunday', NameZh: '星期日' },
   ],
 
+  getMonth:(value, lang = 'en') => {
+    const item = months.find(m => m.Value === value)
+    return item?.[{ km: 'Name', en: 'NameEn', zh: 'NameZh' }[lang]] ?? ''
+  },
+  getDayOfWeek:(value, lang = 'en') => {
+    const item = dayOfWeek.find(d => d.Value === value)
+    return item?.[{ km: 'Name', en: 'EnglishName', zh: 'NameZh' }[lang]] ?? ''
+  },
+
+
   humanResource: {
     employee: {
       workingStatus: [

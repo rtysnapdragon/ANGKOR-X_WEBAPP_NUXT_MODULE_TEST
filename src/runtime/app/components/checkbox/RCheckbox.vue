@@ -275,12 +275,12 @@ defineExpose({ focus: () => el.value?.focus() })
   // hover / press / focus
   &:hover:not(.is-disabled) &__input:not(:checked):not(:indeterminate) ~ &__mark {
     border-color: var(--rc-accent);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--rc-accent) 14%, transparent);
+    // box-shadow: 0 0 0 4px color-mix(in srgb, var(--rc-accent) 14%, transparent);
   }
-  &:hover:not(.is-disabled) &__input:is(:checked, :indeterminate) ~ &__mark {
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--rc-accent) 18%, transparent);
-  }
-  &:active:not(.is-disabled) &__mark { transform: scale(0.9); }
+  // &:hover:not(.is-disabled) &__input:is(:checked, :indeterminate) ~ &__mark {
+  //   box-shadow: 0 0 0 4px color-mix(in srgb, var(--rc-accent) 18%, transparent);
+  // }
+  // &:active:not(.is-disabled) &__mark { transform: scale(0.9); }
   &__input:focus-visible ~ &__mark {
     outline: 2px solid color-mix(in srgb, var(--rc-accent) 55%, transparent);
     outline-offset: 2px;

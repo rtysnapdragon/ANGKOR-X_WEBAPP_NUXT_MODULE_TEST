@@ -1,6 +1,6 @@
 <template>
   <div class="demo-page">
-    <RTabs v-model="tab" :items="tabItems" :content="false" class="w-full" />
+    <RTab v-model="tab" :items="tabItems" :content="false" class="w-full" />
     <!-- ───────────── LOCAL ───────────── -->
     <section v-if="tab === 'local'">
       <div class="demo-panel">

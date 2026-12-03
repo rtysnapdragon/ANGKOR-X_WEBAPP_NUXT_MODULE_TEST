@@ -21,7 +21,7 @@
       <slot name="headerCenter" />
       <slot name="headerApplyFilter" />
     </div>
-    <div class="right" v-if="!screen.isMobile && $slots.headerRight">
+    <div class="right flex gap-2 flex-row items-center" v-if="!screen.isMobile && $slots.headerRight">
       <slot name="headerRight" />
     </div>
 

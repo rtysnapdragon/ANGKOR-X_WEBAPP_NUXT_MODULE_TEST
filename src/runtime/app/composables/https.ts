@@ -58,7 +58,6 @@ export const useHttp = async (
       toast.add({
         title: "Success",
         description: "Request was successful",
-        type: "success",
         color: "green",
       });
     }
@@ -69,11 +68,10 @@ export const useHttp = async (
       alertToast(
         options?.alertSuccess.title ?? "Success",
         options?.alertSuccess.description ?? "Request was successful",
-        options?.alertSuccess.type ?? "success",
         options?.alertSuccess.color ?? "green"
       );
     } else if (options?.alertSuccess)
-      alertToast("Success", "Request was successful", "success", "green");
+      alertToast("Success", "Request was successful", "green");
 
     return { data: ref(response?.data), error: ref(null) };
   } catch (e: any) {
@@ -88,14 +86,12 @@ export const useHttp = async (
         options?.alertError.description ??
           e.response?.data.Message ??
           "An error occurred",
-        options?.alertError.type ?? "danger",
         options?.alertError.color ?? "red"
       );
     } else if (options?.alertError)
       alertToast(
         "Error",
         e.response?.data.Message ?? "An error occurred",
-        "danger",
         "red"
       );
     return { data: ref(null), error: ref(e.response?.data) };
@@ -104,13 +100,11 @@ export const useHttp = async (
   function alertToast(
     title: string,
     description: string,
-    type: string,
     color: string
   ) {
     toast.add({
       title: title,
       description: description,
-      type: type,
       color: color,
     });
   }

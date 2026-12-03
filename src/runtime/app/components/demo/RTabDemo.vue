@@ -1,283 +1,458 @@
+<!--
+  RTab demo page. Drop in as app/pages/demo/rtab.vue (or any page) and open /demo/rtab.
+  Self-contained: one file, plain JS <script setup>, Nuxt auto-imports, Sass.
+  Needs RTab.vue (with the pill variant) to be auto-registered as <RTab />.
+-->
 <template>
   <div class="demo">
-    <h1>RTab: every usage case</h1>
-    <p class="demo__note">v-model is the item's <code>value</code> when items have one, otherwise the tab index (number). Props are array-style: write <code>:is-object="true"</code>, <code>:content="false"</code>, <code>:NotClearRoute="true"</code>.</p>
-
-    <!-- 1 ─ Minimal -->
-    <RCard>
-      <h2>1. Minimal (items[].content)</h2>
-      <RTab :items="basic" />
-    </RCard>
-
-    <!-- 2 ─ v-model -->
-    <RCard>
-      <h2>2. v-model (controlled): active = {{ active }}</h2>
-      <RTab v-model="active" :items="basic" />
-      <div class="row">
-        <UButton size="xs" @click="active = 0">Tab 1</UButton>
-        <UButton size="xs" @click="active = 2">Tab 3</UButton>
+    <header class="demo__head">
+      <div>
+        <h1>RTab demo</h1>
+        <p>Every prop, mode and slot. Default (no variant) = original mode.</p>
       </div>
-    </RCard>
-
-    <!-- 3 ─ defaultIndex -->
-    <RCard>
-      <h2>3. defaultIndex (uncontrolled, starts on the 2nd tab)</h2>
-      <RTab :default-index="1" :items="basic" />
-    </RCard>
-
-    <!-- 4 ─ onChange -->
-    <RCard>
-      <h2>4. @on-change: {{ lastChange }}</h2>
-      <p class="hint">Index by default, the item object with <code>:is-object="true"</code>. Fires on user clicks only.</p>
-      <RTab :items="basic" @on-change="(i) => (lastChange = `index ${i}`)" />
-      <RTab :items="basic" :is-object="true" @on-change="(it) => (lastChange = `item ${it.label}`)" />
-    </RCard>
-
-    <!-- 5 ─ Panels: shared slot -->
-    <RCard>
-      <h2>5. Shared #item slot (every item without its own slot)</h2>
-      <RTab :items="basic">
-        <template #item="{ item, index, selected, disabled }">
-          Panel {{ index + 1 }} for "{{ item.label }}" (selected: {{ selected }}, disabled: {{ disabled }})
-        </template>
-      </RTab>
-    </RCard>
-
-    <!-- 6 ─ Panels: one named slot per item -->
-    <RCard>
-      <h2>6. Per-item slots (items[].slot)</h2>
-      <RTab :items="slotted">
-        <template #account="{ item, index }">
-          <p>Account panel ({{ item.label }}, index {{ index }})</p>
-          <UInput placeholder="Name" />
-        </template>
-        <template #password>
-          <p>Password panel</p>
-          <UInput type="password" placeholder="New password" />
-        </template>
-      </RTab>
-    </RCard>
-
-    <!-- 7 ─ Mixed: some items with slot, the rest with #item / content -->
-    <RCard>
-      <h2>7. Mixed: named slot + shared #item + plain content</h2>
-      <RTab :items="mixed">
-        <template #special>Named slot panel</template>
-        <template #item="{ index }">Shared panel for item {{ index + 1 }}</template>
-      </RTab>
-    </RCard>
-
-    <!-- 8 ─ Trigger content -->
-    <RCard>
-      <h2>8. Trigger content: #default, #leading, #trailing</h2>
-      <RTab :items="withIcons">
-        <template #leading="{ item }"><UIcon :name="item.icon" /></template>
-        <template #default="{ item, selected }">
-          <span :style="{ fontWeight: selected ? 700 : 500 }">{{ item.label }}</span>
-        </template>
-        <template #trailing="{ item }">
-          <UBadge v-if="item.count" size="sm" color="neutral" variant="subtle">{{ item.count }}</UBadge>
-        </template>
-      </RTab>
-    </RCard>
-
-    <!-- 9 ─ Orientation -->
-    <RCard>
-      <h2>9. Vertical</h2>
-      <RTab orientation="vertical" :items="basic" />
-    </RCard>
-
-    <!-- 10 ─ Variant / colour / size -->
-    <RCard>
-      <h2>10. variant / color / size (passed through to UTabs)</h2>
-      <RTab variant="pill" size="lg" :items="basic" />
-      <RTab variant="link" color="neutral" size="sm" :items="basic" />
-    </RCard>
-
-    <!-- 11 ─ Toggle only -->
-    <RCard>
-      <h2>11. :content="false" (toggle only) → {{ ranges[rangeIndex].label }}</h2>
-      <p class="hint">RTab renders no panels here, so animate your own area with a keyed &lt;Transition&gt;.</p>
-      <RTab v-model="rangeIndex" :content="false" :items="ranges" />
-      <Transition name="demo-fade" mode="out-in">
-        <div :key="rangeIndex" class="demo__box">Data for the {{ ranges[rangeIndex].label.toLowerCase() }} range</div>
-      </Transition>
-    </RCard>
-
-    <!-- 12 ─ Disabled + exposed API -->
-    <RCard>
-      <h2>12. Disabled items and exposed methods</h2>
-      <RTab ref="rtab" v-model="active2" :items="withDisabled" />
-      <div class="row">
-        <UButton size="xs" @click="rtab.jumpTo(0)">jumpTo(0)</UButton>
-        <UButton size="xs" @click="rtab.disabled(1, true)">disable tab 2</UButton>
-        <UButton size="xs" @click="rtab.disabled(1, false)">enable tab 2</UButton>
-        <UButton size="xs" @click="log(rtab.RTab())">RTab() returns the UTabs instance</UButton>
+      <div class="demo__head-right">
+        <code class="demo__query">route.query: {{ JSON.stringify(route.query) }}</code>
+        <UButton size="sm" variant="outline" color="neutral" icon="i-lucide-sun-moon" @click="toggleMode">
+          {{ colorMode.value }}
+        </UButton>
       </div>
-    </RCard>
+    </header>
 
-    <!-- 13 ─ Route query -->
-    <RCard>
-      <h2>13. Route-bound (?tab=...) with :NotClearRoute</h2>
-      <RTab v-model="queryTab" :NotClearRoute="true" :items="routeTabs">
-        <template #item="{ index }">"{{ routeKeys[index] }}" is stored in the URL</template>
-      </RTab>
-    </RCard>
+    <div class="demo__layout">
+      <main class="demo__main">
+        <!-- 1. VARIANTS -->
+        <h2 class="demo__group">1. Variants</h2>
 
-    <!-- 14 ─ Keep state -->
-    <RCard>
-      <h2>14. :unmount-on-hide="false" keeps typed text (fade-in only)</h2>
-      <RTab :unmount-on-hide="false" :items="slotted">
-        <template #account><UInput v-model="draft" placeholder="Type, switch tab, come back" /></template>
-        <template #password>Typed so far: {{ draft || '(nothing)' }}</template>
-      </RTab>
-    </RCard>
+        <RCard class="card">
+          <h3>Default (original mode, no variant)</h3>
+          <p>No <code>variant</code> passed: original look and behavior.</p>
+          <RTab v-model="s.def" :items="items" />
+          <pre>{{ code.def }}</pre>
+        </RCard>
 
-    <!-- 15 ─ Styling -->
-    <RCard>
-      <h2>15. Styling: CSS tokens and ui classes</h2>
-      <RTab :items="basic" style="--rtab-height: 44px; --rtab-radius: 999px; --rtab-gap: 10px" />
-      <RTab :items="basic" style="--rtab-out: 120ms; --rtab-in: 220ms; --rtab-in-delay: 60ms; --rtab-travel: 24px" />
-      <RTab :items="basic" :ui="{ list: 'demo-list', trigger: 'demo-trigger' }" />
-    </RCard>
+        <RCard class="card">
+          <h3>variant="link"</h3>
+          <p>Underline indicator, fit-content list.</p>
+          <RTab v-model="s.link" variant="link" :items="items" />
+          <RTab v-model="s.linkNoUl" variant="link" :underline="false" :items="items" />
+          <pre>{{ code.link }}</pre>
+        </RCard>
 
-    <!-- 16 ─ String values: v-model = items[].value -->
-    <RCard>
-      <h2>16. v-model by value: viewMode = "{{ viewMode }}"</h2>
-      <p class="hint">Give items a <code>value</code> and bind a plain string ref. No get()/set().</p>
-      <RTab v-model="viewMode" :content="false" :items="viewTabs" />
-      <Transition name="demo-fade" mode="out-in">
-        <div :key="viewMode" class="demo__box">{{ viewMode === 'card' ? 'Card grid' : 'List rows' }}</div>
-      </Transition>
-    </RCard>
+        <RCard class="card">
+          <h3>variant="pill"</h3>
+          <p>Segmented control, tinted active tab (follows <code>--color-primary</code>).</p>
+          <RTab v-model="s.pill" variant="pill" :items="items" />
+          <pre>{{ code.pill }}</pre>
+        </RCard>
 
-    <!-- 17 ─ Same usage as the Nuxt UI "With custom slot" docs -->
-    <RCard>
-      <h2>17. Nuxt UI usage as is: link variant, grow triggers, icons, #slot with item.description</h2>
-      <RTab :items="nuxtItems" variant="link" :ui="{ trigger: 'grow' }" class="gap-4 w-full">
-        <template #account="{ item }">
-          <p class="text-muted mb-4">{{ item.description }}</p>
-          <UForm :state="state" class="flex flex-col gap-4">
-            <UFormField label="Name" name="name"><UInput v-model="state.name" class="w-full" /></UFormField>
-            <UFormField label="Username" name="username"><UInput v-model="state.username" class="w-full" /></UFormField>
-            <UButton label="Save changes" type="submit" variant="soft" class="self-end" />
-          </UForm>
-        </template>
+        <RCard class="card">
+          <h3>variant="pill", icon-only and label-only</h3>
+          <div class="row">
+            <RTab v-model="s.iconOnly" variant="pill" :items="iconOnlyItems" />
+            <RTab v-model="s.labelOnly" variant="pill" :items="labelOnlyItems" />
+          </div>
+          <pre>{{ code.iconOnly }}</pre>
+        </RCard>
 
-        <template #password="{ item }">
-          <p class="text-muted mb-4">{{ item.description }}</p>
-          <UForm :state="state" class="flex flex-col gap-4">
-            <UFormField label="Current Password" name="current" required><UInput v-model="state.currentPassword" type="password" class="w-full" /></UFormField>
-            <UFormField label="New Password" name="new" required><UInput v-model="state.newPassword" type="password" class="w-full" /></UFormField>
-            <UFormField label="Confirm Password" name="confirm" required><UInput v-model="state.confirmPassword" type="password" class="w-full" /></UFormField>
-            <UButton label="Change password" type="submit" variant="soft" class="self-end" />
-          </UForm>
-        </template>
-      </RTab>
-    </RCard>
+        <!-- 2. ORIENTATION -->
+        <h2 class="demo__group">2. Orientation</h2>
 
-    <!-- 18 ─ Dynamic + translated items -->
-    <RCard>
-      <h2>18. Dynamic items and translated labels</h2>
-      <RTab v-model="dynIndex" :items="dynamic" />
-      <UButton size="xs" @click="dynamic.push({ label: `Tab ${dynamic.length + 1}`, content: 'New tab' })">Add tab</UButton>
-      <RTab :items="translated" />
-    </RCard>
+        <RCard class="card">
+          <h3>orientation="vertical" (all variants)</h3>
+          <p>
+            The base classes force <code>flex-col</code> on the root, so vertical needs the
+            <code>ui</code> override shown below (root to row, list to column).
+          </p>
+          <div class="row row--top demo-vertical">
+            <RTab
+              v-model="s.vDef"
+              orientation="vertical"
+              :items="items"
+              :ui="{ root: 'demo-v-root' }"
+            />
+            <RTab
+              v-model="s.vLink"
+              orientation="vertical"
+              variant="link"
+              :items="items"
+              :ui="{ root: 'demo-v-root' }"
+            />
+            <RTab
+              v-model="s.vPill"
+              orientation="vertical"
+              variant="pill"
+              :items="items"
+              :ui="{ root: 'demo-v-root' }"
+            />
+          </div>
+          <pre>{{ code.vertical }}</pre>
+        </RCard>
+
+        <!-- 3. DATA / EVENTS -->
+        <h2 class="demo__group">3. Model and events</h2>
+
+        <RCard class="card">
+          <h3>v-model + @on-change (index mode)</h3>
+          <p><code>onChange</code> emits the <b>index</b>. Model: <code>{{ s.idx }}</code></p>
+          <RTab
+            v-model="s.idx"
+            variant="pill"
+            :items="items"
+            @on-change="(i) => log('onChange (index)', i)"
+          />
+          <pre>{{ code.index }}</pre>
+        </RCard>
+
+        <RCard class="card">
+          <h3>isObject (object mode)</h3>
+          <p><code>onChange</code> emits the whole <b>item object</b>. Model: <code>{{ s.obj }}</code></p>
+          <RTab
+            v-model="s.obj"
+            variant="pill"
+            is-object
+            :items="items"
+            @on-change="(it) => log('onChange (object)', { value: it?.value, label: it?.label })"
+          />
+          <pre>{{ code.obj }}</pre>
+        </RCard>
+
+        <RCard class="card">
+          <h3>Uncontrolled (no v-model)</h3>
+          <p>Falls back to the first item and keeps its own state.</p>
+          <RTab variant="pill" :items="items" @on-change="(i) => log('uncontrolled', i)" />
+          <pre>{{ code.uncontrolled }}</pre>
+        </RCard>
+
+        <!-- 4. SLOTS -->
+        <h2 class="demo__group">4. Slots</h2>
+
+        <RCard class="card">
+          <h3>#leading, #default, #trailing, #content, custom item.slot</h3>
+          <p>
+            All slots are forwarded to UTabs. <code>#item</code> is the legacy alias of
+            <code>#content</code>. An item with <code>slot: 'special'</code> renders <code>#special</code>.
+          </p>
+          <RTab v-model="s.slots" variant="pill" :items="slotItems">
+            <template #leading="{ item }">
+              <UIcon :name="item.icon" class="size-4" />
+            </template>
+            <template #default="{ item }">
+              <span>{{ item.label }}</span>
+            </template>
+            <template #trailing="{ item }">
+              <UBadge v-if="item.badge" :label="item.badge" size="sm" color="primary" variant="subtle" />
+            </template>
+            <template #content="{ item }">
+              <div class="panel">Content slot: <b>{{ item.label }}</b></div>
+            </template>
+            <template #special="{ item }">
+              <div class="panel panel--special">Custom slot "special" for <b>{{ item.label }}</b></div>
+            </template>
+          </RTab>
+          <pre>{{ code.slots }}</pre>
+        </RCard>
+
+        <RCard class="card">
+          <h3>Legacy #item slot</h3>
+          <RTab v-model="s.legacy" variant="link" :items="items">
+            <template #item="{ item }">
+              <div class="panel">Legacy #item: <b>{{ item.label }}</b></div>
+            </template>
+          </RTab>
+        </RCard>
+
+        <!-- 5. STYLING -->
+        <h2 class="demo__group">5. Styling</h2>
+
+        <RCard class="card">
+          <h3>ui override (appended per slot, not replaced)</h3>
+          <p>Caller classes are merged after the variant classes.</p>
+          <RTab
+            v-model="s.ui"
+            variant="pill"
+            :items="items"
+            :ui="{ trigger: 'uppercase tracking-wide', list: 'demo-ui-list' }"
+          />
+          <pre>{{ code.ui }}</pre>
+        </RCard>
+
+        <RCard class="card">
+          <h3>Overflow (many tabs, horizontal scroll)</h3>
+          <div class="narrow">
+            <RTab v-model="s.longDef" :items="longItems" />
+            <RTab v-model="s.longPill" variant="pill" :items="longItems" />
+          </div>
+        </RCard>
+
+        <RCard class="card">
+          <h3>Disabled item (native item.disabled) and badges</h3>
+          <div class="row">
+            <RTab v-model="s.dis" :items="disabledItems" />
+            <RTab v-model="s.disPill" variant="pill" :items="disabledItems" />
+          </div>
+          <pre>{{ code.disabled }}</pre>
+        </RCard>
+
+        <!-- 6. EXPOSED API -->
+        <h2 class="demo__group">6. Exposed API and route handling</h2>
+
+        <RCard class="card">
+          <h3>defineExpose: jumpTo, disabled, RTab</h3>
+          <p>
+            Model: <code>{{ s.api }}</code>. These items use numeric values (0, 1, 2) because
+            <code>jumpTo(index)</code> writes the index straight into the model.
+          </p>
+          <RTab ref="refApi" v-model="s.api" variant="pill" :items="apiItems" />
+          <div class="row row--wrap btns">
+            <UButton size="xs" color="neutral" variant="outline" @click="refApi.jumpTo(0)">jumpTo(0)</UButton>
+            <UButton size="xs" color="neutral" variant="outline" @click="refApi.jumpTo(2)">jumpTo(2)</UButton>
+            <UButton size="xs" color="neutral" variant="outline" @click="refApi.disabled(1, true)">
+              disabled(1, true)
+            </UButton>
+            <UButton size="xs" color="neutral" variant="outline" @click="refApi.disabled(-1, false)">
+              enable all
+            </UButton>
+            <UButton size="xs" color="neutral" variant="outline" @click="logInstance">RTab()</UButton>
+          </div>
+          <pre>{{ code.api }}</pre>
+        </RCard>
+
+        <RCard class="card">
+          <h3>NotClearRoute</h3>
+          <p>
+            Without it, a mounted RTab (and any change of this prop to false) clears the query string.
+            Push a query, then toggle the switch.
+          </p>
+          <div class="row row--wrap btns">
+            <UButton size="xs" color="neutral" variant="outline" @click="pushQuery">push ?demo=1</UButton>
+            <USwitch v-model="keep" label="NotClearRoute" size="sm" />
+          </div>
+          <RTab v-model="s.keep" variant="pill" :items="items" :NotClearRoute="keep" />
+          <pre>{{ code.keep }}</pre>
+        </RCard>
+      </main>
+
+      <!-- EVENT LOG -->
+      <aside class="demo__log">
+        <h3>Event log</h3>
+        <p v-if="!logs.length" class="muted">Interact with a tab to see events.</p>
+        <ul>
+          <li v-for="l in logs" :key="l.id">
+            <b>{{ l.name }}</b>
+            <code>{{ l.payload }}</code>
+          </li>
+        </ul>
+        <UButton v-if="logs.length" size="xs" color="neutral" variant="ghost" @click="logs = []">clear</UButton>
+      </aside>
+    </div>
   </div>
 </template>
 
 <script setup>
-// Demo only. Real screens use t('snake_case_key') for short labels and tBy({ en, km }) for long text.
-const { t } = useI18n()
-
-const basic = [
-  { label: 'Tab 1', content: 'Content 1' },
-  { label: 'Tab 2', content: 'Content 2' },
-  { label: 'Tab 3', content: 'Content 3' },
-]
-const slotted = [
-  { label: 'Account', icon: 'i-heroicons-user', slot: 'account' },
-  { label: 'Password', icon: 'i-heroicons-lock-closed', slot: 'password' },
-]
-const mixed = [
-  { label: 'Special', slot: 'special' },
-  { label: 'Shared 1' },
-  { label: 'Plain', content: 'Plain text content' },
-]
-const withIcons = [
-  { label: 'Inbox', icon: 'i-heroicons-inbox', count: 12, content: 'Inbox' },
-  { label: 'Sent', icon: 'i-heroicons-paper-airplane', content: 'Sent' },
-  { label: 'Spam', icon: 'i-heroicons-shield-exclamation', count: 3, content: 'Spam' },
-]
-const withDisabled = [
-  { label: 'Overview', content: 'Overview' },
-  { label: 'Billing', content: 'Billing' },
-  { label: 'Locked', content: 'Never shown', disabled: true },
-]
-const ranges = [{ label: 'Day' }, { label: 'Week' }, { label: 'Month' }]
-const routeTabs = [{ label: 'Account' }, { label: 'Security' }, { label: 'Billing' }]
-const routeKeys = ['account', 'security', 'billing'] // index <-> ?tab= value
-const dynamic = reactive([{ label: 'Tab 1', content: 'One' }, { label: 'Tab 2', content: 'Two' }])
-
-// computed so labels follow the language switch
-const translated = computed(() => [
-  { label: t('details'), content: t('details') },
-  { label: t('payment'), content: t('payment') },
-])
-
-const nuxtItems = [
-  { label: 'Account', description: "Make changes to your account here. Click save when you're done.", icon: 'i-lucide-user', slot: 'account' },
-  { label: 'Password', description: "Change your password here. After saving, you'll be logged out.", icon: 'i-lucide-lock', slot: 'password' },
-]
-const state = reactive({ name: 'Benjamin Canac', username: 'benjamincanac', currentPassword: '', newPassword: '', confirmPassword: '' })
-
-const viewMode = ref('list')
-const viewTabs = [
-  { value: 'list', label: 'List' },
-  { value: 'card', label: 'Cards' },
-]
-
-const active = ref(0)
-const active2 = ref(0)
-const dynIndex = ref(0)
-const rangeIndex = ref(1)
-const lastChange = ref('-')
-const draft = ref('')
-const rtab = ref()
-const log = (v) => console.log(v)
-
-// route-bound tab: always a number, first tab when the query is missing or unknown
 const route = useRoute()
 const router = useRouter()
-const queryTab = computed({
-  get: () => Math.max(0, routeKeys.indexOf(route.query.tab)),
-  set: (i) => router.replace({ query: { ...route.query, tab: routeKeys[i] } }),
+const colorMode = useColorMode()
+const toggleMode = () => (colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark')
+
+/* ---------- data ---------- */
+const items = [
+  { label: 'View List', value: 'list', icon: 'i-lucide-list', content: 'List view content' },
+  { label: 'Grid', value: 'grid', icon: 'i-lucide-layout-grid', content: 'Grid view content' },
+  { label: 'Board', value: 'board', icon: 'i-lucide-kanban', content: 'Board view content' },
+]
+const iconOnlyItems = items.map(({ value, icon }) => ({ value, icon }))
+const labelOnlyItems = items.map(({ value, label }) => ({ value, label }))
+
+const slotItems = [
+  { label: 'Overview', value: 'overview', icon: 'i-lucide-layout-dashboard' },
+  { label: 'Inbox', value: 'inbox', icon: 'i-lucide-inbox', badge: 12 },
+  { label: 'Custom', value: 'custom', icon: 'i-lucide-sparkles', slot: 'special' },
+]
+
+const longItems = Array.from({ length: 14 }, (_, i) => ({ label: `Tab number ${i + 1}`, value: `t${i + 1}` }))
+
+const disabledItems = [
+  { label: 'Active', value: 'a', icon: 'i-lucide-check' },
+  { label: 'Locked', value: 'b', icon: 'i-lucide-lock', disabled: true },
+  { label: 'Other', value: 'c', icon: 'i-lucide-circle' },
+]
+
+// mutated by the exposed disabled() method, so it must be reactive
+const apiItems = ref([
+  { label: 'One', value: 0 },
+  { label: 'Two', value: 1 },
+  { label: 'Three', value: 2 },
+])
+
+/* ---------- state ---------- */
+const s = reactive({
+  def: 'list', link: 'list', pill: 'list', iconOnly: 'list', labelOnly: 'list',
+  vDef: 'list', vLink: 'list', vPill: 'list',
+  idx: 'list', obj: 'list', slots: 'overview', legacy: 'list', ui: 'list',
+  longDef: 't1', longPill: 't1', dis: 'a', disPill: 'a', api: 0, keep: 'list',
+  linkNoUl: 'list'
 })
+
+const keep = ref(false)
+const refApi = ref()
+const pushQuery = () => router.push({ query: { demo: '1' } })
+
+/* ---------- event log ---------- */
+const logs = ref([])
+const log = (name, payload) => {
+  logs.value.unshift({ id: `${Date.now()}-${Math.random()}`, name, payload: JSON.stringify(payload) })
+  logs.value = logs.value.slice(0, 8)
+}
+const logInstance = () => log('RTab()', { hasInstance: !!refApi.value?.RTab() })
+
+/* ---------- code samples shown under each demo ---------- */
+const code = {
+  def: `<RTab v-model="active" :items="items" />`,
+  link: `<RTab v-model="active" variant="link" :items="items" />`,
+  pill: `<RTab v-model="active" variant="pill" :items="items" />`,
+  iconOnly: `// items without label / without icon
+const items = [{ value: 'list', icon: 'i-lucide-list' }, ...]`,
+  vertical: `<RTab
+  v-model="active"
+  orientation="vertical"
+  variant="pill"
+  :items="items"
+  :ui="{ root: 'demo-v-root' }"
+/>
+/* scoped: .demo-vertical :deep(.demo-v-root) { flex-direction: row }
+           .demo-vertical :deep(.r-tabs__list) { flex-direction: column; width: auto } */`,
+  index: `<RTab v-model="active" :items="items" @on-change="(index) => ..." />`,
+  obj: `<RTab v-model="active" is-object :items="items" @on-change="(item) => ..." />`,
+  uncontrolled: `<RTab :items="items" @on-change="..." />`,
+  slots: `<RTab v-model="active" variant="pill" :items="items">
+  <template #leading="{ item }">...</template>
+  <template #default="{ item }">...</template>
+  <template #trailing="{ item }">...</template>
+  <template #content="{ item }">...</template>
+  <template #special="{ item }">...</template> <!-- item.slot = 'special' -->
+</RTab>`,
+  ui: `<RTab variant="pill" :items="items"
+  :ui="{ trigger: 'uppercase tracking-wide', list: 'demo-ui-list' }" />`,
+  disabled: `const items = [{ label: 'Locked', value: 'b', disabled: true }, ...]`,
+  api: `const refApi = ref()
+refApi.value.jumpTo(2)            // model = 2
+refApi.value.disabled(1, true)    // disable index 1, enable the rest
+refApi.value.disabled(-1, false)  // enable all
+refApi.value.RTab()               // underlying UTabs instance`,
+  keep: `<RTab v-model="active" :items="items" :NotClearRoute="true" />
+<!-- prop is PascalCase: kebab-case "not-clear-route" will NOT bind -->`,
+}
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 .demo {
-  max-width: 760px;
+  --d-border: color-mix(in srgb, var(--c-text, #888) 12%, transparent);
+  max-width: 1200px;
   margin: 0 auto;
   padding: 24px 16px 64px;
-  display: grid;
-  gap: 16px;
 
-  h1 { font-size: 1.5rem; font-weight: 700; }
-  h2 { font-size: 0.875rem; font-weight: 600; margin-bottom: 12px; }
-  .demo__note, .hint { font-size: 0.8125rem; opacity: 0.7; line-height: 1.5; margin-bottom: 8px; }
-  code { padding: 1px 6px; border-radius: 6px; background: rgba(127, 127, 127, 0.15); font-size: 0.75rem; }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .demo__box { margin-top: 12px; padding: 16px; border-radius: 10px; border: 1px dashed rgba(127, 127, 127, 0.4); }
-  .rtab + .rtab { margin-top: 16px; }
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
 
-  // ui class strings from case 15
-  .demo-list { border-bottom: 1px solid rgba(127, 127, 127, 0.3); }
-  .demo-trigger { text-transform: uppercase; letter-spacing: 0.04em; }
+    h1 { font-size: 24px; font-weight: 700; }
+    p { color: var(--c-muted); font-size: 13px; }
+  }
+  &__head-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  &__query { font-size: 12px; padding: 4px 8px; border: 1px solid var(--d-border); border-radius: 6px; }
+
+  &__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 24px;
+    align-items: start;
+    @media (max-width: 960px) { grid-template-columns: 1fr; }
+  }
+  &__main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  &__group {
+    margin-top: 16px;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--c-muted);
+  }
+
+  &__log {
+    position: sticky;
+    top: 16px;
+    padding: 14px;
+    border: 1px solid var(--d-border);
+    border-radius: var(--r-md, 8px);
+    background: var(--bg-wrapper, transparent);
+
+    h3 { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+    ul { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    li { display: flex; flex-direction: column; font-size: 12px; }
+    code { color: var(--c-muted); word-break: break-all; }
+  }
 }
 
-// own-area transition for the toggle-only case (RTab animates nothing when :content="false")
-.demo-fade-enter-active, .demo-fade-leave-active { transition: opacity 0.2s ease, transform 0.2s ease; }
-.demo-fade-enter-from { opacity: 0; transform: translateY(8px); }
-.demo-fade-leave-to { opacity: 0; transform: translateY(-4px); }
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  // padding: 16px;
+  border: 1px solid var(--d-border);
+  border-radius: var(--r-md, 8px);
+  background: var(--bg-wrapper, transparent);
+  min-width: 0;
+
+  h3 { font-size: 15px; font-weight: 600; }
+  p { font-size: 13px; color: var(--c-muted); }
+  pre {
+    margin: 0;
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-x: auto;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--c-text, #888) 5%, transparent);
+  }
+}
+
+code { font-size: 12px; }
+.muted { color: var(--c-muted); font-size: 12px; }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  &--top { align-items: flex-start; }
+  &--wrap { flex-wrap: wrap; }
+}
+.btns { gap: 8px; }
+.narrow { width: 320px; max-width: 100%; display: flex; flex-direction: column; gap: 12px; }
+
+.panel {
+  margin-top: 10px;
+  padding: 12px;
+  font-size: 13px;
+  border-radius: 6px;
+  border: 1px dashed var(--d-border);
+  &--special { border-color: var(--color-primary); }
+}
+
+/* vertical demo: reaches into RTab through the ui slots */
+.demo-vertical {
+  :deep(.demo-v-root) { flex-direction: row; }
+  :deep(.r-tabs__list) {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: auto !important;
+    overflow: visible;
+  }
+}
+
+/* ui override demo */
+:deep(.demo-ui-list) { gap: 10px; }
 </style>

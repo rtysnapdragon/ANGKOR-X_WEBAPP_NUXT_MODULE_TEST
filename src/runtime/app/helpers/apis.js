@@ -385,18 +385,59 @@ const api = {
   // POST: Create, Update, Get, Assign
   // GET: Delete with URL query params (Id)
   chat: {
+    // legacy keys (kept so existing callers don't break)
     send: 'api/v1/chat/send',
     get: 'api/v1/chat/get',
     update: 'api/v1/chat/update',
     assign: 'api/v1/chat/assign',
     delete: '/api/v1/chat/delete',
-    // ── CHAT MONITOR (alias endpoints) ──
     chatMonitor: {
       topConversations: 'api/v1/chat/chat_monitor/top_conversations',
       activeUsers: 'api/v1/chat/chat_monitor/active_users',
     },
     conversationsList: 'api/v1/chat/conversations',
     markRead: 'api/v1/chat/mark_read',
+
+    // production chat API (all POST unless noted)
+    overview: 'api/v1/chat/overview',
+    conv: {
+      list: 'api/v1/chat/conversations/list',
+      get: 'api/v1/chat/conversations/get',
+      create: 'api/v1/chat/conversations/create',
+      members: 'api/v1/chat/conversations/members/list',
+      assign: 'api/v1/chat/conversations/assign',
+    },
+    msg: {
+      send: 'api/v1/chat/messages/send',
+      list: 'api/v1/chat/messages/list',
+      edit: 'api/v1/chat/messages/edit',
+      delete: 'api/v1/chat/messages/delete', // GET ?Id=
+      read: 'api/v1/chat/messages/read',
+      reaction: 'api/v1/chat/messages/reaction',
+    },
+    att: {
+      init: 'api/v1/chat/attachments/upload/init',
+      complete: 'api/v1/chat/attachments/upload/complete', // multipart
+      list: 'api/v1/chat/attachments/list',
+      download: 'api/v1/chat/attachments/download',
+      delete: 'api/v1/chat/attachments/delete', // GET ?Id=
+    },
+    monitor: {
+      overview: 'api/v1/chat/monitor/overview',
+      conversations: 'api/v1/chat/monitor/conversations/list',
+      search: 'api/v1/chat/monitor/messages/search',
+      users: 'api/v1/chat/monitor/users/list',
+      audit: 'api/v1/chat/monitor/audit_logs/list',
+      transcript: 'api/v1/chat/list_message_monitor', // keyset: ChatId, PrevId, Records
+    },
+    // ASSUMED contract - not in the API docs you sent; align with the backend
+    telegram: {
+      list: 'api/v1/chat/telegram/bots/list',
+      create: 'api/v1/chat/telegram/bots/create',
+      update: 'api/v1/chat/telegram/bots/update',
+      toggle: 'api/v1/chat/telegram/bots/toggle',
+      delete: 'api/v1/chat/telegram/bots/delete', // GET ?Id=
+    },
   },
 
   aiChat: {

@@ -1,7 +1,7 @@
 <template>
     <!-- Tabs: each panel is mounted with v-if, so switching remounts the table and `state-key` restores it. -->
     <div class="demo-tabs" role="tablist" aria-label="RTableTank demos" @keydown.left.prevent="tab = 'local'" @keydown.right.prevent="tab = 'api'">
-      <RTabs v-model="activeTab" :items="tabItems" :content="false" class="w-full" />
+      <RTab v-model="activeTab" :items="tabItems" :content="false" class="w-full" />
     </div>
 
     <!-- ===================================================================== -->

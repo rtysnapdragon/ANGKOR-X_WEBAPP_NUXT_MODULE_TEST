@@ -7,9 +7,10 @@
       :aria-expanded="isOpen"
       @click="isOpen = true"
     >
-      <img :src="bellIcon" alt="">
-      <!-- <span v-if="unreadCount > 0" class="notif-bell__dot" /> -->
-      <span class="notif-bell__unreadCount" v-if="unreadCount > 0">{{ unreadCount }}</span>
+      <!-- <img :src="bellIcon" alt=""> -->
+      <i class="ri-notification-line"></i>
+      <span v-if="unreadCount > 0" class="notif-bell__dot" />
+      <!-- <span class="notif-bell__unreadCount" v-if="unreadCount > 0">{{ unreadCount }}</span> -->
     </button>
   </RTooltip>
 

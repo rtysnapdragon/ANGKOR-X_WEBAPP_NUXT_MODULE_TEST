@@ -208,10 +208,11 @@
   },
   {
     "title": "settings",
-    "icon": "<i class='ri-user-settings-line'></i>",
+    "icon": "<i class='ri-settings-line'></i>",
     "noTitle": true,
     "menu": [
       {
+        "id":"nav_profile",
         "color": "#3F99FF",
         "title": "profile",
         "icon": "<i class='ri-admin-line'></i>",
@@ -219,6 +220,7 @@
         "permission": "PROFILE"
       },
       {
+        "id":"nav_profile_information",
         "color": "#3F99FF",
         "title": "profile_information",
         "icon": "<i class='ri-user-location-line'></i>",
@@ -226,13 +228,15 @@
         "permission": "PROFILE_INFO"
       },
       {
-        "permission": "DATABASE",
+        "id":"nav_database",
         "color": "#3F99FF",
         "title": "databases",
         "icon": "<i class='ri-database-2-line'></i>",
-        "href": "/databases"
+        "href": "/databases",
+        "permission": "DATABASE"
       },
       {
+        "id":"nav_localization",
         "color": "#3F99FF",
         "title": "localization",
         "icon": "<i class='ri-map-pin-5-line'></i>",
@@ -240,6 +244,7 @@
         "permission": "LOCALIZATION"
       },
       {
+        "id":"nav_permission",
         "color": "#3F99FF",
         "title": "permissions",
         "icon": "<i class='ri-shield-line'></i>",
@@ -247,18 +252,25 @@
         "permission": "PERMISSIONS"
       },
       {
-        "permission": "ROLES",
+        "id":"nav_role",
         "color": "#3F99FF",
         "title": "role",
         "icon": "<i class='ri-door-lock-line'></i>",
-        "href": "/roles"
+        "href": "/roles",
+        "permission": "ROLES"
       },
       {
-        "permission": "AUDIT_LOGS",
+        "id":"nav_moderation",
         "color": "#3F99FF",
-        "title": "audit_logs",
+        "title": "moderations",
         "icon": "<i class='ri-safe-line'></i>",
-        "href": "/audit_logs"
+        "href": "/moderations",
+        "permission": "MODERATIONS",
+        "children": [
+          { "key": "log", "title": "logs", "color":"#0b3558", "to": "/moderations/logs" },
+          { "key": "report", "title": "reports", "color":"#0b3558", "to": "/moderations/reports" },
+          { "key": "case", "title": "cases", "color":"#0b3558", "to": "/moderations/cases" }
+        ]
       }
     ]
   },

@@ -195,24 +195,24 @@ class RDate {
   }
 
   format(pattern = 'default', options) {
-    const { config } = helper()
+    const { config,str } = helper()
     const lang = config.lang || 'en'
 
     const datePattern =
       DATE_FORMATS[pattern] || pattern || config.dateFormat || DATE_FORMATS.default
 
-    const tokens = {
-      dddd: config.getDayOfWeek(getISODay(this._currentDate), lang),
-      ddd: config.getDayOfWeek(getISODay(this._currentDate), lang),
-      mmmm: config.getMonth(getMonthValue(), lang),
-    }
+    // const tokens = {
+    //   dddd: str.getDayOfWeek(getISODay(this._currentDate), lang),
+    //   ddd: str.getDayOfWeek(getISODay(this._currentDate), lang),
+    //   mmmm: str.getMonth(getMonthValue(), lang),
+    // }
 
     const render = (date) => {
       const custom = {
-        dddd: getDayOfWeek(getISODay(date), lang),
-        ddd: getDayOfWeek(getISODay(date), lang),
-        mmmm: config.getMonth(getMonth(date) + 1, lang),
-        mmm: config.getMonth(getMonth(date) + 1, lang),
+        dddd: str.getDayOfWeek(getISODay(date), lang),
+        ddd: str.getDayOfWeek(getISODay(date), lang),
+        mmmm: str.getMonth(getMonth(date) + 1, lang),
+        mmm: str.getMonth(getMonth(date) + 1, lang),
       }
 
       const patternWithTokens = datePattern.replace(
