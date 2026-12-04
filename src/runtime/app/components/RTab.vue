@@ -9,9 +9,17 @@
     @update:model-value="onUpdate"
   >
     <!-- forwards default / leading / trailing / content / custom item.slot; `item` is the legacy alias of `content` -->
-    <template v-for="(_, name) in $slots" :key="name" #[slotName(name)]="s">
+    <!-- <template v-for="(_, name) in $slots" :key="name" #[slotName(name)]="s">
       <slot :name="name" v-bind="s" />
-      <!-- <slot :name="name" v-bind="{ ...s, selected: isSelected(s.item) }" /> -->
+    </template> -->
+    <template v-for="(_, name) in $slots" :key="name" #[slotName(name)]="s">
+      <slot :name="name" v-bind="{ ...s, selected: isSelected(s?.item), disabled: !!s?.item?.disabled }" />
+    </template>
+    <!-- fallback panel renderer: item.component / item.vnode / item.render -->
+    <template v-if="hasRenderItems && !$slots.content && !$slots.item" #content="{ item, index }">
+      <component :is="item.component" v-if="item.component" v-bind="item.props" :item="item" :index="index" />
+      <VNodeRender v-else-if="item.vnode || item.render" :source="item.vnode || item.render" :ctx="{ item, index }" />
+      <template v-else>{{ item.content }}</template>
     </template>
   </UTabs>
 </template>
@@ -35,8 +43,32 @@ const route = useRoute()
 const router = useRouter()
 const refRTab = ref()
 
-const tabs = computed(() => props.items)
-const active = computed(() => model.value ?? props.items[0]?.value)
+const hasRenderItems = computed(() => props.items.some((i) => i.component || i.vnode || i.render))
+// tiny functional component: renders a VNode, or calls a render function with { item, index }
+const VNodeRender = (p) => (typeof p.source === 'function' ? p.source(p.ctx) : p.source)
+VNodeRender.props = ['source', 'ctx']
+
+const _tabs = computed(() => props.items)
+const tabs = computed(() => // Support remixicon
+  props.items.map((it) =>
+    typeof it.icon === 'string' && it.icon.startsWith('ri-') ? { ...it, icon: `i-${it.icon}` } : it,
+  ),
+)
+/*
+Support Remixicon
+Write Iconify names directly 
+Use icon: 'i-ri-eye-line' or 'ri:eye-line' in the items, with no change to RTab. This is the plain Nuxt UI way, and it's what I'd use for new code.
+*/
+const _active = computed(() => model.value ?? props.items[0]?.value)
+const active = computed(
+  () => model.value ?? props.items[props.defaultIndex]?.value ?? props.items[0]?.value,
+)
+/*
+:default-index="0" -----
+It uses ??, not ||, so a 0 value like your Preview tab still counts as selected.
+It falls back to the first item if the index is out of range.
+It only applies at the start. Once the user clicks, the model is set and defaultIndex is ignored.
+*/
 const slotName = (n) => (n === 'item' ? 'content' : n)
 
 // hook classes per UTabs slot; caller `ui` (slot -> class string) is appended, not replaced.
@@ -58,7 +90,7 @@ const __base = computed(() => ({
     : 'r-tabs__trigger',
 }))
 
-const base = computed(() => {
+const variantUI = computed(() => {
   switch (props.variant) {
     case 'link':
       return {
@@ -68,6 +100,7 @@ const base = computed(() => {
           : 'r-tabs__list r-tabs__list--fit r-tabs__list--no-underline',
         indicator: 'r-tabs__link-indicator',
         trigger: 'r-tabs__trigger--fit',
+        leadingIcon: 'r-tabs__icon',
       }
     case 'pill':
       return {
@@ -75,6 +108,7 @@ const base = computed(() => {
         list: 'r-tabs__list r-tabs__list--pill',
         indicator: 'r-tabs__pill-indicator',
         trigger: 'r-tabs__trigger--pill',
+        leadingIcon: 'r-tabs__icon',
       }
     default: // original mode
       return {
@@ -82,10 +116,12 @@ const base = computed(() => {
         list: 'r-tabs__list',
         indicator: 'r-tabs__indicator',
         trigger: 'r-tabs__trigger',
+        leadingIcon: 'r-tabs__icon',
       }
   }
 })
-
+// default icon hook for all variants; caller `ui.leadingIcon` is still appended by mergedUI
+const base = computed(() => ({ ...variantUI.value, leadingIcon: 'r-tabs__icon' }))
 const mergedUI = computed(() => {
   const user = props.ui || {}
   return Object.fromEntries(
@@ -123,6 +159,14 @@ defineExpose({
 </script>
 
 <style lang="scss">
+/* Tab icon: default size (override with --r-tabs-icon-size or ui.leadingIcon) */
+.r-tabs__icon {
+  --_s: var(--r-tabs-icon-size, 16px);
+  width: var(--_s);
+  height: var(--_s);
+  font-size: var(--_s);
+  flex-shrink: 0;
+}
 /* -----------------Common tab list - No variant ---------------------*/
 .r-tabs__list {
   display: flex !important;
@@ -331,4 +375,30 @@ defineExpose({
     animation: none;
   }
 }
+
+.toolbar { --r-tabs-icon-size: 10px; }
 </style>
+
+
+<!--Usage
+import { h, markRaw } from 'vue'
+
+const items = [
+  { label: 'Slot',      value: 'a', slot: 'special' },                                        // template: <template #special="{ item }">
+  { label: 'Component', value: 'b', component: markRaw(MyPanel), props: { id: 5 } },         // component
+  { label: 'Render fn', value: 'c', render: ({ item }) => h('div', `Hello ${item.label}`) }, // VNode
+]
+
+<RTab >
+  <template #leading="{ item }">
+    <UIcon :name="item.icon" class="size-6" />
+  </template>
+</RTab>
+1. Per instance, no changes to RTab
+mergedUI already merges any ui slot key, so you can pass size classes directly:
+vue
+<RTab variant="pill" :items="items" :ui="{ leadingIcon: 'size-5' }" />
+<RTab variant="pill" :items="items" style="--r-tabs-icon-size: 20px" />
+<RTab variant="pill" :items="items" style="--r-tabs-icon-size: 20px" />    per instance / area 
+<RTab variant="pill" :items="items" :ui="{ leadingIcon: 'size-6' }" />  Tailwind class
+-->

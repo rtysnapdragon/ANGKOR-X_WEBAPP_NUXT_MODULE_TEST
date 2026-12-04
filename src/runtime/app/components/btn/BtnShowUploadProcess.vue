@@ -1,5 +1,5 @@
 <template>
-  <RPopoverPanel
+  <UPopover
     :ui="{
       background: 'color-bg-content',
       rounded: 'rty-rounded',
@@ -101,11 +101,10 @@
         </div>
       </div>
     </template>
-  </RPopoverPanel>
+  </UPopover>
 </template>
 
 <script setup>
-import RPopoverPanel from '../ui/RPopoverPanel.vue';
 
 const { t } = useI18n();
 const getFile = useUploadProgress();
