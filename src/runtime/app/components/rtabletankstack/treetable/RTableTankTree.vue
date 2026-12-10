@@ -699,7 +699,7 @@ defineExpose({ reload, expandAll, collapseAll, calcHeight, container, responsive
         top: 56.5px; height: calc(100% - 56.5px); //so the overlay starts below the bar instead of covering it.
         overflow: hidden;
         z-index: 5;
-        background: var(--r-table-bg);
+        background: var(--bg-content);
 
         &.hidden-header-column {
             top: 0;

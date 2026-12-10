@@ -230,8 +230,8 @@ defineExpose({ focus: () => el.value?.focus() })
     box-sizing: border-box;
     border: 1.5px solid var(--color-w-b-3);
     border-radius: var(--rc-radius);
-    background: var(--c-surface, var(--bg-content, transparent));
-    color: #fff;
+    background: var(--bg-content, var(--bg-content, transparent));
+    color: var(--c-text);
     pointer-events: none;
     transition:
       background-color 0.15s ease,
@@ -265,8 +265,10 @@ defineExpose({ focus: () => el.value?.focus() })
   // checked / mixed
   &__input:checked ~ &__mark,
   &__input:indeterminate ~ &__mark {
-    border-color: var(--rc-accent);
-    background: var(--rc-accent);
+    // border-color: var(--rc-accent);
+    border: none;
+    // background: var(--rc-accent);
+    background: var(--bg-active);
   }
   &__input:checked ~ &__mark &__check { stroke-dashoffset: 0; }
   &__input:indeterminate ~ &__mark &__check { stroke-dashoffset: 16; transition-delay: 0s; }

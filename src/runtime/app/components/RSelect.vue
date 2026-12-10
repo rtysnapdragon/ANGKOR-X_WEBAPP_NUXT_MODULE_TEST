@@ -1119,17 +1119,7 @@ function fnGenerateTextSubLabel(data, template) {
 }
 
 .ui_rselect_arrow{
-  // .ui_rselect_base[aria-expanded="true"] .ri-chevron-down::before{
-  //   content: "\e984" !important;
-  // }
-
-  background-color: var(--c-bg);
-  color: var(--c-text);
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  // padding: 30px;
+  fill: var(--bg-wrapper, var(--ui-bg, #fff)) !important;
+  stroke: var(--c-border, var(--ui-border, #e4e4e7)) !important;
 }
 </style>

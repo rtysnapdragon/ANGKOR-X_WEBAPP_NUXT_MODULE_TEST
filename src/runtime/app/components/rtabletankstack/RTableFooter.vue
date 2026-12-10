@@ -121,7 +121,7 @@ useOnScroll(paginationTBL)
 // phones: current page + controls only (SSR-safe, no manual resize listener)
 const isMobile = useMediaQuery('(max-width: 767px)')
 const moreFn = computed(() => ({
-  showing: (n, t) => tBy({en:`Showing ${fmt(n)} of ${fmt(t)} events`, km:`កំពុងបង្ហាញ ${fmt(n)} ក្នុងចំណោម ${fmt(t)}`}),
+  showing: (n, t) => tBy({en:`Showing ${fmt(n)} of ${fmt(t)} records`, km:`កំពុងបង្ហាញ ${fmt(n)} ក្នុងចំណោម ${fmt(t)}`}),
 }))
 /* ───────── numbers ───────── */
 const total = computed(() => Math.max(0, Number(props.total) || 0))
@@ -243,13 +243,13 @@ $pg-hover: var(--c-hover, rgba(133, 129, 127, 0.2));
     transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
     @include pg-focus;
 
-    &:hover:not(:disabled):not(.is-active) { background: $pg-hover; border-color: $pg-accent; }
+    &:hover:not(:disabled):not(.is-active) { background: $pg-hover; border-color: $pg-accent;}
     &:active:not(:disabled) { transform: scale(0.96); }
 
     &.is-active {
-      background: $pg-accent;
+      background: var(--c-active);
       border-color: $pg-accent;
-      color: $pg-on-accent;
+      color: var(--c-text) !important;
       cursor: default;
     }
 

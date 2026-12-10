@@ -389,7 +389,7 @@ defineExpose({
 .r-content,
 .r-modal {
   .r-btn-filter {
-    background: var(--r-table-bg) !important;
+    background: var(--bg-content) !important;
   }
 }
 
@@ -397,7 +397,7 @@ defineExpose({
   position: absolute;
   margin-top: 14px;
   z-index: 100;
-  background: var(--r-table-bg);
+  background: var(--bg-wrapper);
   border-radius: 12px;
   box-shadow: 6px 6px 20px #0000002d;
 

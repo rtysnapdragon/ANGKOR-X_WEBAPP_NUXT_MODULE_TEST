@@ -8,7 +8,8 @@
       @click="isOpen = true"
     >
       <!-- <img :src="bellIcon" alt=""> -->
-      <i class="ri-notification-line"></i>
+      <!-- <i class="ri-notification-line"></i> -->
+      <NotifIcon />
       <span v-if="unreadCount > 0" class="notif-bell__dot" />
       <!-- <span class="notif-bell__unreadCount" v-if="unreadCount > 0">{{ unreadCount }}</span> -->
     </button>
@@ -1112,7 +1113,7 @@ $mobile: 768px;
   border-width: 0 !important;
   outline: none !important;
   box-shadow: none !important;
-  background-color: var(--r-table-bg) !important;
+  background-color: var(--bg-content) !important;
 }
 
 .nav-width-noti {

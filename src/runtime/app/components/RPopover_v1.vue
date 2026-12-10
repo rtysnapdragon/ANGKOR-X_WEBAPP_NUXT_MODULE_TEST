@@ -118,7 +118,7 @@ const _upopverUI = computed(() => ({
   ...props.ui
 }))
 </script>
-
+<!-- 
 <style lang="scss" scoped>
 .popup-headless {
   position: relative;
@@ -237,4 +237,4 @@ const _upopverUI = computed(() => ({
 }
 
 // style="--tw-ring-offset-color: var(--color-w-b-1); --tw-ring-color: var(--color-w-b-1);"
-</style>
+</style> -->

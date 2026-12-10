@@ -53,25 +53,11 @@
     <div class="rt-container" ref="refContainer" v-show="!showTemplate"
       :class="{ 'has-border': hasBorder, 'is-not-check': !hasCheck, 'no-scroll-table': !opts?.isScroll ,'no-cell-border': opts?.cellBorder === false}">
       <div class="rt-scroll" ref="refScroll">
-        <!-- <div v-if="barOn && opts?.loadingBar !== false" class="rt-progress"
+        <div v-if="barOn && opts?.loadingBar !== false" class="rt-progress"
           :class="`is-${opts?.loadingBar ?? 'bottom'}`" :style="{ '--rt-head-h': `${headH}px` }" aria-hidden="true">
-          <UProgress :model-value="progress" :max="100" size="xs" color="warning"/>   no `animation` prop, which is for indeterminate only 
-        </div> -->
-        <!-- <div v-if="barOn && opts?.loadingBar !== false" class="rt-progress"
-          :class="`is-${opts?.loadingBar ?? 'bottom'}`" :style="{ '--rt-head-h': `${headH}px` }" aria-hidden="true">
-          <UProgress v-model="progress" :max="100" size="xl" /> v-model, like the docs example
-        </div> -->
-        <!-- <div v-if="(loading || progress > 0) && opts?.loadingBar !== false" class="rt-progress"
-          :class="`is-${opts?.loadingBar ?? 'bottom'}`" :style="{ '--rt-head-h': `${headH}px` }" aria-hidden="true">
-          <UProgress v-model="progress" :max="100" size="xs" color="warning" :ui="{ base: 'bg-transparent' }" />
-        </div> -->
-        <Transition name="rt-bar" @after-leave="progress = 0">
-          <div v-if="barOn && opts?.loadingBar !== false" class="rt-progress"
-            :class="`is-${opts?.loadingBar ?? 'bottom'}`" :style="{ '--rt-head-h': `${headH}px` }" aria-hidden="true">
-            <UProgress v-model="progress" :max="100" size="xs"
-              :ui="{ base: 'bg-transparent', indicator: 'duration-300 ease-out' }" />
-          </div>
-        </Transition>
+          <UProgress v-model="progress" :max="100" size="xs"
+            :ui="{ base: 'bg-transparent', indicator: 'duration-300 ease-out' }" />
+        </div>
         <table class="rt-table" :class="{ collapsed: collapsed?.length, measuring }" :aria-busy="loading">
           <thead>
             <tr>
@@ -2128,7 +2114,7 @@ $bd: 1px solid var(--border-table);
 }
 
 .rt-wrapper {
-  --rt-bg: var(--r-table-bg)  !important;
+  --rt-bg: var(--bg-content)  !important;
   --rt-page: var(--bg-wrapper) !important;
   height: 100%;
   display: flex;
@@ -2219,14 +2205,6 @@ $bd: 1px solid var(--border-table);
     > * { position: absolute; left: 0; right: 0; top: 0; }
 
     &.is-bottom { top: var(--rt-head-h, 0px); > * { transform: translateY(-100%); } } // sits on the header's bottom border
-  }
-
-  .rt-bar-enter-active { transition: opacity 0.15s ease; }
-  .rt-bar-leave-active { transition: opacity 0.3s ease 0.05s; }
-  .rt-bar-enter-from, .rt-bar-leave-to { opacity: 0; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .rt-bar-enter-active, .rt-bar-leave-active { transition: none; }
   }
 
   .rt-loader {

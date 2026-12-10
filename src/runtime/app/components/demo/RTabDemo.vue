@@ -287,6 +287,34 @@
             <pre>{{ code.api }}</pre>
           </div>
         </RCard>
+        <!-- ============ 8. EXPOSED API / ROUTE ============ -->
+        <h2 class="demo__group">8. Props hasBorder and hasTriggerBorder</h2>
+         <RCard>
+          <div class="box">
+            <h3>Props hasBorder and hasTriggerBorder for default tab list</h3>
+            <div class="row row--wrap">
+              <RTab v-model="s.dis" :items="disabledItems" has-trigger-border/>
+              <RTab v-model="s.disLink" variant="link" :items="disabledItems" has-border/>
+              <RTab v-model="s.disPill" variant="pill" :items="disabledItems" has-border  has-trigger-border/>
+            </div>
+            <pre>{{ code.disabled }}</pre>
+          </div>
+        </RCard>
+
+                <!-- ============ 8. EXPOSED API / ROUTE ============ -->
+        <h2 class="demo__group">9. Background</h2>
+         <RCard>
+          <div class="box">
+            <h3>Props hasBorder and hasTriggerBorder, bg for default tab list</h3>
+            <div class="row row--wrap">
+              <RTab v-model="s.dis" :items="disabledItems" has-trigger-border/>
+              <RTab v-model="s.disLink" variant="link" :items="disabledItems" has-border/>
+              <RTab v-model="s.disPill" variant="pill" :items="disabledItems" has-border  has-trigger-border bg/>
+            </div>
+            <pre>{{ code.disabled }}</pre>
+          </div>
+        </RCard>
+
 
         <RCard>
           <div class="box">
@@ -302,6 +330,11 @@
             <RTab v-model="s.keep" variant="pill" :items="items" :NotClearRoute="keep" />
             <pre>{{ code.keep }}</pre>
           </div>
+        </RCard>
+        <RCard>
+          <RTab v-model="active" :items="items" bg-trigger />
+          <RTab v-model="active" :items="items" has-border bg-trigger />
+          <RTab v-model="active" variant="pill" :items="items" bg-trigger />
         </RCard>
       </main>
 

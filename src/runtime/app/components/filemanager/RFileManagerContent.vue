@@ -17,7 +17,7 @@ import FloatingInput from '../input/FloatingInput.vue'
 import RInputTags from '../input/RInputTags.vue'
 import RModal from '../RModal.vue'
 import RPopover from '../RPopover.vue'
-import RPopoverPanel from '../ui/RPopoverPanel.vue'
+import RPopoverPanel from '../RPopoverPanel.vue'
 import RTabs from '../RTabs.vue'
 import RTooltip from '../RTooltip.vue'
 

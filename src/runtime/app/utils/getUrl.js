@@ -2,6 +2,7 @@ export default (path, isWeb) => {
   if (!path) return "";
 
   const { config } = helper();
+  console.log("config =========== ", config)
 
   const tmpServer = useCookie("tmp_server").value;
   const tmpWebServer = useCookie("tmp_web_server").value;

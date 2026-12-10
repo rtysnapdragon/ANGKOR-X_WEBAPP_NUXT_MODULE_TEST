@@ -4,10 +4,10 @@
       v-if="!forTable"
       v-model:open="isOpen"
       :transition="transition"
-      :fullscreen="isFs"
       :dismissible="noClose"
       :close="false"
-      :content="{ style: contentStyle }"
+      :fullscreen="false"
+      :content="{ id: modalContentId, style: contentStyle }"
       :ui="mergedUI"
     >
       <!-- ── HEADER (not mounted at all when noHeader) ── -->
@@ -84,8 +84,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
-
+import { computed, nextTick, useId } from 'vue'
 const isOpen = defineModel()
 // v-model:fullscreen (controlled) or the expandable toggle (uncontrolled)
 const isFullscreen = defineModel('fullscreen', { default: false })
@@ -107,7 +106,7 @@ const props = defineProps({
   noFooter:     { type: Boolean, default: false },
   overflowAuto: { type: Boolean, default: false },
   ui:           { type: Object,  default: () => ({}) },
-  transition:   { type: Boolean, default: true },
+  transition:   { type: Boolean, default: false },
   height:       { type: String,  default: 'auto' },
   forTable:     { type: Boolean, default: false },
   // kept for caller compatibility (unused)
@@ -144,8 +143,60 @@ const contentStyle = computed(() => {
 // Effective fullscreen: the model / toggle OR the legacy `isFullScreen` prop.
 const isFs = computed(() => isFullscreen.value || props.isFullScreen)
 
-function toggleFullscreen() {
+function _toggleFullscreen() {
   isFullscreen.value = !isFullscreen.value
+}
+const modalContentId = useId()
+let fullscreenAnimation = null
+
+async function toggleFullscreen() {
+  const el = document.getElementById(modalContentId)
+
+  if (!el) {
+    isFullscreen.value = !isFs.value
+    return
+  }
+
+  // Capture current visual dimensions before changing state.
+  const from = el.getBoundingClientRect()
+  const fromStyle = getComputedStyle(el)
+
+  const start = {
+    width: `${from.width}px`,
+    height: `${from.height}px`,
+    maxWidth: fromStyle.maxWidth,
+    maxHeight: fromStyle.maxHeight,
+    borderRadius: fromStyle.borderRadius,
+  }
+
+  fullscreenAnimation?.cancel()
+
+  // Change fullscreen state.
+  isFullscreen.value = !isFs.value
+
+  await nextTick()
+
+  // Measure the new target dimensions.
+  const to = el.getBoundingClientRect()
+  const toStyle = getComputedStyle(el)
+
+  const end = {
+    width: `${to.width}px`,
+    height: `${to.height}px`,
+    maxWidth: toStyle.maxWidth,
+    maxHeight: toStyle.maxHeight,
+    borderRadius: toStyle.borderRadius,
+  }
+
+  // Animate the actual panel dimensions.
+  fullscreenAnimation = el.animate(
+    [start, end],
+    {
+      duration: 380,
+      easing: 'cubic-bezier(.16, 1, .3, 1)',
+      fill: 'none',
+    },
+  )
 }
 function fnOverlayClose() {
   // if (props.preventClose) return
@@ -154,7 +205,7 @@ function fnOverlayClose() {
 }
 // Hook classes per UModal slot; caller's `ui` is appended per slot, not replacing.
 // `ref_content_h` is relied on by RTable for scroll calculation — keep it.
-const mergedUI = computed(() => {
+const _mergedUI = computed(() => {
   const base = {
     overlay: 'rm-overlay',
     content: ['rm-content ref_content_h', isFs.value && 'rm-content--fullscreen'],
@@ -163,6 +214,31 @@ const mergedUI = computed(() => {
     footer: 'rm-ui-footer',
   }
   const user = props.ui || {}
+  return Object.fromEntries(
+    [...new Set([...Object.keys(base), ...Object.keys(user)])].map((k) => [
+      k,
+      [base[k], user[k]].flat().filter(Boolean).join(' '),
+    ]),
+  )
+})
+const mergedUI = computed(() => {
+  const base = {
+    overlay: [
+      'rm-overlay',
+      props.transition && 'rm-animated',
+    ],
+    content: [
+      'rm-content ref_content_h',
+      props.transition && 'rm-animated',
+      isFs.value && 'rm-content--fullscreen',
+    ],
+    header: 'rm-ui-header',
+    body: 'rm-ui-body',
+    footer: 'rm-ui-footer',
+  }
+
+  const user = props.ui || {}
+
   return Object.fromEntries(
     [...new Set([...Object.keys(base), ...Object.keys(user)])].map((k) => [
       k,
@@ -180,40 +256,104 @@ function onCloseModal() {
 <style lang="scss">
 /* ── Overlay ── */
 .rm-overlay {
-  background: color-mix(in srgb, var(--c-bg) 55%, transparent);
-  -webkit-backdrop-filter: var(--glass-blur-sm);
-  backdrop-filter: var(--glass-blur-sm);
+  // background: color-mix(in srgb, var(--c-bg) 55%, transparent);
+  // -webkit-backdrop-filter: var(--glass-blur-sm);
+  // backdrop-filter: var(--glass-blur-sm);
+
+  background: color-mix(in srgb, #0b0820 55%, transparent);
+  backdrop-filter: blur(3px);
+
+  &[data-state='open'] {
+    animation: rm-overlay-in 300ms ease-out both !important;
+  }
+
+  &[data-state='closed'] {
+    animation: rm-overlay-out 200ms ease-in both !important;
+  }
 }
 
 /* ── Panel ── */
+// .rm-content {
+//   display: flex;
+//   flex-direction: column;
+//   // width: var(--rm-w, 560px);
+//   width: var(--rm-w, min(560px, calc(100vw - 2rem)));
+//   height: var(--rm-h, auto);
+//   max-width: calc(100vw - 2rem);
+//   max-height: calc(100dvh - 4rem);
+//   overflow: hidden;
+//   background: var(--bg-wrapper, var(--c-surface));
+//   color: var(--c-text);
+//   font-family: var(--font-400, var(--font-fallback));
+//   border: 0;
+//   border-radius: var(--rm-radius, var(--r-xl)); // modalRadius prop
+//   box-shadow: none; // kills Tailwind ring/shadow defaults
+
+//   // kills default divide-y between header/body/footer
+//   > * { border-width: 0; }
+
+//   &--fullscreen {
+//     width: 100vw;
+//     max-width: 100vw;
+//     height: 100dvh;
+//     max-height: 100dvh;
+//     border-radius: 0;
+//   }
+
+//   transform-origin: center;
+//   will-change: opacity, transform;
+
+//   &[data-state='open'] {
+//     animation: rm-modal-in 340ms cubic-bezier(.16, 1, .3, 1) both !important;
+//   }
+
+//   &[data-state='closed'] {
+//     animation: rm-modal-out 200ms ease-in both !important;
+//   }
+// }
 .rm-content {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  // width: var(--rm-w, 560px);
+
   width: var(--rm-w, min(560px, calc(100vw - 2rem)));
   height: var(--rm-h, auto);
+
   max-width: calc(100vw - 2rem);
   max-height: calc(100dvh - 4rem);
+
   overflow: hidden;
   background: var(--bg-wrapper, var(--c-surface));
   color: var(--c-text);
   font-family: var(--font-400, var(--font-fallback));
-  border: 0;
-  border-radius: var(--rm-radius, var(--r-xl)); // modalRadius prop
-  box-shadow: none; // kills Tailwind ring/shadow defaults
 
-  // kills default divide-y between header/body/footer
-  > * { border-width: 0; }
+  border: 0;
+  border-radius: var(--rm-radius, var(--r-xl));
+  box-shadow: none;
+
+  > * {
+    border-width: 0;
+  }
 
   &--fullscreen {
     width: 100vw;
-    max-width: 100vw;
     height: 100dvh;
+    max-width: 100vw;
     max-height: 100dvh;
     border-radius: 0;
   }
-}
 
+  transform-origin: center;
+  will-change: opacity, transform;
+
+  &[data-state='open'] {
+    animation: rm-modal-in 340ms cubic-bezier(.16, 1, .3, 1) both !important;
+  }
+
+  &[data-state='closed'] {
+    animation: rm-modal-out 200ms ease-in both !important;
+  }
+}
 /* ── UModal slots ── */
 .rm-ui-header { padding: 0; min-height: 0; flex-shrink: 0;border-bottom: 1px solid var(--c-border); }
 
@@ -352,38 +492,55 @@ function onCloseModal() {
   }
 }
 
-@keyframes r-modal-overlay-in { from { opacity: 0; } to { opacity: 1; } }
+/* ── RModal: Fade + Scale Animation ───────────────── */
 
-@keyframes r-modal-content-in {
-  0%   { opacity: 0; scale: .7; }
-  55%  { opacity: 1; scale: 1.04; }
-  78%  { scale: .985; }
-  100% { opacity: 1; scale: 1; }
-}
-
-@keyframes rm-rise {  
-  from { opacity: 0; translate: 0 14px; }
-  to   { opacity: 1; translate: 0 0; }
-}
-
-.rm-overlay[data-state='open'] {
-  animation: r-modal-overlay-in .3s ease-out both !important;
-}
-
-.rm-content {
-  will-change: opacity, scale;
-
+.rm-overlay {
   &[data-state='open'] {
-    animation: r-modal-content-in .5s cubic-bezier(.22, 1, .36, 1) both !important;
+    animation: rm-overlay-in 300ms ease-out both !important;
+  }
 
-    .rm-ui-header { animation: rm-rise .4s .12s cubic-bezier(.22, 1, .36, 1) both; }
-    .rm-ui-body   { animation: rm-rise .4s .20s cubic-bezier(.22, 1, .36, 1) both; }
-    .rm-ui-footer { animation: rm-rise .4s .28s cubic-bezier(.22, 1, .36, 1) both; }
+  &[data-state='closed'] {
+    animation: rm-overlay-out 200ms ease-in both !important;
+  }
+}
+
+@keyframes rm-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes rm-overlay-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes rm-modal-in {
+  from {
+    opacity: 0;
+    transform: scale(.90);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes rm-modal-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(.94);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rm-overlay, .rm-content, .rm-content * { animation-duration: .01ms !important; animation-delay: 0s !important; }
+  .rm-overlay,
+  .rm-content {
+    animation: none !important;
+  }
 }
 
 .r-wrapper-modal {

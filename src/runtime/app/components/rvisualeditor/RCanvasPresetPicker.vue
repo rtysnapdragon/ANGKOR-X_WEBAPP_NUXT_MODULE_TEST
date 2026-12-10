@@ -123,7 +123,7 @@
 <script setup>
 import { computed } from 'vue'
 import RIcon from '../RIcon.vue'
-import RPopoverPanel from '../ui/RPopoverPanel.vue'
+import RPopoverPanel from '../RPopoverPanel.vue'
 
 const props = defineProps({
   groups: { type: Array, default: () => [] },

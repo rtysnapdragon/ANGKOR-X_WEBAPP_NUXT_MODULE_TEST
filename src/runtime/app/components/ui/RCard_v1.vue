@@ -94,7 +94,7 @@ const emits = defineEmits<{
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    background: var(--r-table-bg);
+    background: var(--bg-content);
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
     pointer-events: none;
@@ -108,7 +108,7 @@ const emits = defineEmits<{
         rgb(255 255 255 / 3%) 0%,
         transparent 60%
       ),
-      var(--r-table-bg);
+      var(--bg-content);
   }
 
   // the card paints the surface once

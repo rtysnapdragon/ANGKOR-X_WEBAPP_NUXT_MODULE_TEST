@@ -152,12 +152,13 @@ function mergeSlots(base, user = {}) {
 }
 
 const mergedUI = computed(() => mergeSlots({
-  overlay: 'rs-overlay',
+  overlay: ['rs-overlay', props.transition && 'rs-overlay--fade'],
   content: [
     'rs-content divide-y-0',
     isHorizontal.value ? 'rs-content--h' : 'rs-content--v',
     `rs-content--${resolvedSide.value}`,
     isFullscreen.value && 'rs-content--fullscreen',
+    props.transition && 'rs-content--fade',
   ],
   header: 'rs-ui-header',
   body:   'rs-ui-body',
@@ -202,7 +203,7 @@ watch(isOpen, (open, was) => {
   overflow: hidden;
   border: 0 !important;
   box-shadow: none; // removes the ring (the visible left line)
-  background: var(--bg-c-card, var(--c-surface));
+  background: var(--bg-content, var(--c-surface));
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   color: var(--c-text);
@@ -239,6 +240,19 @@ watch(isOpen, (open, was) => {
     border-radius: 0;
   }
 }
+/* ── fade open / close ── */
+.rs-overlay--fade,
+.rs-content--fade {
+  &[data-state='open'] {
+    animation: rs-fade-in var(--rs-fade-ms, 520ms) var(--ease-out, ease-out) both;
+  }
+  &[data-state='closed'] {
+    animation: rs-fade-out calc(var(--rs-fade-ms, 420ms) * 0.75) ease-in both;
+  }
+}
+
+@keyframes rs-fade-in  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rs-fade-out { from { opacity: 1; } to { opacity: 0; } }
 
 /* ── Nuxt UI slot wrappers ── */
 .rs-ui-header {
@@ -442,4 +456,5 @@ watch(isOpen, (open, was) => {
   min-height: 56px;
   padding: 8px 15px;
 }
+
 </style>

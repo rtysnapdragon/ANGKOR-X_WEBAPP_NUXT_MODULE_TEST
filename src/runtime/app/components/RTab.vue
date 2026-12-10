@@ -21,10 +21,18 @@
       <VNodeRender v-else-if="item.vnode || item.render" :source="item.vnode || item.render" :ctx="{ item, index }" />
       <template v-else>{{ item.content }}</template>
     </template>
+
+    <!-- default icon renderer: item.icon through RIcon (parent #leading still wins) -->
+    <template v-if="!$slots.leading" #leading="{ item }">
+      <RIcon v-if="item.icon" :name="item.icon" class="r-tabs__icon" />
+      <RAvatar v-else-if="item.avatar" v-bind="item.avatar" size="2xs" />
+    </template>
   </UTabs>
 </template>
 
 <script setup>
+import { computed } from 'vue';
+
 const model = defineModel()
 const props = defineProps({
   ui: Object,
@@ -35,6 +43,10 @@ const props = defineProps({
   variant: String,
   underline: { type: Boolean, default: true }, // link variant only
   defaultIndex: 1,
+  hasBorder: Boolean, // default (no variant) list only
+  hasTriggerBorder: Boolean, // default (no variant) triggers only
+  bg: Boolean, // tinted list background
+  bgTrigger: Boolean, // tinted background on inactive tabs (default + pill)
 })
 
 const emits = defineEmits(['onChange'])
@@ -44,6 +56,7 @@ const router = useRouter()
 const refRTab = ref()
 
 const hasRenderItems = computed(() => props.items.some((i) => i.component || i.vnode || i.render))
+const hasBorder  = computed(() => props.hasBorder)
 // tiny functional component: renders a VNode, or calls a render function with { item, index }
 const VNodeRender = (p) => (typeof p.source === 'function' ? p.source(p.ctx) : p.source)
 VNodeRender.props = ['source', 'ctx']
@@ -113,15 +126,26 @@ const variantUI = computed(() => {
     default: // original mode
       return {
         root: 'w-full flex flex-col items-start justify-start',
-        list: 'r-tabs__list',
+        // list: 'r-tabs__list',
+        list: props.hasBorder ? 'r-tabs__list r-tabs__list--bordered' : 'r-tabs__list',
         indicator: 'r-tabs__indicator',
-        trigger: 'r-tabs__trigger',
+        trigger: props.hasTriggerBorder ? 'r-tabs__trigger r-tabs__trigger--bordered' : 'r-tabs__trigger',
         leadingIcon: 'r-tabs__icon',
       }
   }
 })
 // default icon hook for all variants; caller `ui.leadingIcon` is still appended by mergedUI
-const base = computed(() => ({ ...variantUI.value, leadingIcon: 'r-tabs__icon' }))
+// const base = computed(() => ({ ...variantUI.value, leadingIcon: 'r-tabs__icon' }))
+const ___base = computed(() => {
+  const ui = variantUI.value
+  return props.bg ? { ...ui, list: `${ui.list} r-tabs__list--bg` } : ui
+})
+const base = computed(() => {
+  const ui = { ...variantUI.value }
+  if (props.bg) ui.list = `${ui.list} r-tabs__list--bg`
+  if (props.bgTrigger && props.variant !== 'link') ui.trigger = `${ui.trigger} r-tabs__trigger--bg`
+  return ui
+})
 const mergedUI = computed(() => {
   const user = props.ui || {}
   return Object.fromEntries(
@@ -137,9 +161,15 @@ function _onUpdate(v) {
   model.value = i
   emits('onChange', props.isObject ? props.items[i] : i)
 }
-function onUpdate(value) {
+function __onUpdate(value) {
   model.value = value
   const index = props.items.findIndex(e => e.value === value)
+  emits('onChange', props.isObject ? props.items[index] : index)
+}
+
+function onUpdate(value) {
+  const index = props.items.findIndex((e) => String(e.value) === String(value))
+  model.value = props.items[index]?.value ?? value   // keep the item's original type (number stays number)
   emits('onChange', props.isObject ? props.items[index] : index)
 }
 // drop query params unless NotClearRoute (route captured at setup, not inside the watcher)
@@ -179,9 +209,45 @@ defineExpose({
   gap: 6px;
   padding: 20 !important;
   background: transparent;
+
   border-radius: 0;
   overflow-x: auto;
   overflow-y: hidden;
+}
+/* bgTrigger: tinted inactive tabs (default + pill). Hover tint still takes over on hover. */
+.r-tabs__trigger.r-tabs__trigger--bg:not([data-state='active']) {
+  background: var(--r-tabs-trigger-bg, color-mix(in srgb, var(--c-text, #fff) 6%, transparent));
+}
+
+/* bg: tinted list background (all variants) */
+.r-tabs__list--bg {
+  width: fit-content !important;   // base .r-tabs__list sets width: 100% !important
+  background: var(--bg-content, color-mix(in srgb, var(--c-text, #fff) 6%, transparent));
+  border-radius: calc(var(--r-md, 8px) + 4px);
+}
+/* default list with border (hasBorder) */
+.r-tabs__list--bordered {
+  width: fit-content !important;   // base .r-tabs__list sets width: 100% !important
+  max-width: 100%;                 // still scrolls horizontally if tabs overflow
+  padding: 4px;
+  border: 1px solid color-mix(in srgb, var(--c-text, #fff) 12%, transparent);
+  border-radius: calc(var(--r-md, 8px) + 4px);
+
+  .r-tabs__indicator[data-orientation='horizontal'] {
+    top: 4px;
+    bottom: 4px;
+  }
+}
+
+/* default triggers with border (hasTriggerBorder) */
+/* default triggers with border (hasTriggerBorder) */
+.r-tabs__trigger--bordered {
+  border: 1px solid color-mix(in srgb, var(--c-text, #fff) 12%, transparent)  !important;;
+
+  /* same width/style, only the color changes: the border never disappears or shifts layout */
+  &[data-state='active'] {
+    border-color: var(--color-primary);   // blends into the sliding indicator
+  }
 }
 .is-active {
   color: var(--color-primary) !important;
@@ -201,13 +267,12 @@ defineExpose({
 //   box-shadow: none;
 // }
 
-.r-tabs__indicator {
+.r-tabs__indicator { // stay on tab
   background: var(--color-primary) !important;
   border-radius: var(--r-md, 8px) !important;
   box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
   /* slide + resize between tabs, same pace as link / pill */
   transition: translate 320ms ease, width 320ms ease, background-color 510ms ease;
-
   /* common list has no padding, so span the full trigger height */
   &[data-orientation='horizontal'] {
     top: 0;
@@ -216,14 +281,21 @@ defineExpose({
 }
 
 .r-tabs__trigger {
-  height: 32px;
-  padding: 5px 12px;
+  height: 32px;               // was commented out
+  display: inline-flex;
+  align-items: center;        // vertical centering
+  justify-content: center;
+  line-height: 1;             // remove font-dependent extra leading
+  padding: 0 12px;            // was 5px 12px: height + flex now handle vertical space
+  
+  // padding: 5px 12px;
   border-radius: var(--r-md, 8px);
   color: var(--c-muted);
   font-size: 13px;
   font-weight: 500;
   letter-spacing: normal;
   transition: all 510ms ease;
+  border: 1px solid var(--border-trigger);
 
   // Hover
   &:hover:not(:disabled):not([data-state='active']) {
@@ -240,6 +312,7 @@ defineExpose({
     padding: 5px 12px !important;
     // background: var(--color-primary);
     // box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+    border: none;
   }
 
   // Disabled
@@ -309,6 +382,7 @@ defineExpose({
   padding: 4px 4px !important;
   border-radius: calc(var(--r-md, 8px) + 4px);
   background: color-mix(in srgb, var(--c-text, #fff) 4%, transparent);
+  // background: var(--bg-content, color-mix(in srgb, var(--c-text, #fff) 6%, transparent));
   // border: 1px solid color-mix(in srgb, var(--c-text, #fff) 8%, transparent);
 }
 
@@ -351,8 +425,17 @@ defineExpose({
     outline: 2px solid var(--c-accent);
     outline-offset: -2px;
   }
-}
 
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  padding: 0 14px !important;   // was 5px 14px: height + flex now handle vertical space
+}
+.r-tabs__trigger--pill.r-tabs__trigger--bg:not([data-state='active']) {
+  /* pill triggers force `background: transparent !important`, so this needs it too */
+  background: var(--bg-active, color-mix(in srgb, var(--c-text, #fff) 6%, transparent)) !important;
+}
 /* -------------Tab content: fade + slide-in on switch (CSS only) ----------------*/
 /* Panels are siblings that follow the RTab list, so this only targets RTab instances. */
 @keyframes r-tabs-enter {
@@ -401,4 +484,17 @@ vue
 <RTab variant="pill" :items="items" style="--r-tabs-icon-size: 20px" />
 <RTab variant="pill" :items="items" style="--r-tabs-icon-size: 20px" />    per instance / area 
 <RTab variant="pill" :items="items" :ui="{ leadingIcon: 'size-6' }" />  Tailwind class
+
+<RTab v-model="active" :items="items" />                  original, no border
+<RTab v-model="active" :items="items" has-border />       bordered list
+
+<RTab v-model="active" :items="items" has-trigger-border />                 bordered triggers
+<RTab v-model="active" :items="items" has-border has-trigger-border />      bordered list and triggers
+
+<RTab v-model="active" :items="items" bg="var(--bg-wrapper)" />
+<RTab v-model="active" :items="items" has-border bg="var(--bg-wrapper)" />
+<RTab v-model="active" variant="pill" :items="items" bg="#1f1f23" />
+
+<RTab v-model="active" :items="items" has-border bg />
+<RTab v-model="active" variant="link" :items="items" bg />
 -->

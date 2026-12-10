@@ -2,12 +2,16 @@ import api from '~/helpers/apis'
 import { useToast } from '#imports'
 
 function profileError(e) {
+  if (Array.isArray(e?.detail)) {
+    const msgs = e.detail.map((item) => item?.msg || item?.message).filter(Boolean);
+    if (msgs.length) return msgs.join(", ");
+  }
   return (
     e?.detail?.Message ??
     e?.detail?.detail ??
     e?.Message ??
     e?.message ??
-    e?.detail ??
+    (typeof e?.detail === "string" ? e.detail : null) ??
     (typeof e === "string" ? e : "Something went wrong")
   );
 }
@@ -248,9 +252,17 @@ export const useUserProfileStore = defineStore("UserProfileStore", {
         const formData = new FormData();
         formData.append("file", blob, blob.name || `avatar.${AVATAR_EXT[blob.type] ?? "png"}`);
 
-        const { data, error } = await useHttp(api.userAvatar, {
+        const endpoint =
+          api.userAvatar ??
+          api.userProfile?.changeAvatar ??
+          "/api/v1/user/profile/avatar";
+
+        const { data, error } = await useHttp(endpoint, {
           method: "post",
-          body: formData,
+          data: formData,
+          headers: {
+            "Content-Type": undefined,
+          },
         });
         if (error.value) throw error.value;
 
@@ -259,7 +271,7 @@ export const useUserProfileStore = defineStore("UserProfileStore", {
           url = withCacheBust(url);
           this.dataUser = { ...this.dataUser, ...data.value, AvatarUrl: url };
         } else {
-          await this.get(); // endpoint returned no body: reload the profile instead
+          await this.get(Boolean(this.dataUser?.Signature?.FileUrl)); // endpoint returned no url: reload profile
           url = pickAvatarUrl(this.dataUser);
         }
         if (!url) throw new Error("The server did not return the new avatar");

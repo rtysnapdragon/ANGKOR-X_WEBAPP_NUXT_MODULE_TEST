@@ -258,7 +258,7 @@ defineExpose({ status, stage, reload })
     >
       <span v-if="initials" class="r-img__initials">{{ initials }}</span>
       <template v-else>
-        <UIcon :name="tileIcon" class="r-img__icon" />
+        <RIcon :name="tileIcon" class="r-img__icon" />
         <span v-if="labelVisible" class="r-img__label" :class="ui.label">
           {{ fileInfo.label }}
         </span>

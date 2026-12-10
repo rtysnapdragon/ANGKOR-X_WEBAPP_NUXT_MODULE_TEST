@@ -39,10 +39,10 @@
         </Transition>
       </Teleport>
     </div>
-    <!-- No text: render trigger only -->
-    <slot v-else-if="!hasText" />
+    <!-- No text or prevented: render trigger only -->
+    <slot v-else-if="prevent || !hasText" />
     <!-- Default Tooltip Fallback -->
-    <UPopover v-else :prevent="prevent" :mode="mode" :dismissible="noClose" :modal="modal" :align="align" :disabled="disabled" :text="text" :openDelay="openDelay" :closeDelay="closeDelay" :content="{
+    <UPopover v-else :disableHoverableContent="prevent" :mode="mode" :arrow="arrow" :kbds="kbds" :dismissible="noClose" :modal="modal" :align="align" :disabled="disabled" :text="text" :openDelay="openDelay" :closeDelay="closeDelay" :delayDuration="delayDuration" :content="{
       align: align,
       side: side,
       sideOffset: props.sideOffset ?? 8
@@ -84,12 +84,18 @@ const props = defineProps([
   'closeDelay',
   'openDelay',
   'modal',
-  'noClose'
+  'noClose',
+  'arrow',
+  'kbds', // Ex: ['meta', 'G']
+  'delayDuration'
 ]);
 
 const text = computed(() => props.text);
 const side = computed(() => props.side ?? 'top') // top / bottom / right / left
 const align = computed(() => props.align ?? 'center') // start / center / end
+const arrow = computed(() => props.arrow ?? false)
+const kbds = computed(() => props.kbds ?? [])
+const delayDuration = computed(() => props.delayDuration ?? 300)
 const isPopper = computed(() => props.isPopper === '' || !!props.isPopper)
 const placement = computed(() => {
   if (props.placement) return props.placement

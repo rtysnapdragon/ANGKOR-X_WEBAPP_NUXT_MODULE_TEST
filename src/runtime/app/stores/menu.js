@@ -34,6 +34,7 @@ export const useMenuStore = defineStore("MenuStore", {
       return p.Value;
     },
     setSelected(title) {
+      console.log("setSelect -title ----- ", title)
       this.selected = title;
     },
     clear() {

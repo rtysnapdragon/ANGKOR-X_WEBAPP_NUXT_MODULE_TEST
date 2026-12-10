@@ -133,7 +133,7 @@
         <kbd>O</kbd> to toggle. The default slot receives <code>close</code>.
       </p>
       <div class="demo flex flex-wrap items-center gap-3">
-        <RPopover v-model="controlled" placement="bottom-start" width="260" @open="log('open')" @close="log('close')">
+        <RPopover v-model="controlled" arrow placement="bottom-start" width="260" @open="log('open')" @close="log('close')">
           <template #trigger><UButton color="neutral" variant="subtle">Controlled</UButton></template>
           <template #default="{ close }">
             <div class="space-y-3">

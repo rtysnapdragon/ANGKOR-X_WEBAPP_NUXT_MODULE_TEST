@@ -10,8 +10,6 @@
   --bg-secondary: #ffffff;
   --bg-tertiary: #f1f3f6;
   --bg-c-card:#f9f9f9;
-  --r-table-bg: #fcfcfc;
-
 
   /* ── COLOR PALETTE ── */
   --c-bg:        #ffffff;
@@ -80,11 +78,12 @@
   --color-bg-red: rgba(251, 113, 133, 0.03);
 
   --bg-wrapper: #ffffff;
-  --bg-content: #ffff;
+  --bg-content: #fcfcfc;
   --bg-hover: #f2f2f2;
   --bg-wrapper-50: rgba(249, 249, 249, 0.5);
   --bg-content-50: rgba(255, 255, 255, 0.5);
   --bg-overlay: rgba(0, 0, 0, 0.4);
+  --bg-active:    #ff8c42;
 
   --color-shadow: rgba(26, 26, 26, 0.2);
   --border-input: #f0f0f0;
@@ -112,8 +111,6 @@
   --bg-secondary: #ffffff;
   --bg-tertiary: #080707;
   --bg-c-card: #1c1818;
-  --r-table-bg: #111111;
-  // --r-table-bg: #0d0a0a;
   
   --c-bg:        #0a0a0b;
   --c-surface:   #0c0a0ab8;
@@ -148,12 +145,14 @@
   --glow-accent:    0 0 40px rgba(255, 140, 66, 0.12), 0 0 80px rgba(255, 140, 66, 0.04);
 
   --bg-wrapper: #1a1a1a;
-  --bg-content: #242424;
+  --bg-content: #111111;
   --bg-wrapper-50: rgba(26, 26, 26, 0.5);
   --bg-content-50: rgba(36, 36, 36, 0.5);
   --bg-hover: #262626;
   --bg-overlay: rgba(0, 0, 0, 0.4);
   --bg-w-b-50: rgba(26, 26, 26, 0.5);
+  --bg-active:    #ff8c42;
+
   --color-shadow: rgba(229, 229, 229, 0.1);
   --bg-wrapper-cardBorder: #1a1a1a;
   --border-input: #333333;
