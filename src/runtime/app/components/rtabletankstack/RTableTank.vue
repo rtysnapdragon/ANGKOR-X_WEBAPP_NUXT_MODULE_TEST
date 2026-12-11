@@ -41,7 +41,7 @@
       <div class="rt-btn" v-if="api" @click="pageSelect(true)">
         <i class="ri-checkbox-circle-fill"></i><span>{{ $t("select_all_this_page") }}</span>
       </div>
-      <div class="rt-btn"  v-if="selectAllPk || !api" @click="listAll">
+      <div class="rt-btn"  v-if="selectAllPk || isEmpty(api)" @click="listAll">
         <i class="ri-checkbox-circle-fill"></i><span>{{ $t("select_all") }}: {{ total }}</span>
       </div>
       <div class="rt-btn" @click="select = []">
@@ -95,17 +95,21 @@
 
                   <!-- <span class="rty-css-sort-icon" :data-dir="h.column.getCanSort() || undefined" aria-hidden="true"></span> -->
                   <!-- <span class="rty-css-sort-icon" :data-dir="h.column.getCanSort() || undefined" aria-hidden="true"></span> -->
-                  <RTooltip v-if="mt(h.column).sortData" class="inline-flex align-middle ml-1.5" :text="t('sort')">
-                    <span class="multi-sort-wrapper" @click.stop="msOpen = msOpen === h.id ? null : h.id">
-                      <i class="ri-filter-3-fill"></i>
-                    </span>
-                  </RTooltip>
-                  <div v-if="msOpen === h.id" class="popover-multi-sort-contain" @click.stop>
-                    <div v-for="e in mt(h.column).sortData" :key="e.data" class="sort-detail"
-                      :class="sortCls(e.data)" @click="sortBy(e.data)">
-                      <div class="title">{{ e.title }}</div><span class="icon-order"></span>
-                    </div>
-                  </div>
+                  <span v-if="mt(h.column).sortData" class="multi-sort-anchor">
+                    <RTooltip class="inline-flex align-middle ml-1.5" :text="$t('sort')">
+                      <span class="multi-sort-wrapper" @click.stop="msOpen = msOpen === h.id ? null : h.id">
+                        <i class="ri-filter-3-fill"></i>
+                      </span>
+                    </RTooltip>
+                    <Transition enter-active-class="rt-ms-in" leave-active-class="rt-ms-out">
+                      <div v-if="msOpen === h.id" class="popover-multi-sort-contain" @click.stop>
+                        <div v-for="e in mt(h.column).sortData" :key="e.data" class="sort-detail"
+                            :class="sortCls(e.data)" @click="sortBy(e.data)">
+                          <div class="title">{{ e.title }}</div><span class="icon-order"></span>
+                        </div>
+                      </div>
+                    </Transition>
+                  </span>
                 </template>
               </th>
             </tr>
@@ -604,6 +608,10 @@ const table = useTable({
   enableSortingRemoval: false,
   sortDescFirst: false,
   autoResetPageIndex: false,
+  get enableRowSelection() {
+    const f = opts.value.enableRowSelection;
+    return typeof f === "function" ? (row) => !!f(row.original) : f ?? true;   // callers get the plain data object
+  },
 });
 
 // reactive reads: store → Vue (the row models are memoized, so hand out fresh arrays)
@@ -2355,6 +2363,7 @@ $bd: 1px solid var(--border-table);
     // }
     .r-checkbox-col { padding: 8px 10px !important; input { margin: 0 !important; } }
     .rt-check { display: inline-grid; vertical-align: middle; }
+    .rt-check:has(input:disabled) { opacity: 0.4; cursor: not-allowed; }
     .td-collapse { padding: 4px 8px !important; }
     &:not(.collapsed) .td-collapse { padding: 0 !important; }
     tr.rt-empty td { text-align: center; padding: 20px 10px; }
@@ -2580,7 +2589,7 @@ $bd: 1px solid var(--border-table);
 
       .dtr-colon { color: var(--color-w-b-2); }
       .dtr-data {
-         min-width: 0;
+        min-width: 0;
         color: var(--color-w-b-1);
         white-space: normal;
         overflow-wrap: anywhere;
@@ -2609,22 +2618,41 @@ $bd: 1px solid var(--border-table);
     cursor: pointer;
   }
 
+  .rt-ms-in  { animation: rt-ms-in  300ms ease-out both !important; }
+  .rt-ms-out { animation: rt-ms-out 150ms ease-in  both !important; }
+
+  .popover-multi-sort-contain { transform-origin: left top; }
+
+  @keyframes rt-ms-in {
+    from { opacity: 0; transform: translateX(-6px) scale(.96); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes rt-ms-out {
+    from { opacity: 1; transform: none; }
+    to   { opacity: 0; transform: scale(.97); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rt-ms-enter-active, .rt-ms-leave-active { transition-duration: 1ms; }
+  }
+  .multi-sort-anchor { position: relative; display: inline-block; vertical-align: middle; }
   .popover-multi-sort-contain {
     position: absolute;
-    // top: 100%;
-    top: 23px;
-    right: 140px !important;
+    top: 0;                    // right-start: top edge aligned with the trigger
+    left: 100%;                // opens to the right of the trigger
+    right: auto !important;    // cancels the old right: 140px
+    margin-left: 8px;
+    // keep the rest: z-index, padding, background, radius, shadow, .sort-detail
+
     z-index: 99999;
     display: grid;
     gap: 6px !important;
     min-width: 120px !important;
     padding: 10px;
-    font-size: 13px;
-    font-weight: bold;
+    font-size: 13px; font-weight: bold;
     background: var(--bg-wrapper) !important;
     border-radius: 0.75rem;
     box-shadow: rgba(100, 100, 111, 0.2) 0 7px 29px 0;
-
     .sort-detail {
       position: relative;
       padding-right: 12px;

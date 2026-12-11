@@ -1,8 +1,6 @@
 <template>
     <!-- Tabs: each panel is mounted with v-if, so switching remounts the table and `state-key` restores it. -->
-    <div class="demo-tabs" role="tablist" aria-label="RTableTank demos" @keydown.left.prevent="tab = 'local'" @keydown.right.prevent="tab = 'api'">
-      <RTab v-model="activeTab" :items="tabItems" :content="false" class="w-full" />
-    </div>
+      <RTab v-model="activeTab" :items="tabItems" :content="false" class="w-full" bg-trigger/>
 
     <!-- ===================================================================== -->
     <!-- USAGE 1: local data (`data` prop)                                     -->
@@ -20,7 +18,7 @@
         :is-total-detail="totalOnly"
         selected-pk="id"
         state-key="demo-local-users"
-        have-border
+        :has-border="true"
         @on-order="(order) => log(localLines, `onOrder ${JSON.stringify(order)}`)"
         @on-searching="(s) => log(localLines, `onSearching '${s}'`)"
         @on-change-pagination="(p, size) => log(localLines, `onChangePagination page=${p} size=${size}`)"
@@ -129,6 +127,7 @@
         :autoload="apiAutoload"
         :min-width="1024"
         selected-pk="Id"
+        :hide-group-btn-select="hideSelectButtons"
         @on-row-reorder="onApiReorder"
         state-key="demo-api-users"
         @update:data="onParams"
@@ -606,36 +605,6 @@ async function applyApiFilter() {
   flex-direction: column;
   gap: 12px;
   padding: 16px;
-}
-
-.demo-tabs {
-  display: inline-flex;
-  gap: 4px;
-  padding: 4px;
-  align-self: flex-start;
-  background: var(--bg-content);
-  border-radius: 12px;
-
-  button {
-    padding: 6px 14px;
-    border: 0;
-    border-radius: 9px;
-    background: transparent;
-    color: var(--color-w-b-1);
-    font: inherit;
-    font-size: 13px;
-    cursor: pointer;
-
-    &.active {
-      background: var(--color-primary);
-      color: #fff;
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--color-primary);
-      outline-offset: 2px;
-    }
-  }
 }
 
 .demo-title {

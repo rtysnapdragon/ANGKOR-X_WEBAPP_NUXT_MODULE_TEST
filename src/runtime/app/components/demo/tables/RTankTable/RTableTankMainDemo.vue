@@ -22,7 +22,7 @@
         :show-template="has(localFlags, 'cards')"
         :hide-group-btn-select="has(localFlags, 'hideSelectButtons')"
         :is-total-detail="has(localFlags, 'totalOnly')"
-        :have-border="has(localFlags, 'haveBorder')"
+        :has-border="has(localFlags, 'haveBorder')"
         selected-pk="Id"
         state-key="demo-local-v2"
         @on-row-reorder="(_e, diff) => log(localLog, `reorder ${diff.map(d => `${d.oldPosition}→${d.newPosition}`)}`)"
@@ -256,7 +256,9 @@ const localOptions = computed(() => ({
   classSearch: 'w-[260px]',
   cardContainer: '.demo-cards',
   cardSelector: '.demo-card',
-  sortIcon: "css"
+  sortIcon: "css",
+  // enableRowSelection: (row) => row.Status !== 'locked' && !row.IsSystem
+  enableRowSelection: (row) => row.status !== 'Suspended',
 }))
 // remount when structural options change
 const localKey = computed(() => [localFlags.value.includes('fixedColumns'), localResponsive.value?.value, has(localFlags.value, 'cards')].join('|'))
@@ -273,7 +275,7 @@ const localColumns = [
   { data: 'BirthDate', title: t('birth_date'), type: 'date', className: 'none' },
   { data: 'Description', title: t('description'), isLineClamp: true, className: 'none' },
   {
-    data: 'Status', title: t('status'), className: 'all', header: '#header-Status',
+    data: 'Status', title: t('status'), className: 'all',kind:"status", header: '#header-Status',
     cellClass: (v) => (v === 'Active' ? 'text-green-900' : 'text-gray-400'), //cell class custom 
     render: (v, _t, _r, _m, { h }) => h(UBadge, { color: v === 'Active' ? 'success' : 'neutral', variant: 'subtle' }, () => v),
   },

@@ -29,7 +29,8 @@
         <!-- sidebar panel: left when open, mirrors to the right when collapsed -->
         <path class="r-btn-excol__panel" d="M3 7a3 3 0 0 1 3-3h3v16H6a3 3 0 0 1-3-3z" fill="currentColor" stroke="none" />
         <!-- outer frame -->
-        <path class="r-btn-excol__frame" d="M6 4h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z" />
+        <!-- <path class="r-btn-excol__frame" d="M6 4h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z" /> -->
+        <rect class="r-btn-excol__frame" x="3" y="4" width="18" height="16" :rx="frameRadius"/>
         <!-- panel divider (mirrors with the panel) -->
         <path class="r-btn-excol__divider" d="M9 4v16" />
         <!-- chevron, drawn pointing left; rotated by CSS -->
@@ -59,6 +60,7 @@ defineProps({
   side: { type: String, default: 'right' },
   /** mirror the icon for a right-side sidebar */
   mirror: { type: Boolean, default: false },
+  frameRadius: { type: Number, default: 5 },
 })
 </script>
 
@@ -85,9 +87,9 @@ $dur: 0.22s;
   height: var(--size);
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: 50px !important;
   background: transparent;
-  color: var(--color-text-secondary);
+  color: var(--color-primary);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:

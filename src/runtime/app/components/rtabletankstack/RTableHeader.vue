@@ -134,7 +134,7 @@ function searchTable(search) {
       width: 100%;
 
       .input-search {
-        width: 100% !important;
+        width: 100% !important; 
       }
     }
   }

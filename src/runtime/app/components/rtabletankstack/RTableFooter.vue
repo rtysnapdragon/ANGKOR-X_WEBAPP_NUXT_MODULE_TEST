@@ -159,15 +159,15 @@ const ui = {
 </script>
 
 <style lang="scss">
-$pg-size: 34px;
+$pg-size: 30px;
 $pg-radius: 10px;
 $pg-accent: var(--color-primary, var(--c-accent, #ff8c42));
 $pg-on-accent: var(--color-text-in-primary-500, #1a1510);
 $pg-border: var(--c-border, rgba(255, 140, 66, 0.16));
-$pg-surface: var(--bg-content, var(--c-surface, #fff));
+$pg-surface: var(--color-primary, var(--c-surface, #fff));
 $pg-text: var(--c-text, #1a1510);
 $pg-muted: var(--c-muted, #8a7f72);
-$pg-hover: var(--c-hover, rgba(133, 129, 127, 0.2));
+$pg-hover: var(--color-primary-hover, rgba(133, 129, 127, 0.2));
 
 @mixin pg-focus {
   &:focus-visible { outline: 2px solid $pg-accent; outline-offset: 2px; }
@@ -206,9 +206,9 @@ $pg-hover: var(--c-hover, rgba(133, 129, 127, 0.2));
   &__slot { display: inline-flex; }
 
   /* Nuxt UI pager structure (classes passed through :ui) */
-  &__pager { display: block; }
-  &__list { display: flex; align-items: center; gap: 6px; }
-  &__label { min-width: 20px; text-align: center; }
+  &__pager { display: block;}
+  &__list { display: flex; align-items: center; gap: 6px;}
+  &__label { min-width: 20px; text-align: center;}
 
   // &__ellipsis {
   //   display: inline-flex; align-items: center; justify-content: center;
@@ -222,8 +222,8 @@ $pg-hover: var(--c-hover, rgba(133, 129, 127, 0.2));
     min-width: $pg-size; width: auto; height: $pg-size; padding: 0 8px;
     border-radius: $pg-radius;
     border: 1px solid $pg-border;
-    background: $pg-surface;
-    color: $pg-muted;
+    background: $pg-surface !important;
+    color: $pg-text;
     box-shadow: none;
     pointer-events: none; // decorative, not clickable
   }
@@ -236,25 +236,32 @@ $pg-hover: var(--c-hover, rgba(133, 129, 127, 0.2));
     min-width: $pg-size; width: auto; height: $pg-size; padding: 0 8px;
     border-radius: $pg-radius;
     border: 1px solid $pg-border;
-    background: $pg-surface;
+    background: $pg-surface !important;
     color: $pg-text;
     box-shadow: none;
-    font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
+    font-size: 11px !important; font-weight: 600; font-variant-numeric: tabular-nums;
     transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
     @include pg-focus;
 
-    &:hover:not(:disabled):not(.is-active) { background: $pg-hover; border-color: $pg-accent;}
+    &:hover:not(:disabled):not(.is-active) { background: $pg-hover !important; border-color: none;}
     &:active:not(:disabled) { transform: scale(0.96); }
 
     &.is-active {
       background: var(--c-active);
-      border-color: $pg-accent;
+      // border-color: $pg-accent;
+      border: none;
       color: var(--c-text) !important;
       cursor: default;
     }
 
     &:disabled { opacity: 0.45; cursor: not-allowed; }
     &.is-active:disabled { opacity: 1; } // keep the current page readable while loading
+
+    // first / previous / next / last: icon size follows font-size
+    &--flip {
+      font-size: 13px !important;
+      > :first-child { width: 1em; height: 1em; }
+    }
 
     // chevrons mirror in right-to-left layouts
     [dir='rtl'] &--flip > :first-child { transform: scaleX(-1); }

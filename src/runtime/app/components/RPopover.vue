@@ -102,6 +102,8 @@
  *  mode         'click' | 'hover'                        default 'click'
  *  placement    'bottom' | 'top-end' | 'left-start' ...  shorthand for content.side/align
  *  content      { side, align, sideOffset, alignOffset, collisionPadding, ... }   Reka content props
+'content' // content:{ side: string 'top|bottom|left|right|top-start|top-end|bottom-start|bottom-end|left-start|left-end|right-start|right-end',remak
+ * 
  *  arrow        boolean | { width, height, rounded }
  *  noClose      boolean                                  not dismissible (no outside click / Esc)
  *  openDelay / closeDelay   number (ms)                  hover mode

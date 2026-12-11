@@ -146,7 +146,9 @@ const mergedUI = computed(() => ({
    Flowbite dropdown also appends outside the component subtree.
    Both require non-scoped CSS. Namespaced under .rsr-* / .rty-* for safety.
    ════════════════════════════════════════════════════════════════════════════ */
-
+$pg-border: var(--c-border, rgba(255, 140, 66, 0.16));
+$pg-surface: var(--color-primary, var(--c-surface, #fff));
+$pg-hover: var(--color-primary-hover, rgba(133, 129, 127, 0.2));
 // ── Wrapper ─────────────────────────────────────────────────────────────────
 .rsr-wrap {
   display:         inline-flex;
@@ -266,24 +268,33 @@ const mergedUI = computed(() => ({
   align-items:     center !important;
   justify-content: space-between !important;
   width:           60px !important;
-  height:          32px !important;
+  height:          30px !important;
   padding:         0 8px 0 10px !important;
   border-radius:   10px !important;
   font-size:       13px !important;
   font-family:     var(--font-400) !important;
   color:           var(--color-w-b-1) !important;
-  // background:      var(--bg-content, var(--c-surface)) !important;
-  border:          none !important;
-  // box-shadow:      none !important;
   cursor:          pointer !important;
-  background:    var(--bg-content, var(--c-surface)) !important;
-  box-shadow:    0px 1px 20px color-mix(in srgb, #393939 4%, transparent) !important;
+  outline: none !important;
+  box-shadow: none !important;
   transition:      background var(--t-fast) var(--ease-out) !important;
 
-  &:hover:not([data-disabled]) {
-    background: color-mix(in srgb, var(--c-accent) 6%, var(--c-surface)) !important;
-  }
   &[data-disabled] { opacity: .5; cursor: not-allowed !important; }
+}
+
+// Same border and surface as the RTableFooter pager buttons
+.rsr-u-base {
+  border: 1px solid $pg-border !important;
+  background: $pg-surface !important;
+
+  &:hover:not([data-disabled]) { background: $pg-hover !important; }
+}
+
+// inside modals / content panels the surface token differs
+.r-content .rsr-u-base,
+.r-modal .rsr-u-base {
+  // background: var(--bg-wrapper, #{$pg-surface}) !important;
+  background: $pg-surface !important;
 }
 
 // Trailing chevron wrapper
@@ -299,9 +310,9 @@ const mergedUI = computed(() => ({
 .rsr-u-trailing-icon,
 .rsr-wrap {
   font-size:   13px !important;
+  margin-right: 5px;
   color:       var(--color-w-b-1) !important;
   transition:  transform var(--t-fast) var(--ease-out) !important;
-
   // Rotate when open — USelect adds data-state="open" on its trigger
   [data-state="open"] & { transform: rotate(180deg); }
 }
@@ -313,8 +324,11 @@ const mergedUI = computed(() => ({
   padding:       6px 0 !important;
   border-radius: 10px !important;
   border:        none !important;
-  background:    var(--bg-content, var(--c-surface)) !important;
-  box-shadow:    0 6px 20px color-mix(in srgb, #000 18%, transparent) !important;
+  background:    var(--bg-wrapper, var(--c-surface)) ;
+  box-shadow:
+    0 0 4px rgb(0 0 0 / 0.06),
+    0 0 10px rgb(0 0 0 / 0.05),
+    0 2px 8px rgb(0 0 0 / 0.06);
   animation:     rsr-ani-up 0.2s ease-in-out !important;
 }
 
@@ -366,12 +380,12 @@ const mergedUI = computed(() => ({
 }
 
 // Dark mode — both modes
-.dark {
-  .rty-popup-drop-record .trigger,
-  .rty-popup-drop-record .popup,
-  .rsr-u-base,
-  .rsr-u-content {
-    background: var(--c-surface) !important;
-  }
-}
+// .dark {
+//   .rty-popup-drop-record .trigger,
+//   .rty-popup-drop-record .popup,
+//   .rsr-u-base,
+//   .rsr-u-content {
+//     background: var(--c-surface) !important;
+//   }
+// }
 </style>
