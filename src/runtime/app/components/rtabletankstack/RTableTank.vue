@@ -2,13 +2,43 @@
   <div class="rt-wrapper" ref="refWrap" :class="{ 'is-mobile': screen.isMobile }">
     <slot name="headerTable" v-if="$slots.headerTable" />
 
-    <RTableHeader :options="opts" v-model:selected="record" v-model:searching="searching"
+    <!-- <RTableHeader :options="opts" v-model:selected="record" v-model:searching="searching"
       @search-table="searchTable(searching)" @clear-search="clearSearch" @reload="fnReload">
       <template v-for="s in HEADER_SLOTS?.filter((k) => $slots[k])" :key="s" #[s]>
         <slot :name="s" />
       </template>
-    </RTableHeader>
+    </RTableHeader> -->
+    <RTableHeader :options="opts" v-model:selected="record" v-model:searching="searching"
+      @search-table="searchTable(searching)" @clear-search="clearSearch" @reload="fnReload">
+      <template v-for="s in HEADER_SLOTS.filter((k) => k !== 'headerRight' && $slots[k])" :key="s" #[s]>
+        <slot :name="s" />
+      </template>
 
+      <template v-if="$slots.headerRight || (columnToggle && !showTemplate)" #headerRight>
+        <slot name="headerRight" />
+        <div v-if="columnToggle && !showTemplate" class="rt-col-toggle-wrap">
+          <RPopover v-model="tgOpen" :content="{ side: 'bottom-end' }" size="sm" padding="sm">
+            <template #trigger>
+              <button type="button" class="rt-col-toggle" :aria-label="colLabel"><i class="ri-layout-column-line"></i></button>
+            </template>
+            <div class="rt-col-menu">
+              <button v-for="c in toggleCols" :key="c.id" type="button" class="rt-col-item" @click="toggleCol(c.id)">
+                <i class="ri-check-line" :class="{ 'opacity-0': !isShown(c.id) }"></i>
+                <span>{{ c.meta.title }}</span>
+              </button>
+            </div>
+            <!-- <div class="grid gap-0.5 min-w-[150px]">
+              <button v-for="c in toggleCols" :key="c.id" type="button"
+                class="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-[13px] cursor-pointer hover:bg-[var(--color-dark-primary-hover)]"
+                @click="toggleCol(c.id)">
+                <i class="ri-check-line w-4 text-sm" :class="{ 'opacity-0': !isShown(c.id) }"></i>
+                <span class="truncate">{{ c.meta.title }}</span>
+              </button>
+            </div> -->
+          </RPopover>
+        </div>
+      </template>
+    </RTableHeader>
     <slot name="middleTable" v-if="$slots.middleTable" />
 
     <!-- card template -->
@@ -286,7 +316,7 @@ const props = defineProps({
   api: [String, Object], data: Array, columns: Array, keyTable: null, options: { type: Object, default: () => ({}) },
   showTemplate: Boolean, selectedPk: String, isTotalDetail: Boolean, hasBorder: Boolean,
   minWidth: { type: Number, default: 768 }, stateKey: String, autoload: { type: Boolean, default: true },
-  selectAllPk: String, hideGroupBtnSelect: Boolean,
+  selectAllPk: String, hideGroupBtnSelect: Boolean,columnToggle: { type: Boolean, default: false },
 });
 const emits = defineEmits([
   "update:data", "update:dataSrc", "actionCheck", "reloadByFixedData", "onOrder",
@@ -479,9 +509,14 @@ const sortOnly = computed(() => { // hide orderable sort icon in column by make 
 
 const _classes = (d) => d.meta.className.split(" ");
 const classes = (d) => d.meta.className.split(/\s+/).filter(Boolean);
-const cfgHidden = computed(() => Object.fromEntries(
+const _cfgHidden = computed(() => Object.fromEntries(
   colDefs.value.filter((d) => d.meta.hidden || classes(d).includes("never")).map((d) => [d.id, false]),
 ));
+const userHidden = ref({});                          // { [colId]: false } = hidden by the user
+const cfgHidden = computed(() => ({
+  ...Object.fromEntries(colDefs.value.filter((d) => d.meta.hidden || classes(d).includes("never")).map((d) => [d.id, false])),
+  ...userHidden.value,
+}));
 const __initSort = () => { //select the default sort by field name
   const { idx, dir } = opts.value.order ?? {};
   const d = colDefs.value.find((x) => x.meta.idx === idx);
@@ -494,6 +529,20 @@ const initSort = () => { //Counting indexes is fragile, as this bug shows. Make 
     : colDefs.value.find((x) => x.meta.idx === idx);
   return d?.enableSorting && dir ? [{ id: d.id, desc: dir.toUpperCase() === "DESC" }] : [];
 };
+
+const colLabel = tBy({ km: "ជួរឈរ", en: "Columns", zh: "列" });
+const tgOpen = ref(false);
+const toggleCols = computed(() => colDefs.value.filter((d) =>
+  !d.meta.hidden && !classes(d).includes("never") && d.id !== CTL && d.meta.title));
+const isShown = (id) => !(id in userHidden.value);
+const toggleCol = (id) => {
+  const n = { ...userHidden.value };
+  if (id in n) delete n[id];
+  else if (toggleCols.value.length - Object.keys(n).length > 1) n[id] = false;   // keep at least 1 column
+  userHidden.value = n;
+};
+watch(userHidden, () => refit());
+
 // ───────────── state ─────────────
 const searching = ref(""); // header input (live)
 const query = ref(""); // committed search
@@ -2120,6 +2169,20 @@ $bd: 1px solid var(--border-table);
   white-space: nowrap;
   border: 0;
 }
+  // RTableHeader -  must be outside .rt-wrapper
+  .rt-col-toggle-wrap { flex: none; margin-left: auto; .r-wrapper-popover { width: auto; height: auto; } }
+  .rt-col-toggle {
+    display: grid; place-items: center; width: 32px; height: 32px;
+    border-radius: 8px; font-size: 18px; cursor: pointer;
+    &:hover { background: color-mix(in oklab, currentColor 9%, transparent); }
+  }
+  .rt-col-menu { display: grid; gap: 2px; min-width: 150px; }
+  .rt-col-item {
+    display: flex; align-items: center; gap: 10px; padding: 6px 8px;
+    border-radius: 6px; font-size: 13px; text-align: left; cursor: pointer;
+    &:hover { background: var(--color-dark-primary-hover, rgb(128 128 128 / .15)); }
+    i { width: 16px; font-size: 14px; }
+  }
 
 .rt-wrapper {
   --rt-bg: var(--bg-content)  !important;
@@ -2413,14 +2476,14 @@ $bd: 1px solid var(--border-table);
   }
 
   // shared position
-// .rt-order, .rty-css-sort-icon { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+  // .rt-order, .rty-css-sort-icon { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; }
 
-// mode "remix" (same as before, with the spacing hardening)
-// .rt-order {
-//   display: flex; flex-direction: column;
-//   i { display: block; height: 7px; font-size: 14px; line-height: 7px !important; opacity: 0.125; }
-//   &.asc i:first-child, &.desc i:last-child { opacity: 0.9; }
-// }
+  // mode "remix" (same as before, with the spacing hardening)
+  // .rt-order {
+  //   display: flex; flex-direction: column;
+  //   i { display: block; height: 7px; font-size: 14px; line-height: 7px !important; opacity: 0.125; }
+  //   &.asc i:first-child, &.desc i:last-child { opacity: 0.9; }
+  // }
 
 
 .rty-sort-icon {

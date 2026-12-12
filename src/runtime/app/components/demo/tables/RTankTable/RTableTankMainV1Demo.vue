@@ -18,6 +18,7 @@
         :is-total-detail="totalOnly"
         selected-pk="id"
         state-key="demo-local-users"
+        column-toggle
         :has-border="true"
         @on-order="(order) => log(localLines, `onOrder ${JSON.stringify(order)}`)"
         @on-searching="(s) => log(localLines, `onSearching '${s}'`)"

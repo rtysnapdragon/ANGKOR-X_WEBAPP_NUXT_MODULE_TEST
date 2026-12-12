@@ -26,7 +26,7 @@
     </div>
 
     <!-- mobile only -->
-    <div
+    <!-- <div
       v-if="screen.isMobile"
       class="top"
       :class="
@@ -37,7 +37,14 @@
           ? 'search-fill'
           : ''
       "
-    >
+    > -->
+        <div
+      v-if="screen.isMobile"
+      class="top"
+      :class="[
+        options?.reload && options?.searching && !$slots.headerLeft && !$slots.headerRight ? 'search-fill' : '',
+        !$slots.headerLeft && $slots.headerRight ? 'no-left' : '',
+      ]">
       <div v-if="$slots.headerLeft">
         <slot name="headerLeft" />
       </div>
@@ -114,6 +121,7 @@ function searchTable(search) {
     grid-gap: 6px;
     flex-wrap: wrap;
   }
+  .right { margin-left: auto; }   // add next to .left
 }
 
 .r-wrapper-filter-mobile {
@@ -136,6 +144,10 @@ function searchTable(search) {
       .input-search {
         width: 100% !important; 
       }
+    }
+    &.no-left {
+      grid-template-columns: auto 1fr auto;   // reload | search | right
+      > :last-child { justify-self: end; }    // toggle stays at the right edge
     }
   }
 }
