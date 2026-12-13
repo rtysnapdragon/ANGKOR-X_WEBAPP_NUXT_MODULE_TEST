@@ -174,97 +174,78 @@ h6 {
 
 $r-checkbox-padding: 6px;
 
-// Checkbox styles
-input[type="checkbox"] {
-  &.r-checkbox {
-    all: unset;
-    position: relative;
-    margin: unset;
-    display: inline-flex;
-    align-items: center;
-    box-sizing: border-box;
-    border: 2px solid;
-    border-color: #c3c3c3;
-    border-radius: 5px;
-    outline: 0;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    height: 15px;
-    width: 15px;
-    margin-top: 0;
+// // Checkbox styles
+// input[type="checkbox"] {
+//   &.r-checkbox {
+//     all: unset;
+//     position: relative;
+//     margin: unset;
+//     display: inline-flex;
+//     align-items: center;
+//     box-sizing: border-box;
+//     border: 2px solid;
+//     border-color: #c3c3c3;
+//     border-radius: 5px;
+//     outline: 0;
+//     cursor: pointer;
+//     transition: all 0.2s ease;
+//     height: 15px;
+//     width: 15px;
+//     margin-top: 0;
 
-    &:focus::after {
-      content: "";
-      position: absolute;
-      top: -$r-checkbox-padding;
-      bottom: -$r-checkbox-padding;
-      left: -$r-checkbox-padding;
-      right: -$r-checkbox-padding;
-      border: 2px solid var(--color-primary);
-      border-radius: 9px;
-      box-sizing: content-box;
-    }
+//     &:focus::after {
+//       content: "";
+//       position: absolute;
+//       top: -$r-checkbox-padding;
+//       bottom: -$r-checkbox-padding;
+//       left: -$r-checkbox-padding;
+//       right: -$r-checkbox-padding;
+//       border: 2px solid var(--color-primary);
+//       border-radius: 9px;
+//       box-sizing: content-box;
+//     }
 
-    &:checked {
-      background-color: transparent;
-      color: var(--color-primary) !important;
-      border-color: var(--color-primary) !important;
-    }
+//     &:checked {
+//       background-color: transparent;
+//       color: var(--color-primary) !important;
+//       border-color: var(--color-primary) !important;
+//     }
 
-    &:checked::before {
-      color: var(--color-primary) !important;
-      transform: scale(1.1);
-      font-weight: bold;
-      opacity: 1;
-    }
+//     &:checked::before {
+//       color: var(--color-primary) !important;
+//       transform: scale(1.1);
+//       font-weight: bold;
+//       opacity: 1;
+//     }
 
-    &::before {
-      content: "\eb7a" !important;
-      font-family: "remixicon" !important;
-      font-size: 9px;
-      position: absolute;
-      top: 2px;
-      bottom: 2px;
-      left: 2px;
-      right: 2px;
-      border-radius: 5px;
-      background: 0 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      transition: all 0.2s var(--rty-curve);
-      transform: scale(0);
-      line-height: 16px;
-      font-weight: bold !important;
-    }
+//     &::before {
+//       content: "\eb7a" !important;
+//       font-family: "remixicon" !important;
+//       font-size: 9px;
+//       position: absolute;
+//       top: 2px;
+//       bottom: 2px;
+//       left: 2px;
+//       right: 2px;
+//       border-radius: 5px;
+//       background: 0 0;
+//       display: flex;
+//       align-items: center;
+//       justify-content: center;
+//       opacity: 0;
+//       transition: all 0.2s var(--rty-curve);
+//       transform: scale(0);
+//       line-height: 16px;
+//       font-weight: bold !important;
+//     }
 
-    &.minus {
-      &::before {
-        content: "\f1ae" !important;
-      }
-    }
-  }
-}
-
-// DataTables column order
-th.dt-orderable-none .dt-column-order {
-  &::after,
-  &::before {
-    content: "" !important;
-    display: none !important;
-  }
-}
-
-th[class*="dt-orderable-"] .dt-column-order {
-  &::before {
-    margin-bottom: 1px !important;
-  }
-
-  &::after {
-    margin-top: 1px !important;
-  }
-}
+//     &.minus {
+//       &::before {
+//         content: "\f1ae" !important;
+//       }
+//     }
+//   }
+// }
 
 // Cropper styles
 .my-cropper-dis-wrapper {

@@ -318,7 +318,7 @@ const headlessPos = computed(() => {
 .popup-flowbite .absolute {
   padding: 0;
   // border: 1px solid var(--rpopover-border, color-mix(in oklab, var(--c-border, var(--ui-border, #e4e4e7)) 75%, transparent));
-  border: none !important;
+  border: 0 !important;
   border-radius: var(--rpopover-radius, var(--r-xl, 14px));
   background: var(--bg-content, var(--c-surface, var(--bg-wrapper, var(--ui-bg, #fff))));
   // box-shadow: var(
@@ -334,7 +334,7 @@ const headlessPos = computed(() => {
   0 0 4px rgb(0 0 0 / 0.06),
   0 0 10px rgb(0 0 0 / 0.05),
   0 2px 8px rgb(0 0 0 / 0.06);
-  -webkit-backdrop-filter: var(--glass-blur-sm, none);
+  // -webkit-backdrop-filter: var(--glass-blur-sm, none);
   backdrop-filter: var(--glass-blur-sm, none);
   overflow: visible; /* the arrow sits outside the box; .rpopover does the clipping */
   outline: none;
@@ -467,6 +467,9 @@ const headlessPos = computed(() => {
 .rpopover-arrow {
   fill: var(--bg-wrapper, var(--ui-bg, #fff)) !important;
   stroke: var(--c-border, var(--ui-border, #e4e4e7)) !important;
+  // stroke: var(--c-border, var(--ui-border, #e4e4e7)) !important;
+  stroke: none !important;
+  polygon { stroke: none; }
   // fill: var(--rpopover-bg, var(--c-surface, var(--bg-wrapper, var(--ui-bg, #fff))));
   // stroke: var(--rpopover-border, color-mix(in oklab, var(--c-border, var(--ui-border, #e4e4e7)) 75%, transparent));
 }

@@ -309,10 +309,10 @@ const hasContent = computed(() =>
                 :text="itemTooltip(item)"
                 :prevent="!itemTooltip(item)"
               >
-                <NuxtLink :to="item.to" class="rbc-link">
+                <RLink :to="item.to" class="rbc-link">
                   <RIcon v-if="item.icon" :name="item.icon" class="rbc-item-icon" />
                   <span class="rbc-link-label">{{ item.label }}</span>
-                </NuxtLink>
+                </RLink>
               </RTooltip>
 
               <!-- Clickable (no route) -->

@@ -4,7 +4,8 @@
     <div v-if="isPopper" ref="trigger" class="rt-popper-wrapper" @mouseenter="onMouseEnter" @mouseleave="onMouseLeave">
       <slot :open="open"> Hover </slot>
       <Teleport :to="teleportTo">
-        <Transition appear :duration="ANIM_MS" v-bind="transitionClasses">
+        <!-- :css="false" → Vue only waits for done(); the fade is driven by fade() below (Web Animations API) -->
+        <Transition :css="false" appear @enter="onPopperEnter" @leave="onPopperLeave">
           <div v-if="open && hasBody && !prevent && !disabled && !isGlobal" ref="container" class="rt-popper">
             <div class="rt-tooltip-anim">
               <!-- Popper.js positions [data-popper-arrow] along the edge; the SVG inside is what gets rotated per side -->
@@ -55,7 +56,8 @@
       </template>
 
       <template #content>
-        <div class="rt-tooltip-body" role="tooltip">
+        <!-- function ref: fires when the popover content mounts → plays the fade-in on the surface (its closest .rt-tooltip-content) -->
+        <div :ref="onContentMount" class="rt-tooltip-body" role="tooltip">
           <slot name="content">
             <span class="rt-tooltip-text">
               <slot name="text">{{ text }}</slot>
@@ -90,7 +92,7 @@ const props = defineProps({
   delayDuration: { type: Number, default: undefined },   // legacy alias of openDelay
   modal:       { type: Boolean, default: false },
   noClose:     { type: Boolean, default: false },        // true → outside click / Esc won't dismiss
-  arrow:       { type: Boolean, default: false },        // arrow on BOTH branches, styled alike
+  arrow:       { type: Boolean, default: false },        // arrow on BOTH branches, styled alike (fill only, no border)
   kbds:        { type: Array, default: () => [] },       // e.g. ['meta', 'G']
   to:          { type: [String, Object], default: undefined }, // portal / teleport target, e.g. '#modals'
   isPopper:    { type: Boolean, default: false },        // lightweight Popper.js tooltip instead of UPopover
@@ -115,6 +117,37 @@ const parsed = computed(() => {
   }
 })
 
+// ═══════════ FADE (Web Animations API) ═══════════
+// Why JS and not CSS keyframes: Reka keeps the popover content off-screen with an inline `animation: none` until
+// floating-ui has positioned it, Tailwind `animate-*` classes / reduced-motion rules can override a CSS animation, and a
+// finished-before-visible animation is invisible. WAAPI runs on the element no matter what, and we start it only once
+// the content is really on screen. Opacity does the work; the short drift always starts on the TRIGGER side.
+const ENTER_MS = 200
+const LEAVE_MS = 140
+const EASE_OUT = 'cubic-bezier(0.16, 1, 0.3, 1)'
+const DRIFT_PX = 6
+const DRIFT = {
+  top:    [0, DRIFT_PX],
+  bottom: [0, -DRIFT_PX],
+  left:   [DRIFT_PX, 0],
+  right:  [-DRIFT_PX, 0],
+}
+
+/** dir: 'in' | 'out'. Returns the Animation (or null when WAAPI is unavailable). Reduced motion → fade only, no drift. */
+function fade(el, dir, side) {
+  if (!el?.animate) return null
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const [x, y] = reduced ? [0, 0] : (DRIFT[side] ?? DRIFT.top)
+  const hidden = { opacity: 0, transform: `translate(${x}px, ${y}px)` }
+  const shown = { opacity: 1, transform: 'translate(0px, 0px)' }
+  const enter = dir === 'in'
+  return el.animate(enter ? [hidden, shown] : [shown, hidden], {
+    duration: enter ? ENTER_MS : LEAVE_MS,
+    easing: enter ? EASE_OUT : 'ease-in',
+    fill: 'both',
+  })
+}
+
 // ═══════════ UPopover branch ═══════════
 const contentProps = computed(() => ({
   side: parsed.value.side,
@@ -136,15 +169,40 @@ const ui = computed(() => ({
   arrow: 'rt-tooltip-arrow',
 }))
 
+// Enter: hide the surface immediately (no flash), wait until Reka has positioned it, then fade in.
+// Leave stays CSS (`data-state="closed"`): Reka's Presence only delays unmount while a CSS animation is running.
+const played = new WeakSet() // the content element is re-created on every open; a function ref fires on every re-render
+
+function onContentMount(body) {
+  const surface = body?.closest?.('.rt-tooltip-content')
+  if (!surface || !surface.animate || played.has(surface)) return
+  played.add(surface)
+  surface.setAttribute('data-rt-enter', '') // CSS: opacity 0
+
+  const release = () => surface.removeAttribute('data-rt-enter')
+  const safety = setTimeout(release, 800) // never leave a tooltip invisible
+
+  const start = (tries = 0) => {
+    if (!surface.isConnected) return clearTimeout(safety)
+    // Reka sets an inline `animation: none` while the content is still off-screen
+    if (surface.style.animation === 'none' && tries < 24) return requestAnimationFrame(() => start(tries + 1))
+    const anim = fade(surface, 'in', surface.dataset.side || parsed.value.side)
+    release() // the running animation (fill: both) already holds opacity 0 → no flash
+    clearTimeout(safety)
+    anim?.finished.then(() => anim.cancel()).catch(() => {})
+  }
+  requestAnimationFrame(() => start())
+}
+
 // Trigger: one element → as-child directly, otherwise wrap.
 function flatten(nodes) {
-  return nodes.flatMap((n) => (n.type === Fragment ? flatten(Array.isArray(n.children) ? n.children : []) : [n]))
+  return nodes.flatMap(n => (n.type === Fragment ? flatten(Array.isArray(n.children) ? n.children : []) : [n]))
 }
 
 // Called from the template (render context), so reading the slot here is safe.
 function isSingleTrigger() {
   const nodes = flatten(slots.default?.() ?? []).filter(
-    (n) => n.type !== Comment && !(n.type === Text && !String(n.children).trim()),
+    n => n.type !== Comment && !(n.type === Text && !String(n.children).trim()),
   )
   return nodes.length === 1 && nodes[0].type !== Text
 }
@@ -154,15 +212,6 @@ const teleportTo = computed(() => props.to || 'body')
 const popperPlacement = computed(() =>
   parsed.value.align === 'center' ? parsed.value.side : `${parsed.value.side}-${parsed.value.align}`,
 )
-
-// Enter / leave are CSS animations (see rt-tooltip-in / rt-tooltip-out). They run on .rt-tooltip-anim — a child of the
-// element <Transition> controls — so Vue can't detect their length; keep these in sync with --rt-duration (170ms) / leave (110ms).
-const ANIM_MS = { enter: 170, leave: 110 }
-
-const transitionClasses = computed(() => ({
-  enterActiveClass: `rt-popper-in rt-tooltip-from-${parsed.value.side}`,
-  leaveActiveClass: `rt-popper-out rt-tooltip-from-${parsed.value.side}`,
-}))
 
 // `arrow: true` only enables Popper's arrow modifier; the element itself renders when the `arrow` prop is set.
 const [trigger, container, popperInstance] = usePopper({
@@ -175,6 +224,16 @@ const [trigger, container, popperInstance] = usePopper({
 watch([container, popperPlacement], ([el, value]) => {
   if (el) popperInstance.value?.setOptions({ placement: value })
 }, { flush: 'post' })
+
+// The animation runs on .rt-tooltip-anim (child of .rt-popper) so it never fights the inline `transform: translate()`
+// Popper.js uses to position .rt-popper. The drift follows the REAL placement (Popper flips near screen edges).
+function runPopper(el, dir, done) {
+  const anim = fade(el.firstElementChild, dir, (el.dataset.popperPlacement || popperPlacement.value).split('-')[0])
+  if (!anim) return done()
+  anim.finished.then(done, done)
+}
+const onPopperEnter = (el, done) => runPopper(el, 'in', done)
+const onPopperLeave = (el, done) => runPopper(el, 'out', done)
 
 const open = ref(false)
 let openTimeout = null
@@ -208,8 +267,8 @@ onBeforeUnmount(() => {
 
 <!--
   GLOBAL (non-scoped), namespaced .rt-*: UPopover portals its content to <body> (and the isPopper branch
-  teleports too), so scoped CSS / ::v-deep can't reach either. No !important — Tailwind 4 utilities live in
-  @layer and unlayered CSS wins.
+  teleports too), so scoped CSS / ::v-deep can't reach either. No !important except where UPopover's own
+  arrow classes must be beaten — Tailwind 4 utilities live in @layer and unlayered CSS wins.
 -->
 <style lang="scss">
 // One surface for both branches (UPopover content + isPopper body)
@@ -232,24 +291,26 @@ onBeforeUnmount(() => {
 }
 
 // ═══════════ UPopover branch ═══════════
+// ENTER is driven by fade() in the script (it adds data-rt-enter while waiting for Reka to position the content).
+// LEAVE is CSS because Reka's Presence keeps the element mounted only while a CSS animation runs:
+//   --_x / --_y = how far it drifts back toward the trigger (half of the enter drift).
 .rt-tooltip-content {
   @include rt-surface;
   z-index: 5555555;
   padding: 0;
   overflow: visible;
-  transform-origin: var(--reka-hover-card-content-transform-origin, var(--reka-popover-content-transform-origin));
+  will-change: opacity, transform;
 
-  // fade-in offset per side: the tooltip drifts in from the trigger (--_x / --_y feed the keyframes)
   --_x: 0px;
-  --_y: 6px;
+  --_y: 3px;
+  &[data-side='top']    { --_x: 0px;  --_y: 3px; }
+  &[data-side='bottom'] { --_x: 0px;  --_y: -3px; }
+  &[data-side='left']   { --_x: 3px;  --_y: 0px; }
+  &[data-side='right']  { --_x: -3px; --_y: 0px; }
 
-  &[data-side='top']    { --_x: 0px;  --_y: 6px; }
-  &[data-side='bottom'] { --_x: 0px;  --_y: -6px; }
-  &[data-side='left']   { --_x: 6px;  --_y: 0px; }
-  &[data-side='right']  { --_x: -6px; --_y: 0px; }
+  &[data-rt-enter] { opacity: 0; }
 
-  &[data-state='open']   { animation: rt-tooltip-in var(--rt-duration, 170ms) var(--rt-ease, cubic-bezier(0.16, 1, 0.3, 1)) both; }
-  &[data-state='closed'] { animation: rt-tooltip-out 110ms ease-in both; }
+  &[data-state='closed'] { animation: rt-tooltip-out 140ms ease-in both; }
 
   // plain text tooltip: never intercept the pointer, hide on touch screens
   &--static {
@@ -260,22 +321,30 @@ onBeforeUnmount(() => {
     }
   }
 
+  // reduced motion: keep a plain fade (no drift)
   @media (prefers-reduced-motion: reduce) {
-    &[data-state] { animation-duration: 1ms; }
+    &[data-state='closed'] { animation-name: rt-tooltip-fade-out; }
   }
 }
 
-// Arrow — the SAME element/class on both branches: UPopover renders it through `ui.arrow`,
-// the isPopper branch renders the identical <svg> (Reka's 10×5 triangle polygon).
-.rt-tooltip-arrow {
-  // overflow: visible; // let the 1px stroke render fully
-  fill: var(--bg-content, var(--ui-bg, #fff)) !important;
-  stroke: var(--c-border, var(--ui-border, #e4e4e7)) !important;
+@keyframes rt-tooltip-out {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translate(var(--_x, 0px), var(--_y, 0px)); }
+}
 
-  // polygon {
-  //   stroke-width: 1px;
-  //   vector-effect: non-scaling-stroke; // crisp 1px that matches the panel border, not scaled with the 30×10 viewBox
-  // }
+@keyframes rt-tooltip-fade-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+// Arrow — the SAME element/class on both branches: UPopover renders it through `ui.arrow`,
+// the isPopper branch renders the identical <svg>. Fill only, NO border: the triangle is painted over the
+// panel's 1px border where they meet (it starts at the padding edge), so the arrow flows out of the surface seamlessly.
+.rt-tooltip-arrow {
+  fill: var(--bg-content, var(--ui-bg, #fff)) !important;
+  stroke: none !important;
+
+  polygon { stroke: none; }
 }
 
 // ═══════════ shared content ═══════════
@@ -319,8 +388,15 @@ onBeforeUnmount(() => {
   }
 }
 
+// animated box (fade() targets it); positioned so the arrow's containing block is stable while it animates
+.rt-tooltip-anim {
+  position: relative;
+  will-change: opacity, transform;
+}
+
 .rt-popper-body {
   @include rt-surface;
+  position: relative;
   width: max-content;
   max-width: min(20rem, calc(100vw - 1rem));
   overflow: visible;
@@ -328,8 +404,10 @@ onBeforeUnmount(() => {
 
 // Popper.js writes `left:0` + `transform: translate(x, 0)` (cross axis) on [data-popper-arrow] and sets
 // data-popper-placement on .rt-popper, so: CSS owns the main-axis offset + rotation, Popper owns the sliding.
+// The arrow sits 1px INSIDE the body edge (-4px, not -5px) and above it, covering the border where they meet.
 .rt-popper-arrow {
   position: absolute;
+  z-index: 1;
   width: 10px;
   height: 5px;
   pointer-events: none;
@@ -347,19 +425,19 @@ onBeforeUnmount(() => {
 
 // tooltip above the trigger → arrow on the bottom edge, pointing down
 .rt-popper[data-popper-placement^='top'] .rt-popper-arrow {
-  bottom: -5px;
+  bottom: -4px;
 }
 
 // tooltip below → arrow on the top edge, pointing up
 .rt-popper[data-popper-placement^='bottom'] .rt-popper-arrow {
-  top: -5px;
+  top: -4px;
 
   .rt-tooltip-arrow { transform: translate(-50%, -50%) rotate(180deg); }
 }
 
 // tooltip to the left → arrow on the right edge, pointing right (box is 5×10 so Popper centers it correctly)
 .rt-popper[data-popper-placement^='left'] .rt-popper-arrow {
-  right: -5px;
+  right: -4px;
   width: 5px;
   height: 10px;
 
@@ -368,27 +446,11 @@ onBeforeUnmount(() => {
 
 // tooltip to the right → arrow on the left edge, pointing left
 .rt-popper[data-popper-placement^='right'] .rt-popper-arrow {
-  left: -5px;
+  left: -4px;
   width: 5px;
   height: 10px;
 
   .rt-tooltip-arrow { transform: translate(-50%, -50%) rotate(90deg); }
-}
-
-// isPopper enter / leave — same fade + drift as the UPopover branch. <Transition> adds .rt-popper-in / .rt-popper-out
-// (+ .rt-tooltip-from-<side>) to .rt-popper; the animation runs on .rt-tooltip-anim so it never fights the inline
-// `transform: translate()` Popper.js uses to position .rt-popper.
-.rt-popper-in .rt-tooltip-anim  { animation: rt-tooltip-in var(--rt-duration, 170ms) var(--rt-ease, cubic-bezier(0.16, 1, 0.3, 1)) both; }
-.rt-popper-out .rt-tooltip-anim { animation: rt-tooltip-out 110ms ease-in both; }
-
-.rt-tooltip-from-top    { --_x: 0px;  --_y: 6px;  .rt-tooltip-anim { transform-origin: bottom center; } }
-.rt-tooltip-from-bottom { --_x: 0px;  --_y: -6px; .rt-tooltip-anim { transform-origin: top center; } }
-.rt-tooltip-from-left   { --_x: 6px;  --_y: 0px;  .rt-tooltip-anim { transform-origin: right center; } }
-.rt-tooltip-from-right  { --_x: -6px; --_y: 0px;  .rt-tooltip-anim { transform-origin: left center; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .rt-popper-in .rt-tooltip-anim,
-  .rt-popper-out .rt-tooltip-anim { animation-duration: 1ms; }
 }
 
 // Kept for RVisualEditor (it reuses this class on its own tooltip markup)
@@ -401,15 +463,5 @@ onBeforeUnmount(() => {
     0 0 4px rgb(0 0 0 / 0.06),
     0 0 10px rgb(0 0 0 / 0.05),
     0 2px 8px rgb(0 0 0 / 0.06);
-}
-
-@keyframes rt-tooltip-in {
-  from { opacity: 0; transform: translate(var(--_x, 0), var(--_y, 0)) scale(0.96); }
-  to   { opacity: 1; transform: none; }
-}
-
-@keyframes rt-tooltip-out {
-  from { opacity: 1; transform: none; }
-  to   { opacity: 0; transform: scale(0.97); }
 }
 </style>

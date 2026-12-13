@@ -28,7 +28,7 @@
           <div v-if="isNotEmpty(data.breadcrumb)">
             <RBreadCrumb
               :items="data.breadcrumb.items"
-              @click="(item) => data.breadcrumb.onClick(item.to)"
+              @click="(item) => data.breadcrumb.onClick(localePath(item.to))"
             />
           </div>
         </div>
