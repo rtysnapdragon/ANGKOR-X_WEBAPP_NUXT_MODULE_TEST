@@ -53,22 +53,22 @@ const props = defineProps(["class"]);
   // }
 }
 
-@media (max-width: 768px) {
-  .r-wrapper-page {
-    padding: 0px 14px 20px 14px;
-    grid-gap: 12px !important;
-    height: calc(100dvh - 114px) !important;
+// @media (max-width: 768px) {
+//   .r-wrapper-page {
+//     padding: 0px 14px 20px 14px;
+//     grid-gap: 12px !important;
+//     height: calc(100dvh - 114px) !important;
 
-    &:has(.r-content) {
-      padding-left: 0;
-      padding-right: 0;
-    }
-  }
-}
-
-
-// .r-wrapper-page:has(> .r-content) { //Alternative: If you want to detect only direct children
-//   padding-left: 0;
-//   padding-right: 0;
+//     &:has(.r-content) {
+//       padding-left: 0;
+//       padding-right: 0;
+//     }
+//   }
 // }
+
+
+.r-wrapper-page:has(> .r-content) { //Alternative: If you want to detect only direct children
+  padding-left: 0;
+  padding-right: 0;
+}
 </style>

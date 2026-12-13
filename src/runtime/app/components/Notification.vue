@@ -1,5 +1,5 @@
 <template>
-  <RTooltip :text="tc('notification')" side="bottom">
+  <RTooltip arrow :text="tc('notification')" side="bottom">
     <button
       type="button"
       class="notif-bell"

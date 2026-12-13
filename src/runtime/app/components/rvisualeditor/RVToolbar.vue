@@ -5,7 +5,7 @@ import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { onClickOutside } from '@vueuse/core'
 import RIcon from '../RIcon.vue'
 import RTabs from '../RTabs.vue'
-import RTooltip from '../RTooltip.vue'
+import RTooltip from '../RTooltip_v1.vue'
 
 defineOptions({ name: 'RVToolbar' })
 

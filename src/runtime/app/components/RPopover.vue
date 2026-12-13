@@ -162,7 +162,6 @@ const props = defineProps({
   ui: { type: Object, default: undefined },
   class: { type: null, default: undefined },
   closeInside: { type: Boolean, default: true },
-  arrow: { type: Boolean, default: false, },
 })
 
 const model = defineModel()

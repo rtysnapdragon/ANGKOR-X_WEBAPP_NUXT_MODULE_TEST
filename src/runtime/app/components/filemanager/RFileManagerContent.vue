@@ -19,7 +19,7 @@ import RModal from '../RModal.vue'
 import RPopover from '../RPopover.vue'
 import RPopoverPanel from '../RPopoverPanel.vue'
 import RTabs from '../RTabs.vue'
-import RTooltip from '../RTooltip.vue'
+import RTooltip from '../RTooltip_v1.vue'
 
 defineOptions({ name: 'RFileManagerContent' })
 

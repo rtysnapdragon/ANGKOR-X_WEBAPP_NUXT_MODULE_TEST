@@ -37,7 +37,7 @@
 
             <!-- Body: title, message, then whatever description the caller passes (string / VNode / component) -->
             <div class="r-confirm__body">
-              <h3 v-if="title" id="r-confirm-title" v-html="$t(`${type}`) ?? title" class="r-confirm__title" />
+              <h3 v-if="title" id="r-confirm-title" v-html="$t(`${type}`) || title" class="r-confirm__title" />
 
               <p v-if="message" v-html="message" class="r-confirm__message" />
 

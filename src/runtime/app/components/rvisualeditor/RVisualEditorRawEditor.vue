@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRVisualEditorEngine } from '../../composables/useRVisualEditorEngine'
 import { FONTS, LINES, PAGE_PRESET_GROUPS, SHAPES, TEXT_ALIGNS, TEXT_PRESETS } from '../Editor/Canvaas/RCanvasData'
 import RIcon from '../RIcon.vue'
-import RTooltip from '../RTooltip.vue'
+import RTooltip from '../RTooltip_v1.vue'
 import RBtnExCol from '../btn/RBtnExCol.vue'
 import RCanvasPresetPicker from './RCanvasPresetPicker.vue'
 

@@ -82,14 +82,22 @@ const emits = defineEmits<{
   overflow: clip;
   border-radius: var(--radius-lg, 20px);
   // one flat surface, same as RContent
-  background: var(--c-bg) !important;
+  // background: var(--c-bg) !important;
+    // Default: RCard outside RContent
+  background: var(--bg-content) !important;
+
+    // RCard inside RContent: preserve original background
+  :global(.r-content) & {
+    background: var(--c-bg) !important;
+  }
 
   &--bordered {
     border: 1px solid var(--c-border);
   }
 
   &--hoverable:hover {
-    transform: translateY(-1px);
+    // transform: translateY(-1px);
+    background: var(--c-hover);
   }
 
   &--pad-none &__body { padding: 0; }

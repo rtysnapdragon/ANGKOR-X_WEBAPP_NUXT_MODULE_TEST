@@ -1,37 +1,26 @@
 <template>
   <div>
-    <div v-if="isPopper" ref="trigger" :class="ui.wrapper" @mouseenter="onMouseEnter" @mouseleave="onMouseLeave">
+    <!-- isPopper: lightweight hover tooltip (own wrapper + Popper.js). Its arrow is the same SVG + styling as UPopover's. -->
+    <div v-if="isPopper" ref="trigger" class="rt-popper-wrapper" @mouseenter="onMouseEnter" @mouseleave="onMouseLeave">
       <slot :open="open"> Hover </slot>
-      <Teleport :to="to">
-        <Transition appear v-bind="transitionClasses">
-          <div
-            v-if="open  && hasText && !prevent && isVisible && !isGlobal"
-            ref="container"
-            :class="[ui.container, ui.width, 'z-10']"
-          >
-            <div class="w-fit rt-tooltip-anim">
-              <div
-                v-if="popper.arrow"
-                data-popper-arrow
-                :class="[
-                  ui.arrow.base,
-                  ui.arrow.ring,
-                  ui.arrow.rounded,
-                  ui.arrow.background,
-                  ui.arrow.shadow,
-                  ui.arrow.placement,
-                ]"
-              />
-              <div :class="[
-                ui.base,
-                ui.color,
-                ui.rounded,
-                ui.shadow,
-                ui.ring,
-                ui.background,
-              ]">
-                <slot name="text">
-                  {{ text }}
+      <Teleport :to="teleportTo">
+        <Transition appear :duration="ANIM_MS" v-bind="transitionClasses">
+          <div v-if="open && hasBody && !prevent && !disabled && !isGlobal" ref="container" class="rt-popper">
+            <div class="rt-tooltip-anim">
+              <!-- Popper.js positions [data-popper-arrow] along the edge; the SVG inside is what gets rotated per side -->
+              <div v-if="arrow" class="rt-popper-arrow" data-popper-arrow>
+                <svg class="rt-tooltip-arrow" width="10" height="5" viewBox="0 0 30 10" preserveAspectRatio="none" aria-hidden="true">
+                  <polygon points="0,0 30,0 15,10" />
+                </svg>
+              </div>
+              <div class="rt-popper-body" role="tooltip">
+                <slot name="content">
+                  <span class="rt-tooltip-text">
+                    <slot name="text">{{ text }}</slot>
+                    <span v-if="kbds.length" class="rt-tooltip-kbds">
+                      <UKbd v-for="k in kbds" :key="k" :value="k" size="sm" />
+                    </span>
+                  </span>
                 </slot>
               </div>
             </div>
@@ -39,20 +28,40 @@
         </Transition>
       </Teleport>
     </div>
-    <!-- No text or prevented: render trigger only -->
-    <slot v-else-if="prevent || !hasText" />
-    <!-- Default Tooltip Fallback -->
-    <UPopover v-else :disableHoverableContent="prevent" :mode="mode" :arrow="arrow" :kbds="kbds" :dismissible="noClose" :modal="modal" :align="align" :disabled="disabled" :text="text" :openDelay="openDelay" :closeDelay="closeDelay" :delayDuration="delayDuration" :content="{
-      align: align,
-      side: side,
-      sideOffset: props.sideOffset ?? 8
-    }" :popper="{ placement: placement ? placement : 'top'  }" :ui="ui">
-      <slot />
+
+    <!-- Nothing to show (or prevented / disabled): render the trigger only -->
+    <slot v-else-if="muted || !hasBody" />
+
+    <UPopover
+      v-else
+      :mode="mode"
+      :arrow="arrow"
+      :modal="modal"
+      :dismissible="!noClose"
+      :open-delay="resolvedOpenDelay"
+      :close-delay="resolvedCloseDelay"
+      :portal="to || true"
+      :content="contentProps"
+      :ui="ui"
+    >
+      <!--
+        UPopover makes its default slot the trigger with `as-child`, which needs exactly ONE element.
+        A single element / component (NuxtLink, button, RBtn…) is used as is, so layout is untouched;
+        plain text or several nodes get wrapped in a span.
+      -->
+      <template #default>
+        <slot v-if="isSingleTrigger()" />
+        <span v-else class="rt-tooltip-trigger"><slot /></span>
+      </template>
+
       <template #content>
-        <div class="rt-tooltip-animation" role="tooltip">
-           <slot name="content">
-            <span class="default-text-toolip block px-2 py-1 text-xs whitespace-nowrap">
-              {{ text }}
+        <div class="rt-tooltip-body" role="tooltip">
+          <slot name="content">
+            <span class="rt-tooltip-text">
+              <slot name="text">{{ text }}</slot>
+              <span v-if="kbds.length" class="rt-tooltip-kbds">
+                <UKbd v-for="k in kbds" :key="k" :value="k" size="sm" />
+              </span>
             </span>
           </slot>
         </div>
@@ -62,518 +71,345 @@
 </template>
 
 <script setup>
-import { ref, computed, useSlots, unref, watch } from "vue";
-// import { usePopper } from "@vueuse/popper";
+import { ref, computed, watch, useSlots, onBeforeUnmount, Comment, Fragment, Text } from 'vue'
 import { usePopper } from '../composables/usePopper'
-const props = defineProps([
-  "text",
-  "placement",
-  "mode",
-  "content",
-  "prevent",
-  "locked",
-  "isPopper",
-  'isGlobal',
-  'to',
 
-  // UPopover
-  'side',
-  'align',
-  'sideOffset',
-  'disabled',
-  'closeDelay',
-  'openDelay',
-  'modal',
-  'noClose',
-  'arrow',
-  'kbds', // Ex: ['meta', 'G']
-  'delayDuration'
-]);
-
-const text = computed(() => props.text);
-const side = computed(() => props.side ?? 'top') // top / bottom / right / left
-const align = computed(() => props.align ?? 'center') // start / center / end
-const arrow = computed(() => props.arrow ?? false)
-const kbds = computed(() => props.kbds ?? [])
-const delayDuration = computed(() => props.delayDuration ?? 300)
-const isPopper = computed(() => props.isPopper === '' || !!props.isPopper)
-const placement = computed(() => {
-  if (props.placement) return props.placement
-  if (!isPopper.value) return 'bottom-start'
-  const [base, sideAlign] = String(side.value).split('-')
-  const alignValue = props.align ?? sideAlign ?? 'center'
-  return alignValue === 'center' ? base : `${base}-${alignValue}`
+const props = defineProps({
+  text:        { type: [String, Number], default: undefined },
+  // placement: 'top' | 'right-start' | … (legacy v2 string). `side` / `align` win when given.
+  placement:   { type: String, default: undefined },
+  popper:      { type: Object, default: undefined },     // legacy v2 `{ placement }`
+  side:        { type: String, default: undefined },     // top | right | bottom | left
+  align:       { type: String, default: undefined },     // start | center | end
+  sideOffset:  { type: Number, default: 8 },             // px gap trigger → tooltip
+  mode:        { type: String, default: 'hover' },       // hover | click (UPopover branch)
+  prevent:     { type: Boolean, default: false },        // render the trigger only
+  disabled:    { type: Boolean, default: false },        // UPopover has no `disabled` prop → handled here
+  openDelay:   { type: Number, default: undefined },
+  closeDelay:  { type: Number, default: undefined },
+  delayDuration: { type: Number, default: undefined },   // legacy alias of openDelay
+  modal:       { type: Boolean, default: false },
+  noClose:     { type: Boolean, default: false },        // true → outside click / Esc won't dismiss
+  arrow:       { type: Boolean, default: false },        // arrow on BOTH branches, styled alike
+  kbds:        { type: Array, default: () => [] },       // e.g. ['meta', 'G']
+  to:          { type: [String, Object], default: undefined }, // portal / teleport target, e.g. '#modals'
+  isPopper:    { type: Boolean, default: false },        // lightweight Popper.js tooltip instead of UPopover
+  isGlobal:    { type: Boolean, default: false },        // isPopper only: never show
+  locked:      { type: Boolean, default: false },        // legacy no-op
+  content:     { type: [String, Object], default: undefined }, // legacy no-op
 })
-const sideBase = computed(() => String(placement.value).split('-')[0])
-const mode = computed(() => props.mode ?? 'hover')
-const prevent = computed(() => props.prevent === '' || !!props.prevent)
-const isGlobal = computed(() => props.isGlobal === '' || !!props.isGlobal)
-const disabled = computed(() => props.disabled === '' || !!props.disabled)
-const openDelay = computed(() => props.openDelay ?? 200)
-const closeDelay = computed(() => props.closeDelay ?? 300)
-const modal = computed(() => props.modal ?? false)
-const noClose = computed(() => props.noClose ?? false)
-const to = computed(() => unref(props.to) ?? 'body')
+
+const slots = useSlots()
+
+const muted = computed(() => props.prevent || props.disabled)
+const hasText = computed(() => props.text !== null && props.text !== undefined && String(props.text).trim() !== '')
+const hasBody = computed(() => hasText.value || !!slots.text || !!slots.content)
+
+// ── placement ──
+const parsed = computed(() => {
+  const raw = props.side ?? props.placement ?? props.popper?.placement ?? 'top'
+  const [base, edge] = String(raw).split('-')
+  return {
+    side: base,
+    align: props.align ?? (edge === 'start' || edge === 'end' ? edge : 'center'),
+  }
+})
+
+// ═══════════ UPopover branch ═══════════
+const contentProps = computed(() => ({
+  side: parsed.value.side,
+  align: parsed.value.align,
+  sideOffset: props.sideOffset,
+}))
+
+const resolvedOpenDelay = computed(() => props.openDelay ?? props.delayDuration ?? 200)
+const resolvedCloseDelay = computed(() => props.closeDelay ?? 300)
+
+// A plain text tooltip must not catch the pointer (and is hidden on touch screens);
+// a custom #content slot or click mode is a real popover and stays interactive.
+const isStatic = computed(() => props.mode === 'hover' && !slots.content)
+
+const ui = computed(() => ({
+  content: ['rt-tooltip-content', 'rt-popover-content', isStatic.value && 'rt-tooltip-content--static']
+    .filter(Boolean)
+    .join(' '),
+  arrow: 'rt-tooltip-arrow',
+}))
+
+// Trigger: one element → as-child directly, otherwise wrap.
+function flatten(nodes) {
+  return nodes.flatMap((n) => (n.type === Fragment ? flatten(Array.isArray(n.children) ? n.children : []) : [n]))
+}
+
+// Called from the template (render context), so reading the slot here is safe.
+function isSingleTrigger() {
+  const nodes = flatten(slots.default?.() ?? []).filter(
+    (n) => n.type !== Comment && !(n.type === Text && !String(n.children).trim()),
+  )
+  return nodes.length === 1 && nodes[0].type !== Text
+}
+
+// ═══════════ isPopper branch ═══════════
+const teleportTo = computed(() => props.to || 'body')
+const popperPlacement = computed(() =>
+  parsed.value.align === 'center' ? parsed.value.side : `${parsed.value.side}-${parsed.value.align}`,
+)
+
+// Enter / leave are CSS animations (see rt-tooltip-in / rt-tooltip-out). They run on .rt-tooltip-anim — a child of the
+// element <Transition> controls — so Vue can't detect their length; keep these in sync with --rt-duration (170ms) / leave (110ms).
+const ANIM_MS = { enter: 170, leave: 110 }
 
 const transitionClasses = computed(() => ({
-  enterActiveClass: 'rt-tooltip-enter-active',
-  enterFromClass: `rt-tooltip-enter-from rt-tooltip-from-${sideBase.value}`,
-  enterToClass: 'rt-tooltip-enter-to',
-  leaveActiveClass: 'rt-tooltip-leave-active',
-  leaveFromClass: 'rt-tooltip-leave-from',
-  leaveToClass: `rt-tooltip-leave-to rt-tooltip-to-${sideBase.value}`,
+  enterActiveClass: `rt-popper-in rt-tooltip-from-${parsed.value.side}`,
+  leaveActiveClass: `rt-popper-out rt-tooltip-from-${parsed.value.side}`,
 }))
 
-const popper = computed(() => ({
-  placement: placement.value,
+// `arrow: true` only enables Popper's arrow modifier; the element itself renders when the `arrow` prop is set.
+const [trigger, container, popperInstance] = usePopper({
+  placement: popperPlacement.value,
   arrow: true,
-  offsetDistance: props.sideOffset ?? 8,
+  offsetDistance: props.sideOffset,
   strategy: 'fixed',
-}))
-const [trigger, container, popperInstance] = usePopper(popper.value)
-watch([container, placement], ([el, value]) => {
+})
+
+watch([container, popperPlacement], ([el, value]) => {
   if (el) popperInstance.value?.setOptions({ placement: value })
 }, { flush: 'post' })
 
-const open = ref(false);
-
-let openTimeout = null;
-let closeTimeout = null;
-
-const _hasText = computed(() => {
-  const value = props.text
-  return value !== null &&
-    value !== undefined &&
-    String(value).trim().length > 0
-})
-const hasText = computed(() => {
-  const value = props.text
-  return value !== null && value !== undefined && String(value).trim() !== ''
-})
-
-const _isVisible = computed(() => !!(useSlots().text || props.text));
-const isVisible = computed(() => hasText.value && (!!useSlots().text || hasText.value))
-const ui = {
-  wrapper: "relative inline-flex w-full",
-  // base: '[@media(pointer:coarse)]:hidden h-full px-2 py-1 text-xs font-normal relative',
-  base:'default-text-toolip  py-2 px-4',
-  // color: "text-gray-900 dark:text-white",
-  // shadow: "shadow",
-  // rounded: "rounded",
-  // ring: "",
-  // base: "[@media(pointer:coarse)]:hidden h-6 px-2 py-1 text-xs font-normal truncate relative",
-  // shortcuts: "hidden md:inline-flex flex-shrink-0 gap-0.5",
-  // middot: "mx-1 text-gray-700 dark:text-gray-200",
-  container: "z-[999999] pointer-events-none group",//z-200
-  width: "max-w-xs",
-  background: "rtoopip-bg",
-  color: "text-gray-900 dark:text-white",
-  shadow: "shadow-xl",
-  rounded: "rounded",
-  ring: "ring-0",
-  base: "[@media(pointer:coarse)]:hidden h-fit w-fit px-2 py-1 text-xs font-normal relative",
-  content: [
-    'rtoopip-bg',
-    'shadow-lg',
-    'rounded-md',
-    'ring ring-default',
-    'pointer-events-auto',
-    'rt-popover-content'
-  ].join(' '),
-  shortcuts: "hidden md:inline-flex flex-shrink-0 gap-0.5",
-  middot: "mx-1 text-gray-700 dark:text-gray-200",
-  popper: {
-    // strategy: "fixed",
-    strategy: "fixed",
-  },
-  default: {
-    openDelay: 0,
-    closeDelay: 0,
-    // closeDelay: 0,
-  },
-  arrow: {
-    base: "[@media(pointer:coarse)]:hidden invisible before:visible before:block before:rotate-45 before:z-[-1] before:w-2 before:h-2",
-    ring: "before:ring-1 before:ring-gray-200 dark:before:ring-gray-800",
-    rounded: "before:rounded-sm",
-    background: "before:bg-gray-200 dark:before:bg-gray-800",
-    shadow: "before:shadow",
-    placement:
-      "group-data-[popper-placement*='right']:-left-1 group-data-[popper-placement*='left']:-right-1 group-data-[popper-placement*='top']:-bottom-1 group-data-[popper-placement*='bottom']:-top-1",
-  },
-};
-
-mounted(() => {
-  // console.log('tooltip >>>', placement.value)
-})
+const open = ref(false)
+let openTimeout = null
+let closeTimeout = null
 
 function onMouseEnter() {
-  // cancel programmed closing
-  if (closeTimeout) {
-    // clearTimeout(closeTimeout);
-    // closeTimeout = null;
-    clearTimeout(closeTimeout);
-    closeTimeout = null;
-  }
-  // dropdown already open
-  if (open.value) {
-    return;
-  }
-  // openTimeout =
-  //   openTimeout ||
-  //   setTimeout(() => {
-  //     open.value = true;
-  //     openTimeout = null;
-  //   }, 0);
-  openTimeout =
-    openTimeout ||
-    setTimeout(() => {
-      open.value = true;
-      openTimeout = null;
-    }, 0);
+  clearTimeout(closeTimeout) // cancel a pending close
+  closeTimeout = null
+  if (open.value || openTimeout) return
+  openTimeout = setTimeout(() => {
+    open.value = true
+    openTimeout = null
+  }, props.openDelay ?? 0)
 }
 
 function onMouseLeave() {
-  // cancel programmed opening
-  if (openTimeout) {
-    // clearTimeout(openTimeout);
-    // openTimeout = null;
-    clearTimeout(openTimeout);
-    openTimeout = null;
-  }
-  // dropdown already closed
-  if (!open.value) {
-    return;
-  }
-  // closeTimeout =
-  //   closeTimeout ||
-  //   setTimeout(() => {
-  //     open.value = false;
-  //     closeTimeout = null;
-  //   }, 0);
-  closeTimeout =
-    closeTimeout ||
-    setTimeout(() => {
-      open.value = false;
-      closeTimeout = null;
-    }, 0);
+  clearTimeout(openTimeout) // cancel a pending open
+  openTimeout = null
+  if (!open.value || closeTimeout) return
+  closeTimeout = setTimeout(() => {
+    open.value = false
+    closeTimeout = null
+  }, props.closeDelay ?? 0)
 }
+
+onBeforeUnmount(() => {
+  clearTimeout(openTimeout)
+  clearTimeout(closeTimeout)
+})
 </script>
 
-<style lang="scss" scoped>
-.w-fit{
-  white-space: nowrap !important;
-  font-family: var(--font-400) !important;
-}
-.shadow-tooltip {
-  box-shadow: 0px 6px 20px rgba(0, 0, 0, 0.0941176471);
-  z-index: 9999 !important;
-}
-
-::v-deep .truncate.relative {
-  overflow: unset;
-  text-overflow: unset;
-  white-space: unset;
-}
-
-.default-text-toolip{
-  white-space: nowrap !important;
-  padding: 4px 10px !important;
+<!--
+  GLOBAL (non-scoped), namespaced .rt-*: UPopover portals its content to <body> (and the isPopper branch
+  teleports too), so scoped CSS / ::v-deep can't reach either. No !important — Tailwind 4 utilities live in
+  @layer and unlayered CSS wins.
+-->
+<style lang="scss">
+// One surface for both branches (UPopover content + isPopper body)
+@mixin rt-surface {
+  color: var(--c-text);
+  background: var(--bg-content) !important;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-sm);
+  box-shadow:
+    0 0 4px rgb(0 0 0 / 0.06),
+    0 0 10px rgb(0 0 0 / 0.05),
+    0 2px 8px rgb(0 0 0 / 0.06);
+  font-family: var(--font-400, var(--font-fallback));
 }
 
-:global(.rtoopip-bg) { // using in RVisualEditor
-  background: var(--bg-tertiary);
-  color: var(--color-tooltip-text);
-  border: 1px solid var(--color-tooltip-border);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
-  padding:5px 11px;
+// Only used when the trigger slot is plain text / several nodes
+.rt-tooltip-trigger {
+  display: inline-flex;
+  max-width: 100%;
 }
 
-// .rt-popover-content {
-//   background: var(--bg-wrapper) !important;
-//   // background-color: var(--bg-tertiary) !important;
-// }
+// ═══════════ UPopover branch ═══════════
+.rt-tooltip-content {
+  @include rt-surface;
+  z-index: 5555555;
+  padding: 0;
+  overflow: visible;
+  transform-origin: var(--reka-hover-card-content-transform-origin, var(--reka-popover-content-transform-origin));
 
-// Override the Nuxt UI Popover background using your custom class:
-:global(.rt-popover-content) {
+  // fade-in offset per side: the tooltip drifts in from the trigger (--_x / --_y feed the keyframes)
+  --_x: 0px;
+  --_y: 6px;
+
+  &[data-side='top']    { --_x: 0px;  --_y: 6px; }
+  &[data-side='bottom'] { --_x: 0px;  --_y: -6px; }
+  &[data-side='left']   { --_x: 6px;  --_y: 0px; }
+  &[data-side='right']  { --_x: -6px; --_y: 0px; }
+
+  &[data-state='open']   { animation: rt-tooltip-in var(--rt-duration, 170ms) var(--rt-ease, cubic-bezier(0.16, 1, 0.3, 1)) both; }
+  &[data-state='closed'] { animation: rt-tooltip-out 110ms ease-in both; }
+
+  // plain text tooltip: never intercept the pointer, hide on touch screens
+  &--static {
+    pointer-events: none;
+
+    @media (pointer: coarse) {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state] { animation-duration: 1ms; }
+  }
+}
+
+// Arrow — the SAME element/class on both branches: UPopover renders it through `ui.arrow`,
+// the isPopper branch renders the identical <svg> (Reka's 10×5 triangle polygon).
+.rt-tooltip-arrow {
+  // overflow: visible; // let the 1px stroke render fully
+  fill: var(--bg-content, var(--ui-bg, #fff)) !important;
+  stroke: var(--c-border, var(--ui-border, #e4e4e7)) !important;
+
+  // polygon {
+  //   stroke-width: 1px;
+  //   vector-effect: non-scaling-stroke; // crisp 1px that matches the panel border, not scaled with the 30×10 viewBox
+  // }
+}
+
+// ═══════════ shared content ═══════════
+.rt-tooltip-body {
+  width: max-content; // short text stays on one line…
+  max-width: min(20rem, calc(100vw - 1rem)); // …long text wraps instead of overflowing the screen
+}
+
+.rt-tooltip-text {
   display: block;
-  background: var(--bg-tertiary);
-  color: var(--color-tooltip-text);
+  padding: 6px 12px;
   font-size: 0.75rem;
   font-weight: 500;
-  padding: 6px 3px !important;
-  border-radius: 8px;
-  white-space: nowrap;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  line-height: 1.4;
   letter-spacing: 0.01em;
-  border: 1px solid var(--color-tooltip-border);
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
-// .rt-tooltip-animation {
-//   animation: rt-tooltip-enter 150ms ease-out both;
-// }
-
-// [data-side='top'] .rt-tooltip-animation {
-//   --tooltip-y: 5px;
-// }
-
-// [data-side='bottom'] .rt-tooltip-animation {
-//   --tooltip-y: -5px;
-// }
-
-// [data-side='left'] .rt-tooltip-animation {
-//   --tooltip-x: 5px;
-// }
-
-// [data-side='right'] .rt-tooltip-animation {
-//   --tooltip-x: -5px;
-// }
-
-// @keyframes rt-tooltip-enter {
-//   from {
-//     opacity: 0;
-//     transform: translate(
-//       var(--tooltip-x, 0),
-//       var(--tooltip-y, 5px)
-//     ) scale(0.98);
-//   }
-
-//   to {
-//     opacity: 1;
-//     transform: translate(0, 0) scale(1);
-//   }
-// }
-
-
-
-// make the animation automatically follow the Popover's actual placement (top, bottom, left, right) using Nuxt UI / Reka UI's data-side attribute.
-// .rt-popover-content {
-//   overflow: visible !important;
-//   transform-origin: var(--reka-popover-content-transform-origin);
-// }
-
-// .rt-tooltip-animation {
-//   animation: rt-tooltip-enter 160ms ease-out both;
-//   will-change: transform, opacity;
-// }
-
-// /* Top */
-// .rt-popover-content[data-side='top'] {
-//   --tooltip-x: 0px;
-//   --tooltip-y: 6px;
-// }
-
-// /* Bottom */
-// .rt-popover-content[data-side='bottom'] {
-//   --tooltip-x: 0px;
-//   --tooltip-y: -6px;
-// }
-
-// /* Left */
-// .rt-popover-content[data-side='left'] {
-//   --tooltip-x: 6px;
-//   --tooltip-y: 0px;
-// }
-
-// /* Right */
-// .rt-popover-content[data-side='right'] {
-//   --tooltip-x: -6px;
-//   --tooltip-y: 0px;
-// }
-
-// @keyframes rt-tooltip-enter {
-//   from {
-//     opacity: 0;
-//     transform: translate3d(
-//       var(--tooltip-x, 0px),
-//       var(--tooltip-y, 6px),
-//       0
-//     ) scale(0.98);
-//   }
-
-//   to {
-//     opacity: 1;
-//     transform: translate3d(0, 0, 0) scale(1);
-//   }
-// }
-
-
-:global(.rt-popover-content) {
-  z-index: 5555555 !important;
-  overflow: visible !important;
-  transform-origin: var(--reka-popover-content-transform-origin);
+.rt-tooltip-kbds {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: 8px;
+  vertical-align: middle;
 }
 
-// :global(.rt-tooltip-animation) {
-//   animation: rt-tooltip-enter 160ms ease-out both;
-//   will-change: transform, opacity;
-// }
-
-:global(.rt-tooltip-animation) {
-  animation: rt-tooltip-enter 160ms ease-out both;
-  will-change: transform, opacity;
+// ═══════════ isPopper branch ═══════════
+.rt-popper-wrapper {
+  position: relative;
+  display: inline-flex;
+  width: 100%;
 }
 
-:global(.rt-popover-content[data-side='top']) {
-  --tooltip-x: 0px;
-  --tooltip-y: 6px;
+.rt-popper {
+  z-index: 5555555;
+  pointer-events: none;
+  max-width: 20rem;
+
+  @media (pointer: coarse) {
+    display: none; // hover tooltips make no sense on touch screens (hides the arrow too)
+  }
 }
 
-:global(.rt-popover-content[data-side='bottom']) {
-  --tooltip-x: 0px;
-  --tooltip-y: -6px;
+.rt-popper-body {
+  @include rt-surface;
+  width: max-content;
+  max-width: min(20rem, calc(100vw - 1rem));
+  overflow: visible;
 }
 
-:global(.rt-popover-content[data-side='left']) {
-  --tooltip-x: 6px;
-  --tooltip-y: 0px;
+// Popper.js writes `left:0` + `transform: translate(x, 0)` (cross axis) on [data-popper-arrow] and sets
+// data-popper-placement on .rt-popper, so: CSS owns the main-axis offset + rotation, Popper owns the sliding.
+.rt-popper-arrow {
+  position: absolute;
+  width: 10px;
+  height: 5px;
+  pointer-events: none;
+
+  .rt-tooltip-arrow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: block;
+    width: 10px;
+    height: 5px;
+    transform: translate(-50%, -50%); // polygon points DOWN by default (tooltip above the trigger)
+  }
 }
 
-:global(.rt-popover-content[data-side='right']) {
-  --tooltip-x: -6px;
-  --tooltip-y: 0px;
+// tooltip above the trigger → arrow on the bottom edge, pointing down
+.rt-popper[data-popper-placement^='top'] .rt-popper-arrow {
+  bottom: -5px;
 }
-//closing animation
-:global([data-state='closed'] .rt-tooltip-animation) {
-  animation: rt-tooltip-leave 120ms ease-in both;
+
+// tooltip below → arrow on the top edge, pointing up
+.rt-popper[data-popper-placement^='bottom'] .rt-popper-arrow {
+  top: -5px;
+
+  .rt-tooltip-arrow { transform: translate(-50%, -50%) rotate(180deg); }
 }
+
+// tooltip to the left → arrow on the right edge, pointing right (box is 5×10 so Popper centers it correctly)
+.rt-popper[data-popper-placement^='left'] .rt-popper-arrow {
+  right: -5px;
+  width: 5px;
+  height: 10px;
+
+  .rt-tooltip-arrow { transform: translate(-50%, -50%) rotate(-90deg); }
+}
+
+// tooltip to the right → arrow on the left edge, pointing left
+.rt-popper[data-popper-placement^='right'] .rt-popper-arrow {
+  left: -5px;
+  width: 5px;
+  height: 10px;
+
+  .rt-tooltip-arrow { transform: translate(-50%, -50%) rotate(90deg); }
+}
+
+// isPopper enter / leave — same fade + drift as the UPopover branch. <Transition> adds .rt-popper-in / .rt-popper-out
+// (+ .rt-tooltip-from-<side>) to .rt-popper; the animation runs on .rt-tooltip-anim so it never fights the inline
+// `transform: translate()` Popper.js uses to position .rt-popper.
+.rt-popper-in .rt-tooltip-anim  { animation: rt-tooltip-in var(--rt-duration, 170ms) var(--rt-ease, cubic-bezier(0.16, 1, 0.3, 1)) both; }
+.rt-popper-out .rt-tooltip-anim { animation: rt-tooltip-out 110ms ease-in both; }
+
+.rt-tooltip-from-top    { --_x: 0px;  --_y: 6px;  .rt-tooltip-anim { transform-origin: bottom center; } }
+.rt-tooltip-from-bottom { --_x: 0px;  --_y: -6px; .rt-tooltip-anim { transform-origin: top center; } }
+.rt-tooltip-from-left   { --_x: 6px;  --_y: 0px;  .rt-tooltip-anim { transform-origin: right center; } }
+.rt-tooltip-from-right  { --_x: -6px; --_y: 0px;  .rt-tooltip-anim { transform-origin: left center; } }
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-@keyframes rt-tooltip-enter {
-  from {
-    opacity: 0;
-    transform: translate3d(
-      var(--tooltip-x, 0px),
-      var(--tooltip-y, 6px),
-      0
-    ) scale(0.98);
-  }
-
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
+  .rt-popper-in .rt-tooltip-anim,
+  .rt-popper-out .rt-tooltip-anim { animation-duration: 1ms; }
 }
 
-
-@keyframes rt-tooltip-leave {
-  from {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-
-  to {
-    opacity: 0;
-    transform: translate3d(
-      var(--tooltip-x, 0px),
-      var(--tooltip-y, 6px),
-      0
-    ) scale(0.98);
-  }
+// Kept for RVisualEditor (it reuses this class on its own tooltip markup)
+.rtoopip-bg {
+  padding: 5px 11px;
+  color: var(--c-text);
+  background: var(--bg-content);
+  border: 1px solid var(--c-border);
+  box-shadow:
+    0 0 4px rgb(0 0 0 / 0.06),
+    0 0 10px rgb(0 0 0 / 0.05),
+    0 2px 8px rgb(0 0 0 / 0.06);
 }
 
-:global(.rt-tooltip-enter-active),
-:global(.rt-tooltip-leave-active) {
-  transition: opacity 160ms ease;
-  will-change: opacity;
+@keyframes rt-tooltip-in {
+  from { opacity: 0; transform: translate(var(--_x, 0), var(--_y, 0)) scale(0.96); }
+  to   { opacity: 1; transform: none; }
 }
 
-:global(.rt-tooltip-enter-from),
-:global(.rt-tooltip-leave-to) {
-  opacity: 0;
+@keyframes rt-tooltip-out {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: scale(0.97); }
 }
-
-:global(.rt-tooltip-enter-to),
-:global(.rt-tooltip-leave-from) {
-  opacity: 1;
-}
-
-:global(.rt-tooltip-enter-active .rt-tooltip-anim),
-:global(.rt-tooltip-leave-active .rt-tooltip-anim) {
-  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  will-change: transform;
-}
-
-:global(.rt-tooltip-enter-from .rt-tooltip-anim),
-:global(.rt-tooltip-leave-to .rt-tooltip-anim) {
-  transform: translate3d(
-    var(--rt-tooltip-x, 0px),
-    var(--rt-tooltip-y, 6px),
-    0
-  ) scale(0.98);
-}
-
-:global(.rt-tooltip-enter-to .rt-tooltip-anim),
-:global(.rt-tooltip-leave-from .rt-tooltip-anim) {
-  transform: translate3d(0, 0, 0) scale(1);
-}
-
-:global(.rt-tooltip-from-top),
-:global(.rt-tooltip-to-top) {
-  --rt-tooltip-x: 0px;
-  --rt-tooltip-y: 6px;
-}
-
-:global(.rt-tooltip-from-bottom),
-:global(.rt-tooltip-to-bottom) {
-  --rt-tooltip-x: 0px;
-  --rt-tooltip-y: -6px;
-}
-
-:global(.rt-tooltip-from-left),
-:global(.rt-tooltip-to-left) {
-  --rt-tooltip-x: 6px;
-  --rt-tooltip-y: 0px;
-}
-
-:global(.rt-tooltip-from-right),
-:global(.rt-tooltip-to-right) {
-  --rt-tooltip-x: -6px;
-  --rt-tooltip-y: 0px;
-}
-
-// //closing animation
-// [data-state='closed'] .rt-tooltip-animation {
-//   animation: rt-tooltip-leave 120ms ease-in both;
-// }
-
-// @keyframes rt-tooltip-leave {
-//   from {
-//     opacity: 1;
-//     transform: translate3d(0, 0, 0) scale(1);
-//   }
-
-//   to {
-//     opacity: 0;
-//     transform: translate3d(
-//       var(--tooltip-x, 0px),
-//       var(--tooltip-y, 6px),
-//       0
-//     ) scale(0.98);
-//   }
-// }
-// .tooltip-enter-active,
-// .tooltip-leave-active {
-//   transition: opacity 0.15s ease, transform 0.15s ease;
-// }
-
-// .tooltip-enter-from {
-//   opacity: 0;
-//   transform: translateY(-50%) translateX(-6px) !important;
-// }
-
-// .tooltip-leave-to {
-//   opacity: 0;
-//   transform: translateY(-50%) translateX(-6px) !important;
-// }
-
-
 </style>
-

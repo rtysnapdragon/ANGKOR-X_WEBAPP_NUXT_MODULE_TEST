@@ -103,7 +103,7 @@
 <script setup>
 import { FwbDropdown, FwbListGroup, FwbListGroupItem } from "flowbite-vue";
 const { t } = useI18n();
-import RTooltip from '../RTooltip.vue'
+import RTooltip from '../RTooltip_v1.vue'
 const props = defineProps(["items", "closeInside","use"]);
 const close = computed(() => props.closeInside);
 const dataMenu = useMenuStore();

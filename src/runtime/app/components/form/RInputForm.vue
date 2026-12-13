@@ -324,7 +324,7 @@
 <script setup>
 import FileUpload from '../files/FileUpload.vue'
 import RRadios from '../checkRadio/RRadios.vue'
-import RTooltip from '../RTooltip.vue'
+import RTooltip from '../RTooltip_v1.vue'
 import RViewInfo from '../RViewInfo.vue'
 const state = defineModel("state");
 const props = defineProps(["input"]);

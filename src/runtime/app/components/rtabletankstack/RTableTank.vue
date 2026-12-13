@@ -328,7 +328,7 @@ const loading = defineModel("loading", { default: false });
 const { t, locale } = useI18n();
 const toast = useToast();
 const slots = useSlots();
-const store = useRTableDataStore();
+const rTableStore = useRTableDataStore();
 const off = [];
 // let alive = true;
 // onBeforeUnmount(() => { alive = false; });
@@ -956,9 +956,9 @@ const order = () => {
 };
 function save(body = { Pages: page.value, Records: record.value, Search: query.value, ...order() }, data = resultData.value) {
   if (isEmpty(props.stateKey)) return;
-  const prev = store.data[props.stateKey] ?? {};
-  const state = { ...store.data, [props.stateKey]: { ...prev, ...body, data, columns: prev.columns ?? [] } };
-  store.setData(state);
+  const prev = rTableStore.data[props.stateKey] ?? {};
+  const state = { ...rTableStore.data, [props.stateKey]: { ...prev, ...body, data, columns: prev.columns ?? [] } };
+  rTableStore.setData(state);
   return state;
 }
 
@@ -1016,7 +1016,8 @@ async function getData(force = false) {
       listAllSelect = [];
     }
     // if (isNotEmpty(props.api?.where)) res = res?.[props.api.where];
-    if (isNotEmpty(props.api?.where)) res = res?.[props.api.where] ?? res;
+    // if (isNotEmpty(props.api?.where)) res = res?.[props.api.where] ?? res;
+    if (isNotEmpty(props.api?.where)) {res = get(res, props.api.where) ?? res} //support nested paths using Lodash get: where: 'data.content'
     emits("update:dataSrc", res);
     if (isNotEmpty(res?.dataSrc)) res = res.dataSrc;
     if (props.stateKey) emits("onSaveState", save(body, res ?? []));
@@ -1073,9 +1074,9 @@ async function load(force = false) {
 
 async function boot() {
   booting = true; ready = false;
-  const _st = props.stateKey && store.data?.[props.stateKey];
+  const _st = props.stateKey && rTableStore.data?.[props.stateKey];
   //Make remeber reload &selection
-  const st = props.stateKey ? store.data?.[props.stateKey] : null;
+  const st = props.stateKey ? rTableStore.data?.[props.stateKey] : null;
   const u = fromUrl();
   const Pages = u.Pages ?? st?.Pages, Records = u.Records ?? st?.Records;
   if (Pages || Records) setPag({ pageIndex: (Pages ?? 1) - 1, pageSize: Records ?? size0 });
