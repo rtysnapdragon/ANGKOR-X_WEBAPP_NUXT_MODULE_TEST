@@ -45,9 +45,9 @@ export const useConfirmStore = defineStore( 'ConfirmStore', {
         try {
           this.loading = true
           
-          await this.confirm.onConfirm()
+          await this.confirm?.onConfirm()
 
-          await this.confirm.onCancel()
+          await this.confirm?.onCancel()
           this.hide()
         } catch (error) {
           this.loading = false

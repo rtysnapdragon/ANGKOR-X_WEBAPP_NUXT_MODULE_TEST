@@ -329,7 +329,12 @@ function onCloseModal() {
 
   border: 0;
   border-radius: var(--rm-radius, var(--r-xl));
-  box-shadow: none;
+  // box-shadow: none;
+  box-shadow:
+    0 0 4px rgb(0 0 0 / 0.06),
+    0 0 10px rgb(0 0 0 / 0.05),
+    0 2px 8px rgb(0 0 0 / 0.06),
+    -4px 0 8px rgb(0 0 0 / 0.08);
 
   > * {
     border-width: 0;

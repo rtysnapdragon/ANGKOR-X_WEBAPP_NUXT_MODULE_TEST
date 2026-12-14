@@ -24,7 +24,7 @@ const value = computed(() => prop.value);
 
   .label-group-modal {
     font-size: 12px;
-    color: var(--color-w-b-2);
+    color: var(--color-w-b-3);
   }
 
   .value-group-detail {

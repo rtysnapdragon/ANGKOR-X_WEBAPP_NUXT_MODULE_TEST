@@ -46,7 +46,7 @@ const normalize = (value) => {
     font-size: 13px;
     line-height: 13px;
     font-family: var(--font-400);
-    color: var(--color-w-b-1);
+    color: var(--color-w-b-3);
 
     &.m {
       font-size: 15px;

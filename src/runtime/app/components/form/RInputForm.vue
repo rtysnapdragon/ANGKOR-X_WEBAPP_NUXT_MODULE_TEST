@@ -176,7 +176,7 @@
       :ref="(elm) => setRefInput(elm, input.name)"
     />
 
-    <RDateRangePicker
+    <RDatePicker
       v-else-if="input.type == 'dateRange'"
       v-model="input.value"
       :label="input.value"
@@ -208,7 +208,7 @@
          modelApi:{start:'Start',end:'End'}
     -->
 
-    <RCheckbox
+    <!-- <RCheckbox
       v-else-if="input.type == 'checkbox'"
       v-model="state[input.name]"
       :label="input.label"
@@ -236,6 +236,104 @@
     >
       <template #label v-if="isNotEmpty(input.slotLabel)">
         {{ input.slotLabel }}
+      </template>
+    </RCheckboxes> -->
+
+    <!--
+      checkbox: boolean / 'indeterminate' / array (with `value`) model.
+      input: label, description, help, name, id, required, value, disabled, indeterminate, nowrap,
+             size, variant, indicator, color, icon, indeterminateIcon, loading, permission, resource,
+             ui, class, slotLabel, slotDescription (string | (state) => string), onChange(value, state)
+    -->
+    <RCheckbox
+      v-else-if="input.type == 'checkbox'"
+      v-model="state[input.name]"
+      :label="input.label"
+      :description="input.description"
+      :help="input.help"
+      :name="input.name"
+      :id="input.id"
+      :required="input.required"
+      :value="input.value"
+      :disabled="input.disabled"
+      :indeterminate="input.indeterminate"
+      :nowrap="input.nowrap"
+      :size="input.size"
+      :variant="input.variant"
+      :indicator="input.indicator"
+      :color="input.color"
+      :icon="input.icon"
+      :indeterminate-icon="input.indeterminateIcon"
+      :loading="input.loading"
+      :permission="input.permission"
+      :resource="input.resource"
+      :ui="input.ui"
+      :class="input.class"
+      :ref="(elm) => setRefInput(elm, input.name)"
+      @update:model-value="
+        (v) => (isNotEmpty(input.onChange) ? input.onChange(v, state) : '')
+      "
+    >
+      <template #label v-if="isNotEmpty(input.slotLabel)">
+        {{ slotText(input.slotLabel, state) }}
+      </template>
+      <template #description v-if="isNotEmpty(input.slotDescription)">
+        {{ slotText(input.slotDescription, state) }}
+      </template>
+    </RCheckbox>
+
+    <!--
+      groupCheckbox: array model of item values.
+      input: items | options, valueKey, labelKey, descriptionKey, legend, name, id, required, disabled,
+             orientation, variant, indicator, size, color, icon, loading, permission, resource,
+             columns, minItemWidth, gap, nowrap, isBorder, ui {root,legend,grid,item}, uiCheckbox,
+             slotLegend, slotLabel, slotDescription (string | ({ item, value, label, checked }) => string),
+             onChange(next, state, item)
+      item:  string | number | { value, label, description, disabled, permission, resource, color, icon }
+    -->
+    <RCheckboxes
+      v-else-if="input.type == 'groupCheckbox'"
+      v-model="state[input.name]"
+      :items="input.items"
+      :options="input.options"
+      :value-key="input.valueKey"
+      :label-key="input.labelKey"
+      :description-key="input.descriptionKey"
+      :legend="input.legend"
+      :name="input.name"
+      :id="input.id"
+      :required="input.required"
+      :disabled="input.disabled"
+      :orientation="input.orientation"
+      :variant="input.variant"
+      :indicator="input.indicator"
+      :size="input.size"
+      :color="input.color"
+      :icon="input.icon"
+      :loading="input.loading"
+      :permission="input.permission"
+      :resource="input.resource"
+      :columns="input.columns"
+      :min-item-width="input.minItemWidth"
+      :gap="input.gap"
+      :nowrap="input.nowrap"
+      :is-border="input.isBorder"
+      :ui="input.ui"
+      :ui-checkbox="input.uiCheckbox"
+      :ref="(elm) => setRefInput(elm, input.name)"
+      @change="
+        (next, item) =>
+          isNotEmpty(input.onChange) ? input.onChange(next, state, item) : ''
+      "
+    >
+      <template #legend v-if="isNotEmpty(input.slotLegend)">
+        {{ slotText(input.slotLegend, state) }}
+      </template>
+      <template #label="slot" v-if="isNotEmpty(input.slotLabel)">
+        {{ slotText(input.slotLabel, slot) }}
+      </template>
+      <template #description="slot" v-if="isNotEmpty(input.slotDescription)">
+        {{ slotText(input.slotDescription, slot) }}
       </template>
     </RCheckboxes>
 
@@ -324,7 +422,7 @@
 <script setup>
 import FileUpload from '../files/FileUpload.vue'
 import RRadios from '../checkRadio/RRadios.vue'
-import RTooltip from '../RTooltip_v1.vue'
+import RTooltip from '../RTooltip.vue'
 import RViewInfo from '../RViewInfo.vue'
 const state = defineModel("state");
 const props = defineProps(["input"]);
@@ -363,7 +461,8 @@ setTimeout(() => {
     { deep: true, immediate: true }
   );
 }, 300);
-
+// slot content from config: a plain string, or a function receiving the slot props / state
+const slotText = (v, ...args) => (typeof v === "function" ? v(...args) : v);
 const getPlaceholder = () => {
   if (isNotEmpty(input.value.placeholder)) {
     return input.value.placeholder;

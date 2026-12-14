@@ -1,5 +1,7 @@
 <template>
   <fieldset
+    :id="id"
+    ref="root"
     class="r-checkboxes"
     :class="[
       `r-checkboxes--${orientation}`,
@@ -16,8 +18,9 @@
 
     <div class="r-checkboxes__grid" :class="ui.grid" :style="gridStyle">
       <RCheckbox
-        v-for="(it, i) in normalized"
-        :key="typeof it.value === 'object' ? i : `${it.value}`"
+        v-for="it in normalized"
+        :id="`${baseId}-${it.index}`"
+        :key="it.value == null || typeof it.value === 'object' ? it.index : String(it.value)"
         :class="ui.item"
         :model-value="isSelected(it.value)"
         :value="it.value"
@@ -27,8 +30,14 @@
         :size="size"
         :variant="variant"
         :indicator="indicator"
+        :color="it.color ?? color"
+        :icon="it.icon ?? icon"
+        :loading="loading"
         :nowrap="nowrap"
         :disabled="disabled || it.disabled"
+        :permission="it.permission ?? permission"
+        :resource="it.resource ?? resource"
+        :ui="uiCheckbox"
         @update:model-value="toggle(it, $event)"
       >
         <template v-if="$slots.label" #label><slot name="label" v-bind="slotProps(it)" /></template>
@@ -39,17 +48,22 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, toRaw, useId } from 'vue'
 import RCheckbox from './RCheckbox.vue'
 
 /**
- * Checkbox group, same API shape as Nuxt UI's UCheckboxGroup.
- * v-model is an array of item *values*.
- * Items are primitives or objects: { value, label, description, disabled } (keys are configurable).
- * Default layout is a responsive grid; each cell is `box + label` on one line (ellipsis).
+ * Checkbox group, same API shape as Nuxt UI's UCheckboxGroup, built on RCheckbox (→ UCheckbox).
+ *
+ * v-model: array of item *values*.
+ * Items: primitives or objects `{ value, label, description, disabled, permission, resource, color, icon }`
+ *        (value / label / description keys are configurable).
+ * Group-level props are forwarded to every item; an item field wins over the group value.
+ * Emits: `update:modelValue`, `change(next, item)`, `onChange(next, item)` (legacy alias).
+ * Slots: `legend`, `label`, `description` (item slots get { item, value, label, description, checked, disabled }).
+ * Expose: `focus()` → first enabled checkbox.
  */
 const model = defineModel({ default: () => [] })
-const emit = defineEmits(['change'])
+const emit = defineEmits(['change', 'onChange'])
 
 const props = defineProps({
   items: { type: Array, default: undefined },
@@ -59,30 +73,48 @@ const props = defineProps({
   descriptionKey: { type: String, default: 'description' },
   legend: { type: String, default: undefined },
   name: { type: String, default: undefined },
+  id: { type: String, default: undefined },
   required: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
+  loading: { type: Boolean, default: false },
   // horizontal (default) = responsive grid, vertical = one column
   orientation: { type: String, default: 'horizontal', validator: (v) => ['horizontal', 'vertical'].includes(v) },
   variant: { type: String, default: 'list', validator: (v) => ['list', 'card'].includes(v) },
-  indicator: { type: String, default: 'start', validator: (v) => ['start', 'end'].includes(v) },
-  size: { type: String, default: 'md', validator: (v) => ['sm', 'md', 'lg'].includes(v) },
+  indicator: { type: String, default: 'start', validator: (v) => ['start', 'end', 'hidden'].includes(v) },
+  size: { type: String, default: 'md', validator: (v) => ['xs', 'sm', 'md', 'lg', 'xl'].includes(v) },
+  color: { type: String, default: undefined },
+  icon: { type: String, default: undefined },
+  permission: { type: String, default: undefined }, // applied to every item unless the item overrides it
+  resource: { type: String, default: undefined },
   columns: { type: [Number, String], default: undefined }, // 3 → 3 equal columns, or any grid-template-columns
   minItemWidth: { type: [Number, String], default: 150 }, // smallest grid column
   gap: { type: String, default: undefined }, // CSS gap, e.g. "10px 16px"
   nowrap: { type: Boolean, default: true }, // box + label stay on one line
   isBorder: { type: Boolean, default: true },
-  ui: { type: Object, default: () => ({}) }, // { root, legend, grid, item } extra classes
+  ui: { type: Object, default: () => ({}) }, // { root, legend, grid, item } extra classes for the group
+  uiCheckbox: { type: Object, default: undefined }, // UCheckbox `ui` slots, applied to every item
 })
 
+const root = ref()
+const uid = useId() // SSR-safe
+const baseId = computed(() => props.id ?? `r-checkboxes-${uid}`)
+
+const str = (v) => (v == null ? undefined : String(v))
+
 const normalized = computed(() =>
-  (props.items ?? props.options ?? []).map((raw) => {
+  (props.items ?? props.options ?? []).map((raw, index) => {
     const obj = raw !== null && typeof raw === 'object'
     return {
       raw,
+      index,
       value: obj ? raw[props.valueKey] : raw,
-      label: obj ? raw[props.labelKey] : String(raw),
-      description: obj ? raw[props.descriptionKey] : undefined,
+      label: obj ? str(raw[props.labelKey]) : String(raw),
+      description: obj ? str(raw[props.descriptionKey]) : undefined,
       disabled: obj && !!raw.disabled,
+      permission: obj ? raw.permission : undefined,
+      resource: obj ? raw.resource : undefined,
+      color: obj ? raw.color : undefined,
+      icon: obj ? raw.icon : undefined,
     }
   }),
 )
@@ -91,14 +123,17 @@ const current = computed(() => {
   const v = model.value
   return Array.isArray(v) ? v : v == null || v === '' ? [] : [v]
 })
-const isSelected = (value) => current.value.some((x) => Object.is(x, value))
+// toRaw: model arrays read through reactive state hand back proxies, `items` may hold raw objects.
+const same = (a, b) => Object.is(toRaw(a), toRaw(b))
+const isSelected = (value) => current.value.some((x) => same(x, value))
 
 function toggle(it, on) {
   if (props.disabled || it.disabled || it.value == null) return
   if (on === isSelected(it.value)) return
-  const next = on ? [...current.value, it.value] : current.value.filter((x) => !Object.is(x, it.value))
+  const next = on ? [...current.value, it.value] : current.value.filter((x) => !same(x, it.value))
   model.value = next
-  emit('change', next)
+  emit('change', next, it.raw)
+  emit('onChange', next, it.raw)
 }
 
 const px = (v) => (typeof v === 'number' ? `${v}px` : v)
@@ -110,7 +145,18 @@ const gridStyle = computed(() => ({
     : {}),
 }))
 
-const slotProps = (it) => ({ item: it.raw, value: it.value, label: it.label, checked: isSelected(it.value) })
+const slotProps = (it) => ({
+  item: it.raw,
+  value: it.value,
+  label: it.label,
+  description: it.description,
+  checked: isSelected(it.value),
+  disabled: props.disabled || it.disabled,
+})
+
+defineExpose({
+  focus: () => root.value?.querySelector('button:not([disabled]), input:not([disabled])')?.focus(),
+})
 </script>
 
 <style lang="scss">

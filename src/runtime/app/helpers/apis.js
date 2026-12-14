@@ -464,8 +464,7 @@ const api = {
     planDelete: 'api/v1/memberships/plans/delete/{plan_id}',
     planCreate: 'api/v1/memberships/plans/create',
     subscriptions: 'api/v1/memberships/subscriptions',
-    subscriptionList: 'api/v1/subscriptions/subscriptions/list',
-    // subscriptionList: 'api/v1/subscriptions/plans/list',
+    subscriptionList: 'api/v1/subscriptions/list',
     // subscriptionList: 'api/v1/memberships/subscriptions/list',
     subscription: 'api/v1/memberships/subscriptions/{subscription_id}',
     subscriptionUpdate: 'api/v1/memberships/subscriptions/update/{subscription_id}',
@@ -474,6 +473,25 @@ const api = {
     payment: 'api/v1/memberships/payments/{payment_id}',
     paymentComplete: 'api/v1/memberships/payments/{payment_id}/complete',
     paymentUpdate: 'api/v1/memberships/payments/update/{payment_id}',
+
+    plans:{
+      list: 'api/v1/plans/list',
+      create: 'api/v1/plans/create',
+      update: 'api/v1/plans/update',
+      delete: 'api/v1/plans/delete',
+    },
+    subscriptions:{
+      list: 'api/v1/subscriptions/list',
+      create: 'api/v1/subscriptions/create',
+      update: 'api/v1/subscriptions/update',
+      delete: 'api/v1/subscriptions/delete',
+    },
+    payments:{
+      list: 'api/v1/payments/list',
+      create: 'api/v1/payments/create',
+      update: 'api/v1/payments/update',
+      delete: 'api/v1/payments/delete',
+    },
   },
 }
 

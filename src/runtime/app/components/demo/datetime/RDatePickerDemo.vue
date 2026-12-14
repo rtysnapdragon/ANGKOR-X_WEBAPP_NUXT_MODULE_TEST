@@ -1,6 +1,6 @@
 <script setup>
 /**
- * RDateInputPicker: live examples (drop in pages/ to preview).
+ * RDatePicker: live examples (drop in pages/ to preview).
  * Every block is independent; copy what you need.
  */
 import { computed, ref, shallowRef, useTemplateRef } from 'vue'
@@ -93,7 +93,7 @@ const tr = computed(() => ({ title: tBy({ en: 'Trip dates', km: 'កាលបរ
 <template>
   <div :key="lang" class="ex">
     <header class="ex__bar">
-      <h1>RDateInputPicker</h1>
+      <h1>RDatePicker</h1>
       <div class="ex__lang">
         <button v-for="l in ['en', 'km', 'zh']" :key="l" type="button" :class="{ on: lang === l }" @click="lang = l">{{ l }}</button>
       </div>
@@ -102,61 +102,61 @@ const tr = computed(() => ({ title: tBy({ en: 'Trip dates', km: 'កាលបរ
     <section>
       <h2>1 · Basics</h2>
       <div class="ex__grid">
-        <RDateInputPicker v-model="basic" label="Single date (default)" hint="Click the field" />
-        <RDateInputPicker v-model="withValue" label="Pre-filled" />
-        <RDateInputPicker v-model="basicRange" range label="Range" />
+        <RDatePicker v-model="basic" label="Single date (default)" hint="Click the field" />
+        <RDatePicker v-model="withValue" label="Pre-filled" />
+        <RDatePicker v-model="basicRange" range label="Range" />
       </div>
     </section>
 
     <section>
       <h2>2 · Value types</h2>
       <div class="ex__grid">
-        <RDateInputPicker v-model="asIso" value-type="iso" label="ISO string" :hint="String(asIso)" />
-        <RDateInputPicker v-model="asDate" value-type="date" label="JS Date" :hint="String(asDate)" />
-        <RDateInputPicker v-model="asIsoRange" range value-type="iso" label="ISO range" :hint="JSON.stringify(asIsoRange)" />
-        <RDateInputPicker v-model="fromString" value-type="iso" label="Bound to a string" />
+        <RDatePicker v-model="asIso" value-type="iso" label="ISO string" :hint="String(asIso)" />
+        <RDatePicker v-model="asDate" value-type="date" label="JS Date" :hint="String(asDate)" />
+        <RDatePicker v-model="asIsoRange" range value-type="iso" label="ISO range" :hint="JSON.stringify(asIsoRange)" />
+        <RDatePicker v-model="fromString" value-type="iso" label="Bound to a string" />
       </div>
     </section>
 
     <section>
       <h2>3 · Min / max · disabled dates</h2>
       <div class="ex__grid">
-        <RDateInputPicker v-model="bounded" :min-value="min" :max-value="max" label="Next 3 months only" required />
-        <RDateInputPicker v-model="blocked" :disabled-dates="holidays" label="Holidays disabled" hint="25 Dec and 29 Dec – 2 Jan" />
-        <RDateInputPicker v-model="weekdaysOff" :disabled-weekdays="[0, 6]" label="No weekends" />
-        <RDateInputPicker v-model="custom" :is-date-disabled="d => d.day % 2 === 0" label="Custom rule: odd days only" />
-        <RDateInputPicker v-model="bounded" :disabled-dates="[noPast]" label="No past dates (open-ended rule)" />
-        <RDateInputPicker v-model="unavailable" range :is-date-unavailable="isBooked" label="Booked days block ranges" />
+        <RDatePicker v-model="bounded" :min-value="min" :max-value="max" label="Next 3 months only" required />
+        <RDatePicker v-model="blocked" :disabled-dates="holidays" label="Holidays disabled" hint="25 Dec and 29 Dec – 2 Jan" />
+        <RDatePicker v-model="weekdaysOff" :disabled-weekdays="[0, 6]" label="No weekends" />
+        <RDatePicker v-model="custom" :is-date-disabled="d => d.day % 2 === 0" label="Custom rule: odd days only" />
+        <RDatePicker v-model="bounded" :disabled-dates="[noPast]" label="No past dates (open-ended rule)" />
+        <RDatePicker v-model="unavailable" range :is-date-unavailable="isBooked" label="Booked days block ranges" />
       </div>
     </section>
 
     <section>
       <h2>4 · Range rules &amp; shortcuts</h2>
       <div class="ex__grid">
-        <RDateInputPicker v-model="stay" range :min-days="2" :max-days="7" :min-value="now" label="Stay: 2–7 days" hint="Too short / too long picks are rejected in the footer" />
-        <RDateInputPicker v-model="preset" range :shortcuts="customShortcuts" label="Custom shortcuts" />
-        <RDateInputPicker v-model="preset" range :shortcuts="false" :number-of-months="3" label="No shortcuts · 3 months" />
-        <RDateInputPicker v-model="preset" range :close-on-select="false" label="Stay open after selecting" />
+        <RDatePicker v-model="stay" range :min-days="2" :max-days="7" :min-value="now" label="Stay: 2–7 days" hint="Too short / too long picks are rejected in the footer" />
+        <RDatePicker v-model="preset" range :shortcuts="customShortcuts" label="Custom shortcuts" />
+        <RDatePicker v-model="preset" range :shortcuts="false" :number-of-months="3" label="No shortcuts · 3 months" />
+        <RDatePicker v-model="preset" range :close-on-select="false" label="Stay open after selecting" />
       </div>
     </section>
 
     <section>
       <h2>5 · Display formats (en · km · zh)</h2>
       <div class="ex__grid">
-        <RDateInputPicker v-model="fmtA" label="Default" />
-        <RDateInputPicker v-model="fmtA" :display-format="fmtFormats.iso" label="rdate key: iso" />
-        <RDateInputPicker v-model="fmtA" :display-format="fmtFormats.long" label="rdate key: dateLong" />
-        <RDateInputPicker v-model="fmtA" :display-format="fmtFormats.full" label="rdate key: dateFull" />
-        <RDateInputPicker v-model="fmtA" :display-format="fmtFormats.custom" label="Per-language pattern" />
-        <RDateInputPicker v-model="fmtA" :week-starts-on="1" label="Week starts Monday" />
+        <RDatePicker v-model="fmtA" label="Default" />
+        <RDatePicker v-model="fmtA" :display-format="fmtFormats.iso" label="rdate key: iso" />
+        <RDatePicker v-model="fmtA" :display-format="fmtFormats.long" label="rdate key: dateLong" />
+        <RDatePicker v-model="fmtA" :display-format="fmtFormats.full" label="rdate key: dateFull" />
+        <RDatePicker v-model="fmtA" :display-format="fmtFormats.custom" label="Per-language pattern" />
+        <RDatePicker v-model="fmtA" :week-starts-on="1" label="Week starts Monday" />
       </div>
     </section>
 
     <section>
       <h2>6 · Validation with Zod</h2>
       <div class="ex__grid">
-        <RDateInputPicker v-model="form.birth" value-type="iso" :label="{ en: 'Birth date', km: 'ថ្ងៃកំណើត', zh: '出生日期' }" :error="errors.birth" required />
-        <RDateInputPicker v-model="form.trip" range value-type="iso" :label="tr.title" :error="errors.trip" required />
+        <RDatePicker v-model="form.birth" value-type="iso" :label="{ en: 'Birth date', km: 'ថ្ងៃកំណើត', zh: '出生日期' }" :error="errors.birth" required />
+        <RDatePicker v-model="form.trip" range value-type="iso" :label="tr.title" :error="errors.trip" required />
       </div>
       <button type="button" class="ex__btn" @click="submit">Validate</button>
     </section>
@@ -164,7 +164,7 @@ const tr = computed(() => ({ title: tBy({ en: 'Trip dates', km: 'កាលបរ
     <section>
       <h2>7 · Built-in validation &amp; exposed API</h2>
       <div class="ex__grid">
-        <RDateInputPicker
+        <RDatePicker
           ref="reqRef"
           v-model="required"
          
@@ -185,7 +185,7 @@ const tr = computed(() => ({ title: tBy({ en: 'Trip dates', km: 'កាលបរ
     <section>
       <h2>8 · Events · v-model:open · day chips · slots</h2>
       <div class="ex__grid">
-        <RDateInputPicker
+        <RDatePicker
           v-model="controlled"
           v-model:open="isOpen"
          
@@ -198,24 +198,24 @@ const tr = computed(() => ({ title: tBy({ en: 'Trip dates', km: 'កាលបរ
           <button type="button" class="ex__btn" @click="isOpen = !isOpen">toggle</button>
           <code v-for="(e, i) in eventLog" :key="i">{{ e }}</code>
         </div>
-        <RDateInputPicker v-model="marked" :day-chip="chip" label="Day chips (15th = green, 25th = red)">
+        <RDatePicker v-model="marked" :day-chip="chip" label="Day chips (15th = green, 25th = red)">
           <template #leading><UIcon name="i-lucide-party-popper" /></template>
           <template #footer="{ close }"><button type="button" class="ex__btn" @click="close()">Done</button></template>
-        </RDateInputPicker>
+        </RDatePicker>
       </div>
     </section>
 
     <section>
       <h2>9 · States · sizes · forms</h2>
       <div class="ex__grid">
-        <RDateInputPicker v-model="readonlyVal" readonly label="Readonly" />
-        <RDateInputPicker v-model="readonlyVal" disabled label="Disabled" />
-        <RDateInputPicker v-model="basic" error="Something is wrong with this date" label="External error" />
-        <RDateInputPicker v-model="basic" :clearable="false" label="Not clearable" />
-        <RDateInputPicker v-for="s in ['xs', 'sm', 'md', 'lg', 'xl']" :key="s" v-model="basic" :size="s" :label="`size ${s}`" />
+        <RDatePicker v-model="readonlyVal" readonly label="Readonly" />
+        <RDatePicker v-model="readonlyVal" disabled label="Disabled" />
+        <RDatePicker v-model="basic" error="Something is wrong with this date" label="External error" />
+        <RDatePicker v-model="basic" :clearable="false" label="Not clearable" />
+        <RDatePicker v-for="s in ['xs', 'sm', 'md', 'lg', 'xl']" :key="s" v-model="basic" :size="s" :label="`size ${s}`" />
         <form class="ex__stack" @submit.prevent="e => log('form', Object.fromEntries(new FormData(e.target)))">
-          <RDateInputPicker v-model="withHidden" name="appointment" label="Posts as hidden input" />
-          <RDateInputPicker v-model="preset" range name="period" label="Posts period_start / period_end" />
+          <RDatePicker v-model="withHidden" name="appointment" label="Posts as hidden input" />
+          <RDatePicker v-model="preset" range name="period" label="Posts period_start / period_end" />
           <button class="ex__btn" type="submit">Submit</button>
         </form>
       </div>

@@ -3,22 +3,44 @@
 
   <div ref="refOCSelect" class="r-custom-select"
     :class="[variant, props.disabled ? 'disabled' : '', (multiple && selected?.length > 0) ? 'have-selected-value' : '']">
-    <USelectMenu ref="refSelctMenu" v-model="selected"  v-model:open="isOpen" v-model:query="query" :ui="ui" selected-icon="i-lucide-flame" trailingIcon="ri-arrow-down-s-line" class="r-select-menu-base" :arrow="arrow"
-      :loading="isLoading" loading-icon="i-lucide-loader" :placeholder="props.placeholder ? props.placeholder : $t('select')" :items="listData" @update:open="onOpen" 
-      :searchInput="isNotEmpty(props.api)
-        ? props.searchInput ?? true
-          ? fnSearch
-          : false
-        : props.searchInput ?? true
-        " 
-        :clear-search-on-close="true" trailing :required="true" :leadingIcon="leadingIcon"
-      size="md" :disabled="props.disabled ?? false" :multiple="multiple" :by="pk" @update:modelValue="fnSelect" :class="fullWidth ? 'w-full' : 'w-[11/12]'">
+    <USelectMenu
+      ref="refSelctMenu"
+      v-model="selected"
+      v-model:open="isOpen"
+      v-model:search-term="searchTerm"
+      class="r-select-menu-base"
+      :class="fullWidth ? 'w-full' : 'w-[11/12]'"
+      :ui="ui"
+      :items="menuItems"
+      :by="pk ?? undefined"
+      :multiple="multiple"
+      :virtualize="props.virtualize"
+      :ignore-filter="!!props.api"
+      :filter-fields="filterFields"
+      :search-input="searchInput"
+      :reset-search-term-on-select="!multiple"
+      :clear="showClear"
+      :reset-model-value-on-clear="false"
+      :placeholder="props.placeholder || $t('select')"
+      :loading="isLoading"
+      :disabled="props.disabled ?? false"
+      :arrow="arrow"
+      :leading-icon="leadingIcon"
+      :required="true"
+      size="md"
+      trailing
+      selected-icon="i-lucide-check"
+      trailing-icon="ri-arrow-down-s-line"
+      loading-icon="i-lucide-loader"
+      @update:model-value="fnSelect"
+      @clear="onClear"
+    >
       <template #default="{ modelValue,open,ui }" v-if="!multiple">
         <slot name="iconLeading" v-if="$slots.iconLeading" />
         <slot v-if="$slots.leading && isNotEmpty(modelValue) && !modelValue.isDefault" name="leading" :data="modelValue" />
-        <RTruncatedText :text="tBy({ en: modelValue.NameEnglish, km: modelValue.Name })" class="truncated-select text-[13px] color-w-b-1 flex-1 w-full text-left"
-          v-else-if="isNotEmpty(modelValue) && !modelValue.isDefault && isEmpty(templateLeading?.labelKey || templateLeading?.labelKeyEn)" />
-        <!-- <div v-else-if="isNotEmpty(modelValue) && !modelValue.isDefault && isEmpty(templateLeading?.labelKey || templateLeading?.labelKeyEn)"  class="flex-1 min-w-0">
+        <RTruncatedText :text="itemName(x)" class="truncated-select text-[13px] color-w-b-1 flex-1 w-full text-left"
+          v-else-if="isNotEmpty(modelValue) && !modelValue.isDefault && !hasLabel(templateLeading)" />
+        <!-- <div v-else-if="isNotEmpty(modelValue) && !modelValue.isDefault && !hasLabel(templateLeading)"  class="flex-1 min-w-0">
           <RTruncatedText :text="$tBy({ en: modelValue.NameEnglish, km: modelValue.Name })" class="text-[13px] color-w-b-1" />
           </div> -->
         <RProfileInfo size="2xs" border="s" :src="modelValue[templateLeading.imagePath]"
@@ -51,8 +73,8 @@
               <slot name="leading" :data="item"></slot>
             </span>
 
-            <RTruncatedText :text="$tBy({ en: item.NameEnglish, km: item.Name })" class="text-[13px] color-w-b-1"
-              v-else-if="!$slots.leading && isEmpty(templateLeading?.labelKey || templateLeading?.labelKeyEn)" />
+            <RTruncatedText :text="itemName(x)" class="text-[13px] color-w-b-1"
+              v-else-if="!$slots.leading && !hasLabel(templateLeading)" />
 
             <RProfileInfo size="2xs" border="s" :src="item[templateLeading.imagePath]"
               :errorType="templateLeading.imageType" :gender="item[templateLeading?.gender]"
@@ -143,6 +165,7 @@
           ]"
         />
       </template>
+      
       <!-- <template #empty>
         <button
           v-if="hasValue"
@@ -164,7 +187,11 @@
 </template>
 
 <script setup>
-import _ from "lodash-es";
+import { isEqual, cloneDeep } from 'lodash-es'
+import {
+  useInfiniteScroll,
+  useDebounceFn
+} from '@vueuse/core'
 import RProfileInfo from './RProfileInfo.vue'
 import RViewInfo from './RViewInfo.vue'
 import RTruncatedText from './RTruncatedText.vue'
@@ -181,33 +208,39 @@ const { t, locale } = useI18n();
 //variable
 const selected = defineModel({ default: undefined }); // required : if single select  of object but multiple of array required
 
-const props = defineProps([
-  "required",
-  "localData",
-  "api",
-  "isNotAllowClear",
-  "defaultSelect",
-  "multiple",
-  "selectIfOne",
-  "searchInput",
-  "disabled",
-  "specificProp",
-  "variant",
-  "class",
-  "placeholder",
-  "selectType",
-  "colorPlaceholder",
-  "recordCountPropotyName",
-  "clearSelect",
-  'pk',
-  'templateLeading',
-  'templateOption',
-  'isNotAllowRemoteSelect',
-  'leadingIcon',
-  'fullWidth',
-  'arrow'
-]);
-const emit = defineEmits("selected", "mapData", "onSearch",'onOpen');
+const props = defineProps({
+  required: null,
+  localData: null,
+  api: null,
+  isNotAllowClear: null,
+  defaultSelect: null,
+  multiple: null,
+  selectIfOne: null,
+  searchInput: null,
+  disabled: null,
+  specificProp: null,
+  variant: null,
+  class: null,
+  placeholder: null,
+  selectType: null,
+  colorPlaceholder: null,
+  recordCountPropotyName: null,
+  clearSelect: null,
+  pk: null,
+  templateLeading: null,
+  templateOption: null,
+  isNotAllowRemoteSelect: null,
+  leadingIcon: null,
+  fullWidth: null,
+  arrow: null,
+  clear: { type: Boolean, default: true },
+  infiniteScroll: { type: Boolean, default: true },
+  virtualize: { type: [Boolean, Object], default: false }
+})
+
+const emit = defineEmits([
+  'selected', 'mapData', 'onSearch', 'onOpen'
+])
 const localData = computed(() => props.localData);
 const selectType = computed(() => props.selectType || "");
 const required = computed(() => props.required === "" || !!props.required);
@@ -225,12 +258,14 @@ const clearSelect = computed(() => props.clearSelect ?? true);
 const isOpen = ref(false)
 const listData = ref([]);
 const query = ref();
+const searchTerm = ref('')
+const page = ref(1)
+const total = ref(0)
+const loaded = ref(false)
 // const isLoading = ref(false);
 const isLoading = defineModel("loading", { default: false });
-const refOCSelect = ref();
 const refSelctMenu = ref();
 const totalRecord = ref();
-const pages = ref(1);
 const customFilter = computed(() => props.api?.filter ?? {});
 // const nClass = computed(() => props?.class ?? "");
 const defaultSelect = computed(
@@ -264,6 +299,114 @@ const templateOption = computed(() => {
   }
   return { ...defautOption, ...props.templateOption }
 })
+const lang = computed(
+  () => locale.value.split('-')[0]
+)
+
+function pickName(obj, km, en, zh) {
+  const map = {
+    km: obj?.[km],
+    en: obj?.[en],
+    zh: obj?.[zh]
+  }
+  return map[lang.value] || map.en || map.km || ''
+}
+
+const itemName = item =>
+  pickName(item, 'Name', 'NameEnglish', 'NameZh')
+
+const hasLabel = t =>
+  !!(t.labelKey || t.labelKeyEn || t.labelKeyZh)
+
+const realRows = computed(() =>
+  listData.value.flat().filter(
+    r => !['label', 'separator'].includes(r?.type)
+  )
+)
+
+const clearable = computed(
+  () => !required.value && !props.isNotAllowClear
+)
+const blank = () => ({
+  [pk.value]: '',
+  isDefault: true
+})
+const noCheck = { itemTrailingIcon: 'hidden' }
+
+function pickAll(event, value) {
+  event.preventDefault()
+  fnSetSelected(value)
+  emit('selected', value)
+}
+
+const sentinels = computed(() => {
+  if (multiple.value) {
+    if (!props.api || !realRows.value.length) return []
+    return [
+      {
+        [pk.value]: 'selectAll',
+        isSelectAll: true,
+        ui: noCheck,
+        onSelect: e => pickAll(e, realRows.value)
+      },
+      {
+        [pk.value]: 'clearAll',
+        isDefault: true,
+        ui: noCheck,
+        onSelect: e => pickAll(e, [])
+      }
+    ]
+  }
+  const hidden = !clearable.value
+    || searchTerm.value
+    || props.localData?.defaultSelect
+  return hidden ? [] : [{ ...blank(), ui: noCheck }]
+})
+
+const localize = r =>
+  r?.type === 'label'
+    ? { ...r, label: itemName(r) || r.label }
+    : r
+
+const menuItems = computed(() => {
+  const grouped = Array.isArray(listData.value[0])
+  const rows = listData.value.map(r =>
+    grouped ? r.map(localize) : localize(r)
+  )
+  const head = sentinels.value
+  if (!head.length) return rows
+  return grouped ? [head, ...rows] : [...head, ...rows]
+})
+
+const filterFields = computed(() => {
+  const t = templateOption.value
+  const keys = props.localData?.keySearch
+    ?? ['Name', 'NameEnglish', 'NameZh']
+  return [...new Set([
+    ...keys, t.labelKey, t.labelKeyEn, t.labelKeyZh
+  ].filter(Boolean))]
+})
+
+function sentinelText(item) {
+  const text = (km, en, zh) =>
+    ({ km, en, zh })[lang.value] ?? en
+  if (item.isSelectAll) {
+    return text(
+      '---ជ្រើសរើសទាំងអស់---',
+      '---Select All---',
+      '---全选---'
+    )
+  }
+  if (!multiple.value && colorPlaceholder.value) {
+    return text('ទាំងអស់', 'All', '全部')
+  }
+  if (!multiple.value && !clearSelect.value) return ''
+  return text(
+    '---សម្អាត---',
+    '---Clear Selected---',
+    '---清除所选---'
+  )
+}
 
 const isNotAllowRemoteSelect = computed(() => isNotEmpty(props.isNotAllowRemoteSelect))
 // const multiple = computed(
@@ -329,7 +472,7 @@ mounted(async () => {
         ? listData.value[index]?.RecordCounts
         : listData.value[index]?.RecordCount;
     if (props.searchInput ?? true) query.value = " ";
-    fnBindScroll();
+    // fnBindScroll();
   } else {
     listData.value = [...(localData.value?.data ?? [])];
     emit("mapData", listData.value);
@@ -361,125 +504,22 @@ mounted(async () => {
       }
     }
   }
-  await fnSelectIfOne();
+  // await fnSelectIfOne();
   // $(".i-heroicons:chevron-down-20-solid").parent().css("padding", "unset"); /// Override drop down style
 });
 
 // onUnmounted(()=>{
 //   selected.value = undefined
 // })
-function onOpen() {
-  emit('onOpen',selected.value)
-}
+
 function fnSetSelected(data) {
   selected.value = copyWith(data)
   // refSelctMenu.value?.onUpdate(copyWith(data))
 }
 
-function fnSelect(s) {
-  if (isNotEmpty(s) && !_.isEqual(s, selected.value)) {
-    emit('selected', s)
-    // console.log('===>> selected >>>', copyWith(s))
-
-    if (multiple.value) {
-
-      if (s?.some(e => e.isSelectAll)) {
-        // console.log('isSelectAll >>', s?.some(e => e.isSelectAll))
-        fnSetSelected(listData.value?.filter(e => !(e.isSelectAll || e.isDefault)))
-      }
-
-      if (s?.some(e => e.isDefault)) {
-        fnSetSelected([])
-        // console.log([], 'isDefault >>', s?.some(e => e.isDefault))
-      }
-    } else {
-      if (s?.isDefault) selected.value = { ...{ [pk.value]: "" }, isDefault: true }
-    }
-
-    // console.log(copyWith(selected.value), '--- fnSelect >>>', copyWith(s))
-  }
-
-  if (isEmpty(s)) {
-    if (multiple.value) {
-      s = []
-    } else {
-      if (!required.value && !props.isNotAllowClear) {
-       s = { ...{ [pk.value]: "" }, isDefault: true }  // add for first only
-      }
-    }
-    // console.log('no data >>>', s)
-    emit('selected', s)
-  }
-}
-
-
 function fnRemoveMultiple(item) {
   fnSetSelected(selected.value?.filter(e => e[pk.value] != item[pk.value]))
 }
-
-// async function fnClearAll(e) {
-//   e.preventDefault();
-//   e.stopPropagation();
-//   // fnSetSelected([])
-// }
-
-// async function fnSelectAll(e) {
-//   e.preventDefault();
-//   e.stopPropagation();
-//   // setTimeout(() => {
-//   //   console.log('==>>>>>',listData.value?.filter(e => !(e.isSelectAll || e.isDefault)))
-//   //   fnSetSelected(listData.value?.filter(e => !(e.isSelectAll || e.isDefault)))
-//   // }, 100);
-// }
-
-async function fnSelectIfOne() {
-  // auto select when data one only
-  if (selectIfOne.value && isNotEmpty(listData.value)) {
-    selected.value =
-      !multiple.value && listData.value.length == 2
-        ? props.isNotAllowClear
-          ? listData.value[0]
-          : listData.value[1]
-        : listData.value[0];
-
-    // console.log('====>>>', selected.value)
-    // if ((required.value || multiple.value) && listData.value.length == 2) {
-    //   selected.value = !multiple.value ? listData.value[0] : [listData.value[0]];
-    // }
-  } else if (listData.value.length == 2 && defaultSelect.value) {
-    selected.value = props.isNotAllowClear
-      ? listData.value[0]
-      : listData.value[1];
-    if (selectType.value == "academicYear") {
-      var currentAcademicYear = listData.value.filter((s) => s.IsCurrent);
-      if (currentAcademicYear.length > 0)
-        selected.value = currentAcademicYear[0];
-    }
-  } else {
-    if (
-      defaultSelect.value &&
-      selectIfOne.value &&
-      isNotEmpty(listData.value)
-    ) {
-      selected.value = listData.value[1];
-    }
-  }
-}
-
-let oldFilter = customFilter.value;
-watch(() => customFilter, (newValue, oldValue) => {
-  // read time reload api when has filter 
-  // EX: :api="{ url: 'api/customer/basic/list', method: 'POST',filter : moreFilter }" (moreFilter of ref)
-  if (!deepEqual(oldFilter, customFilter.value)) {
-    oldFilter = { ...customFilter.value };
-    reload();
-    selected.value = !multiple.value ? undefined : [];
-  }
-}, { deep: true });
-
-// watch(selected, (n, o) => {
-//   emit("selected", selected.value);
-// }, { deep: true });
 
 watch(apiUrl, (n) => {
   if (n) {
@@ -508,47 +548,7 @@ watch(
   },
   { deep: true, immediate: true }
 );
-// watch(localData, (n) => {
-//   if (isNotEmpty(n)) {
-//     listData.value = [...(n?.data ?? [])];
-//     if (!multiple.value && !n.defaultSelect) {
-//       if (!props.isNotAllowClear) listData.value.unshift({ ...{ [pk.value]: '' }, isDefault: true });
-//     }
-//   }
-// }, { deep: true });
 
-// const items = ref([])
-// watchDebounced(query, async () => {
-//     items.value = await search(query.value)
-// }, { deep: true })
-
-function deepEqual(obj1, obj2) {
-  if (obj1 === obj2) return true;
-
-  if (
-    typeof obj1 !== "object" ||
-    obj1 === null ||
-    typeof obj2 !== "object" ||
-    obj2 === null
-  ) {
-    return false;
-  }
-
-  const keys1 = Object.keys(obj1);
-  const keys2 = Object.keys(obj2);
-
-  if (keys1.length !== keys2.length) return false;
-
-  for (const key of keys1) {
-    if (!deepEqual(obj1[key], obj2[key])) return false;
-  }
-
-  return true;
-}
-function clear() {
-  selected.value = multiple.value ? [] : undefined
-  query.value = ''
-}
 function open() {
   isOpen.value = true
 }
@@ -572,9 +572,213 @@ defineExpose({
   getSelected,
   getMenuRef,
 });
+const eager = computed(
+  () => defaultSelect.value || selectIfOne.value
+)
+const searchInput = computed(
+  () => props.searchInput ?? true
+)
+const showClear = computed(() =>
+  props.clear
+  && clearable.value
+  && hasValue.value
+  && !props.disabled
+)
 
-function selectExpose() {
-  return refSelctMenu.value
+const params = extra => ({
+  ...extra,
+  ...customFilter.value
+})
+
+let controller
+async function getData(body) {
+  if (!apiUrl.value) return null
+  controller?.abort()
+  const own = controller = new AbortController()
+  isLoading.value = true
+  const { data, error } = await useHttp(apiUrl.value, {
+    method: props.api.method,
+    controller: own,
+    data: body
+  })
+  if (own !== controller) return null
+  isLoading.value = false
+  if (error.value) return null
+  return isEmpty(data.value) ? [] : mapRows(data.value)
+}
+
+function mapRows(res) {
+  const { where, subChild, fixObjectValue } = props.api
+  let out
+  if (where) out = res[where]
+  else if (subChild) {
+    const { propFirst, index, propSecond } = subChild
+    const found = res.header?.length > 0
+    out = found ? res[propFirst][index][propSecond] : []
+    if (found && isNotEmpty(fixObjectValue)) {
+      out = [{ ...fixObjectValue }, ...out]
+    }
+  } else out = copyWith(res) ?? []
+  emit('mapData', out)
+  out = out?.data ?? out
+  return Array.isArray(out) ? out : []
+}
+
+const keyOf = r =>
+  pk.value && pk.value in r
+    ? r[pk.value]
+    : JSON.stringify(r)
+
+function readTotal(rows) {
+  const last = rows.at(-1)
+  const key = props.recordCountPropotyName
+  return (key ? last?.[key] : null)
+    ?? last?.RecordCounts
+    ?? last?.RecordCount
+    ?? 0
+}
+
+async function load(next = false) {
+  const pageNo = next ? page.value + 1 : 1
+  const rows = await getData(
+    params({ Pages: pageNo, Records: 10 })
+  )
+  if (!rows) {
+    if (next) total.value = 0 // no retry loop
+    return
+  }
+  page.value = pageNo
+  loaded.value = true
+  if (!next) {
+    listData.value = rows
+    total.value = readTotal(rows)
+    return
+  }
+  const seen = new Set(listData.value.map(keyOf))
+  const fresh = rows.filter(r => !seen.has(keyOf(r)))
+  if (!fresh.length) total.value = 0
+  listData.value = [...listData.value, ...fresh]
+}
+
+useInfiniteScroll(
+  () => refSelctMenu.value?.viewportRef,
+  () => load(true),
+  {
+    distance: 40,
+    canLoadMore: () => !!(
+      props.infiniteScroll
+      && props.api
+      && isOpen.value
+      && loaded.value
+      && !isLoading.value
+      && !searchTerm.value
+      && page.value * 10 < total.value
+    )
+  }
+)
+
+let searched = false
+watch(searchTerm, useDebounceFn(async term => {
+  if (!props.api) return
+  if (term) emit('onSearch', term)
+  if (!term) {
+    if (searched) {
+      searched = false
+      load()
+    }
+    return
+  }
+  searched = true
+  const rows = await getData(params({ Search: term }))
+  if (!rows) return
+  listData.value = rows
+  total.value = 0
+}, 300))
+
+watch(isOpen, open => {
+  emit('onOpen', selected.value)
+  const idle = !loaded.value && !isLoading.value
+  if (open && props.api && idle) load()
+})
+
+function applyDefaults() {
+  const rows = realRows.value
+  if (!rows.length) return
+  const onlyOne = selectIfOne.value && rows.length === 1
+  if (!onlyOne && !defaultSelect.value) return
+  let pick = rows[0]
+  if (selectType.value === 'academicYear') {
+    pick = rows.find(r => r.IsCurrent) ?? pick
+  } else if (clearable.value && !multiple.value
+    && props.specificProp) {
+    pick = rows.find(r => r[props.specificProp])
+  }
+  selected.value = multiple.value ? [pick] : pick
+}
+
+async function reload() {
+  await nextTick()
+  if (props.api) await load()
+  else listData.value = [...(props.localData?.data ?? [])]
+  applyDefaults()
+}
+
+async function invalidate() {
+  controller?.abort()
+  controller = null
+  isLoading.value = false
+  loaded.value = false
+  searched = false
+  listData.value = []
+  selected.value = multiple.value ? [] : undefined
+  if (isOpen.value || eager.value) await reload()
+}
+
+let lastFilter = cloneDeep(props.api?.filter)
+watch(() => props.api?.filter, filter => {
+  if (isEqual(filter, lastFilter)) return
+  lastFilter = cloneDeep(filter)
+  invalidate()
+}, { deep: true })
+
+watch(apiUrl, url => url && invalidate())
+
+watch(localData, data => {
+  if (props.api) return
+  listData.value = [...(data?.data ?? [])]
+  emit('mapData', listData.value)
+}, { deep: true, immediate: true })
+
+mounted(async () => {
+  if (props.api) {
+    if (!eager.value) return
+    await load()
+  }
+  applyDefaults()
+})
+
+function fnSelect(value) {
+  if (isEmpty(value)) {
+    const none = clearable.value ? blank() : value
+    emit('selected', multiple.value ? [] : none)
+    return
+  }
+  if (!multiple.value && value.isDefault) {
+    selected.value = blank()
+    emit('selected', blank())
+    return
+  }
+  emit('selected', value)
+}
+
+function clear() {
+  selected.value = multiple.value ? [] : undefined
+  searchTerm.value = ''
+}
+
+function onClear() {
+  clear()
+  emit('selected', multiple.value ? [] : blank())
 }
 
 async function remoteSelect(filter) {
@@ -583,7 +787,7 @@ async function remoteSelect(filter) {
   if (filter.isFilter) filter = { ...filter, ...customFilter.value }; // is has property isFilter it marge filter in init
   const keyRemote = isNotEmpty(filter.pk) ? filter.pk : "Id";
   if (isNotEmpty(props.api)) {
-    let listSelect = await getData(filter, true);
+    let listSelect = await getData(filter);
     // console.log(listSelect);
     if (isNotEmpty(keyRemote)) {
       // select by client side
@@ -612,235 +816,48 @@ async function remoteSelect(filter) {
       if (isEmpty(listData.value)) return;
       if (!multiple.value) {
         // selected.value = listData.value.find((d) => d[keyRemote] == filter[keyRemote]);
-        fnSetSelected(listData.value.find((d) => d[keyRemote] === filter[keyRemote]))
+        fnSetSelected(realRows.value.find((d) => d[keyRemote] === filter[keyRemote]))
         // single select
       } else {
         // selected.value = listData.value.filter((d) => filter[keyRemote].includes(d[keyRemote]));
-        fnSetSelected(listData.value.filter((d) => filter[keyRemote].includes(d[keyRemote])))
+        fnSetSelected(realRows.value.filter((d) => filter[keyRemote].includes(d[keyRemote])))
         // multiple select
       }
     }, 1000);
   }
 }
-async function reload() {
-  setTimeout(async () => {
-    if (isNotEmpty(listData.value))
-      listData.value.splice(0, listData.value.length); // remove all item. it is can't assign = [] //old code
-    listData.value.push(...(await getData({ Pages: 1, Records: 10 }))); // push new data //old
-    totalRecord.value =
-      listData.value.length > 1
-        ? listData.value[1]?.RecordCount ?? listData.value[1]?.RecordCounts
-        : 0;
-    await fnSelectIfOne();
-  }, 500);
+
+const ui = computed(() => ({
+  base: props.class
+    ? `color-bg-content rounded-[8px] ${props.class}`
+    : [
+        'justify-between ui-select-base w-full',
+        'color-bg-content rounded-[8px]',
+        props.multiple ? 'height-btn-select-all' : ''
+      ].join(' '),
+  content: 'ui_rselect_content flex-1 min-w-0',
+  leading: 'text-red-500',
+  trailing: 'ui_rselect_trailing',
+  trailingIcon: 'group-data-[state=open]:rotate-180 '
+    + 'transition-transform duration-200',
+  trailingClear: 'r-select-clear',
+  group: 'ui_rselect_group',
+  item: 'ui_rselect_item',
+  itemTrailingIcon: 'size-4 text-primary',
+  input: '!px-2.5 !py-2.5',
+  arrow: 'ui_rselect_arrow'
+}))
+
+function fnGenerateTextLabel(data, t) {
+  return pickName(
+    data, t.labelKey, t.labelKeyEn, t.labelKeyZh
+  )
 }
-
-function fnBindScroll() {
-  const parent = refOCSelect.value;
-  parent?.addEventListener(
-    "scroll",
-    async function (event) {
-      const ul = parent.querySelector("ul");
-      if (event.target === ul) {
-        const scrollBottom = ul.scrollHeight - ul.clientHeight - ul.scrollTop;
-
-        if (scrollBottom <= 40) {
-          if (
-            !isLoading.value &&
-            pages.value * 10 < totalRecord.value &&
-            isEmpty(query.value)
-          ) {
-            pages.value++;
-            const moreData = await getData({ Pages: pages.value, Records: 10 });
-
-            if (Array.isArray(moreData) && moreData.length > 0) {
-              const existingMap = new Map(
-                listData.value.map((obj) => {
-                  // Build a unique key for each existing item
-                  let key;
-                  if (isNotEmpty(pk.value) && pk.value in obj) {
-                    key = obj[pk.value];
-                  } else {
-                    // Fallback: serialize full object to compare
-                    key = JSON.stringify(obj);
-                  }
-                  return [key, obj];
-                })
-              );
-
-              const uniqueNewItems = moreData.filter((item) => {
-                let key;
-                if (isNotEmpty(pk.value) && pk.value in item) {
-                  key = item[pk.value];
-                } else {
-                  key = JSON.stringify(item);
-                }
-                return !existingMap.has(key);
-              });
-
-              if (uniqueNewItems.length > 0) {
-                listData.value.push(...uniqueNewItems);
-                
-              }
-            }
-          }
-        }
-      }
-    },
-    true
-  );
-}
-
-
-async function fnSearch(d) {
-  emit("onSearch", d);
-  if (isEmpty(d)) {
-    query.value = "";
-    return listData.value;
-  } else {
-    return await getData({ Search: d });
-  }
-}
-let api = {
-  url: "",
-  method: "",
-  where: "",
-  filter: {},
-};
-//where is api return list from api as like : { data: [{}] } so where:'data'
-
-const result = ref([]);
-let controller;
-async function getData(filter, isFromSelect = false) {
-  if (isEmpty(apiUrl.value)) return [];
-  let filters = { ...filter, ...customFilter.value }; // marge filter init
-  isLoading.value = true;
-  if (controller) controller.abort();
-  controller = new AbortController();
-  const { data, error } = await useHttp(apiUrl.value, {
-    method: props.api.method,
-    controller: controller,
-    data: !isFromSelect ? filters : filter,
-  });
-  if (error.value || isEmpty(data.value)) {
-    isLoading.value = false
-    return [];
-  }
-  if (data.value) isLoading.value = false;
-  // let result;
-
-  // mapping data select by where select property
-  if (isNotEmpty(props.api?.where)) result.value = data.value[props.api?.where];
-  else if (isNotEmpty(props.api?.subChild)) {
-    if (data?.value.header.length > 0) {
-      result.value = data?.value[props?.api?.subChild?.propFirst][props?.api?.subChild?.index][props?.api?.subChild?.propSecond];
-      if (isNotEmpty(props.api.fixObjectValue)) {
-        //This object should be the same with name for render to show in select
-        result.value.unshift({ ...props.api.fixObjectValue });
-      }
-    } else result.value = copyWith([]);
-  } else result.value = copyWith(data.value) ?? [];
-
-  // custom data everything return of array
-  emit("mapData", result.value);
-
-  if (result.value?.data) {
-    if (!Array.isArray(result.value?.data)) {
-      alert("OCSelect: Data of array only !");
-      return (result.value = copyWith([]));
-    } else {
-      result.value = copyWith(result.value?.data);
-    }
-  }
-
-  // add item clear when hes props required
-  if (!required.value && !isFromSelect && !multiple.value) {
-    // console.log(listData.value)
-    if (isEmpty(listData.value)) {
-      if (!props.isNotAllowClear) result.value.unshift({ ...{ [pk.value]: '' }, isDefault: true }); // add for first only
-    }
-  }
-
-  if (multiple.value) {
-    result.value.unshift({ ...{ [pk.value]: 'clearAll' }, isDefault: true })
-    result.value.unshift({ ...{ [pk.value]: 'selectAll' }, isSelectAll: true })
-  }
-  // console.log('==== get data>>>>',copyWith([...result.value, ...listData.value]))
-  return result.value;
-}
-
-// const uiMenu = computed(() => {
-//   return {
-//     option: {
-//       container: `flex items-center gap-1.5 min-w-full`,
-//       padding: ''
-//     },
-//   }
-// })
-
-const ui = computed(() => {
-  const defaultUI = {
-    // container: "r-custom-select",
-    base: `justify-between ui-select-base w-full color-bg-content rounded-[8px] ${props.multiple ? 'height-btn-select-all' : ''}`,
-    // content:'min-w-fit',
-    content: 'ui_rselect_content flex-1 min-w-0',
-    leading: 'hidden',
-    trailing: 'ui_rselect_trailing',
-    group:'ui_rselect_group',
-    empty:'',
-    item:'ui_rselect_item',
-    input:'!px-2.5 !py-2.5',
-    ring: "",
-    rounded: "",
-    itemLabel: 'truncate',
-    size: {},
-    value: 'text-left flex-1',
-    itemTrailingIcon: 'i-lucide-check',
-    option: {
-      active: "color-bg-wrapper",
-      container: `flex items-center gap-1.5 w-full min-w-full`,
-    },
-    selectedIcon: {
-      base: "!text-red-700",
-    },
-    leading: 'text-red-500',
-    
-    // icon: {
-    //   base: "",
-    //   loading: "!h-4 !w-4 ri-loader-4-line",
-    //   leading: {
-    //     wrapper: "absolute inset-y-0 start-0 flex items-center pr-custom",
-    //   },
-    //   trailing: {
-    //     wrapper: "absolute inset-y-0 end-0 flex items-center",
-    //     padding: {
-    //       "2xs": "px-1",
-    //       xs: "px-2.5",
-    //       sm: "px-2.5",
-    //       md: "px-2.5",
-    //       lg: "px-3.5",
-    //       xl: "px-3.5",
-    //     },
-    //   },
-    // },
-    arrow:'ui_rselect_arrow'
-    // arrow: [
-    //   'ui_rselect_arrow',
-    //   { input: "", base:"ri-chevron-down", },
-    // ],
-  };
-
-  if (isNotEmpty(props.class)) {
-    defaultUI.base = `color-bg-content rounded-[8px] ${props.class}`;
-    return defaultUI;
-  } else return defaultUI;
-});
-
-function fnGenerateTextLabel(data, template) {
-  return tBy({ km: data[template.labelKey], en: data[template.labelKeyEn] })
-}
-function fnGenerateTextSubLabel(data, template) {
-  return tBy({ km: data[template.subLabelKey], en: data[template.subLabelKeyEn] })
+function fnGenerateTextSubLabel(data, t) {
+  return pickName(
+    data, t.subLabelKey,
+    t.subLabelKeyEn, t.subLabelKeyZh
+  )
 }
 </script>
 
@@ -1088,7 +1105,14 @@ function fnGenerateTextSubLabel(data, template) {
     }
   }
 }
+.r-custom-select .r-select-clear {
+  height: 20px !important;
+  border: 0 !important;
+}
 
+.ui_rselect_content .select-clear-container {
+  opacity: .6;
+}
 .r-select-clear {
   display: flex;
   align-items: center;
@@ -1121,5 +1145,6 @@ function fnGenerateTextSubLabel(data, template) {
 .ui_rselect_arrow{
   fill: var(--bg-wrapper, var(--ui-bg, #fff)) !important;
   stroke: var(--c-border, var(--ui-border, #e4e4e7)) !important;
+  polygon { stroke: none; }
 }
 </style>

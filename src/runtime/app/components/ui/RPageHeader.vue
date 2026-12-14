@@ -115,7 +115,7 @@ defineProps<{
   &__sub {
     margin-top: 2px;
     font-size: 0.85rem;
-    color: var(--sub-text);
+    color: var(--color-sub-text);
     @media (max-width: 768px) {
       font-size: 0.78rem;
     }
