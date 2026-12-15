@@ -743,8 +743,8 @@ defineExpose({
 }
 
 .rdip__clear {
-  width: 20px;
-  height: 20px;
+  width: 20px !important;
+  height: 20px !important;
   font-size: 0.75rem;
   background: var(--rdip-hover);
   border-radius: 50%;

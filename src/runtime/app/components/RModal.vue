@@ -223,6 +223,7 @@ const _mergedUI = computed(() => {
 })
 const mergedUI = computed(() => {
   const base = {
+    base:'rty-modal',
     overlay: [
       'rm-overlay',
       props.transition && 'rm-animated',

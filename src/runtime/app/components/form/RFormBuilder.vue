@@ -55,6 +55,8 @@
 </template>
 
 <script setup>
+import { isEqual, isPlainObject, omitBy, isUndefined } from "lodash-es";
+import { defineComponent, h, markRaw,toRaw  } from "vue";
 import { useI18n } from "vue-i18n";
 import { z } from "zod";
 const { t } = useI18n();
@@ -69,21 +71,13 @@ const emit = defineEmits([
   "onLoading",
   "onError",
   "onSuccess",
+  "onDirtyChange"
 ]);
 const refInput = ref({});
 const refTabs = ref();
 function setRefInput(elm, name) {
   refInput.value[name] = elm?.refInput().value[name];
 }
-
-defineExpose({
-  onsubmit: () => refForm.value.submit(),
-  clearForm,
-  resetForm,
-  refInput: () => refInput.value,
-  jumpTo: (v) => refTabs.value.jumpTo(v),
-  disabledTab: (i, disabled) => refTabs.value.disabled(i, disabled),
-});
 
 // const props = defineProps(['form', 'tabs', 'inputs'])
 
@@ -105,6 +99,9 @@ const props = defineProps({
       confirmUpdate: "",
     },
   },
+  // true | false | { enabled, settleMs, dialog, type, title, message, description,
+  //                  labelBtn, labelCancel, showChanges, hasCloseBtn, persistent, onDiscard, onKeep }
+  confirmDiscard: { type: [Boolean, Object], default: true },
 
   tabs: {
     // items: [
@@ -330,9 +327,202 @@ function mapInput(inputs) {
 }
 
 let state = reactive(copyWith(initialVal));
+/* ═══════════ Unsaved-changes guard ═══════════ */
+const discardCfg = computed(() => {
+  const v = props.confirmDiscard;
+  const off = v === false || v === "false" || v === 0;
+  const obj = isPlainObject(v) ? v : {};
+  return { settleMs: 2000, ...obj, enabled: !off && obj.enabled !== false };
+});
+
+const inputMeta = computed(
+  () => new Map(flatInput.value.flat().filter((i) => i?.name).map((i) => [i.name, i]))
+);
+const selectKeys = computed(() =>
+  [...inputMeta.value.values()].filter((i) => i.type === "select").map((i) => i.name)
+);
+
+// ── normalise → lodash isEqual compares *meaning*, not object identity ──
+const pad = (n) => String(n).padStart(2, "0");
+const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const timeKey = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+function normalizeValue(val, meta) {
+  if (val == null || val === false) return undefined;                  // blank ≡ undefined ≡ "" ≡ false
+  if (typeof val === "string") {
+    const s = val.trim();
+    if (!s) return undefined;
+    if (/^\d{4}-\d{2}-\d{2}T/.test(s)) return s.slice(0, 10);          // ISO datetime → date
+    if (/^\d{2}:\d{2}:\d{2}$/.test(s)) return s.slice(0, 5);           // HH:mm:ss → HH:mm
+    return s;
+  }
+  if (typeof val === "number") return String(val);                     // 5 ≡ "5"
+  if (val instanceof Date)
+    return Number.isNaN(+val) ? undefined : meta?.type === "time" ? timeKey(val) : dayKey(val);
+  if (meta?.type === "file") {                                         // never deep-compare file bytes
+    const list = (Array.isArray(val) ? val : []).map(
+      (f) => `${f.Name ?? f.name ?? ""}|${f.size ?? ""}|${f.Path ?? ""}`
+    );
+    return list.length ? list : undefined;
+  }
+  if (Array.isArray(val)) {
+    const list = val.map((v) => normalizeValue(v, meta?.type === "select" ? meta : undefined)).filter((v) => v !== undefined);
+    return list.length ? list : undefined;
+  }
+  if (typeof val === "object") {
+    if (val.isDefault) return undefined;                               // RSelect "clear" marker
+    if (meta?.type === "select") {
+      const id = val[meta.pk ?? meta.name] ?? val.Id ?? val.id ?? val.value;
+      if (id !== undefined) return normalizeValue(id);
+    }
+    const out = {};
+    for (const k of Object.keys(val)) {
+      const n = normalizeValue(val[k]);
+      if (n !== undefined) out[k] = n;
+    }
+    return Object.keys(out).length ? out : undefined;
+  }
+  return val;
+}
+
+function toComparable(s) {
+  const out = {};
+  for (const k of Object.keys(s)) {
+    const n = normalizeValue(s[k], inputMeta.value.get(k));
+    if (n !== undefined) out[k] = n;
+  }
+  return out;
+}
+
+const current  = computed(() => toComparable(state));
+const baseline = shallowRef({});
+const settling = ref(false);
+let settleTimer = null;
+
+const isDirty = computed(() => !isEqual(current.value, baseline.value));
+const changedKeys = computed(() => {
+  const a = current.value, b = baseline.value;
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => !isEqual(a[k], b[k]));
+});
+const changedLabels = computed(() => {
+  const metas = [...inputMeta.value.values()];
+  const labelOf = (k) =>
+    inputMeta.value.get(k)?.label ??
+    metas.find((i) => i.rangeKeys && Object.values(i.rangeKeys).includes(k))?.label ??
+    k;
+  return [...new Set(changedKeys.value.map(labelOf))].filter(Boolean);
+});
+
+function markPristine() { baseline.value = current.value; }
+
+// RSelect fills its value asynchronously (remoteSelect: 300ms + timers/network).
+// During this short window ONLY select keys re-baseline; every other field is
+// compared for real from the first millisecond.
+function beginSettle() {
+  clearTimeout(settleTimer);
+  markPristine();
+  settling.value = true;
+  settleTimer = setTimeout(() => (settling.value = false), discardCfg.value.settleMs);
+}
+watch(current, (cur) => {
+  if (!settling.value || !selectKeys.value.length) return;
+  const next = { ...baseline.value };
+  for (const k of selectKeys.value) cur[k] === undefined ? delete next[k] : (next[k] = cur[k]);
+  baseline.value = next;
+});
+watch(isDirty, (v) => emit("onDirtyChange", v));
+onBeforeUnmount(() => clearTimeout(settleTimer));
+
+// ── dialog ──
+const CHANGES_HEADING = { en: "Changed fields", km: "ផ្នែកដែលបានកែប្រែ" };
+const DiscardChanges = markRaw(
+  defineComponent({
+    props: { items: { type: Array, default: () => [] }, max: { type: Number, default: 6 }, heading: String },
+    setup(p) {
+      return () =>
+        p.items.length
+          ? h("div", { class: "r-confirm__changes" }, [
+              h("span", { class: "r-confirm__changes-title" }, p.heading),
+              h("ul", { class: "r-confirm__chips" }, [
+                ...p.items.slice(0, p.max).map((l) => h("li", { class: "r-confirm__chip" }, l)),
+                p.items.length > p.max
+                  ? h("li", { class: "r-confirm__chip is-more" }, `+${p.items.length - p.max}`)
+                  : null,
+              ]),
+            ])
+          : null;
+    },
+  })
+);
+
+function askWithConfirmStore(cfg, ctx) {
+  return new Promise((resolve) => {
+    const opener = import.meta.client ? document.activeElement : null;
+    let settled = false;
+    const done = (v) => {
+      if (settled) return;
+      settled = true;
+      stop();
+      if (!v) nextTick(() => opener?.focus?.());
+      resolve(v);
+    };
+    // dialog closed by any other path (hide(), unmount…) = keep editing
+    const stop = watch(() => confirm.data, (d) => { if (!d) done(false); });
+
+    confirm.show(
+      omitBy(
+        {
+          type: cfg.type ?? "discard",
+          title: cfg.title,
+          message: cfg.message,
+          labelBtn: cfg.labelBtn,
+          labelCancel: cfg.labelCancel,
+          hasCloseBtn: cfg.hasCloseBtn,
+          persistent: cfg.persistent,
+          description: cfg.description,
+          ...(cfg.description === undefined && cfg.showChanges !== false && ctx.labels.length
+            ? { descriptionComponent: DiscardChanges,
+                descriptionProps: { items: ctx.labels, heading: tBy(CHANGES_HEADING) } }
+            : {}),
+          onConfirm: () => done(true),
+          onCancel: () => done(false),
+        },
+        isUndefined
+      )
+    );
+  });
+}
+
+let pendingAsk = null;
+async function confirmLeave() {
+  const cfg = discardCfg.value;
+  if (!cfg.enabled || loading.value || !isDirty.value) return true;
+  if (pendingAsk) return pendingAsk;                       // X + overlay + double-click → one dialog
+  const ctx = { changes: [...changedKeys.value], labels: [...changedLabels.value] };
+  pendingAsk = (async () => {
+    try {
+      const ok = typeof cfg.dialog === "function"
+        ? !!(await cfg.dialog(ctx))                        // bring-your-own dialog
+        : await askWithConfirmStore(cfg, ctx);             // default: RConfirm + confirm store
+      ok ? await cfg.onDiscard?.(ctx) : await cfg.onKeep?.(ctx);
+      return ok;
+    } finally {
+      pendingAsk = null;
+    }
+  })();
+  return pendingAsk;
+}
+
+async function requestCancel() {
+  if (await confirmLeave()) clearForm();
+}
+function discardChanges() { resetForm(); }
+
 watch(
   dataUpdate,
   (n, o) => {
+    
+    
     if (isEmpty(n)) return;
     let newObj = {};
     for (const key in n) {
@@ -340,6 +530,8 @@ watch(
         let inp = inputs.value.find((v) => v.name == key);
         let checkSelect = isNotEmpty(inp) ? inp.type == "select" : false;
         let checkDate = isNotEmpty(inp) ? inp.type == "date" : false;
+        // dataUpdate watcher: server strings → Date so submit formats them like `date`
+        let _checkDate = isNotEmpty(inp) ? ["date", "dateInput"].includes(inp.type) : false;
         let checkTime = isNotEmpty(inp) ? inp.type == "time" : false;
         let val = n[key];
         if (!checkSelect) newObj[key] = val;
@@ -349,6 +541,8 @@ watch(
     }
     initialVal = copyWith(newObj);
     Object.assign(state, newObj);
+    // inside watch(dataUpdate…) callback, after `Object.assign(state, newObj);`
+    beginSettle();
   },
   { deep: true, immediate: true }
 );
@@ -359,7 +553,28 @@ const schemaObj = mapInputSchema(
     : inputs.value
 );
 
+// raw schema, even if the parent handed us a reactive input config
+const _pickSchema = (i) =>
+  isNotEmpty(toRaw(i).schema) ? toRaw(toRaw(i).schema) : defaultSchema(i.type, i.label);
+// was: const pickSchema = (i) => ...
+function pickSchema(i) {
+  const raw = toRaw(i);
+  return isNotEmpty(raw.schema) ? toRaw(raw.schema) : defaultSchema(i.type, i.label);
+}
 function mapInputSchema(input) {
+  return input.reduce((acc, i) => {
+    Array.isArray(i)
+      ? i
+          .filter((v) => v.required || isNotEmpty(toRaw(v).schema))
+          .forEach((j) => { acc[j.name] = pickSchema(j); })
+      : i.required || isNotEmpty(toRaw(i).schema)
+        ? (acc[i.name] = pickSchema(i))
+        : "";
+    return acc;
+  }, {});
+}
+
+function _mapInputSchema(input) {
   return input.reduce((acc, i) => {
     Array.isArray(i)
       ? i
@@ -426,7 +641,11 @@ function defaultSchema(type, label) {
       date: z
         .date({ required_error: msg })
         .refine((val) => !isNaN(val), { message: "Invalid date" }),
-
+      // defaultSchema(): next to `date:`
+        dateInput:  z.date({ required_error: msg, invalid_type_error: msg }),
+        timePicker: z.string({ required_error: msg }).min(1, msg),
+        timeInput:  z.string({ required_error: msg }).min(1, msg),
+        tags:       z.array(z.any()).min(1, msg),
       // time: z
       //   .date({ required_error: msg })
       //   .refine((val) => !isNaN(val), { message: "Invalid time" }),
@@ -463,7 +682,6 @@ async function onSubmitModal() {
   loading.value = true;
   emit("onLoading", true);
   try {
-    console.log("isUpdate in RFormBuilder -------------- > ", isUpdate.value)
     if (isUpdate.value) {
       emit("onSubmitted", state);
       if (isNotEmpty(form.value.isClone) && form.value.isClone) {
@@ -581,7 +799,8 @@ function stateToServer(s) {
 
       /// type array
       if (Array.isArray(val)) {
-        newState[key] = val.map((v) => (typeof v == "object" ? v[key] : v));
+        // newState[key] = val.map((v) => (typeof v == "object" ? v[key] : v));
+        newState[key] = val.map((v) => (typeof v == "object" ? v[filterInput(key)?.pk ?? key] : v));
       }
 
       // type Date
@@ -589,6 +808,10 @@ function stateToServer(s) {
         val = new Date(val);
         newState[key] = ocdate(val).format("MM-dd-yyyy");
       }
+
+
+      // stateToServer(): first line inside `else if (typeof val === "object" && !Array.isArray(val)) {`
+      if (val === null) { newState[key] = null; continue; }   // cleared pickers must reach the server
 
       /// type obj
       else if (typeof val === "object" && !Array.isArray(val)) {
@@ -632,13 +855,20 @@ function isValidDate(value) {
   return typeof value === "object" && !isNaN(Date.parse(value));
 }
 
-function resetForm() {
+function _resetForm() {
   Object.assign(state, initialVal);
   refForm.value.clearValidate();
   if (isNotEmpty(tabs.value))
     refTabs.value.jumpTo(isNotEmpty(tabs.defaultIndex) ? tabs.defaultIndex : 0);
 }
-
+// resetForm(): fix `tabs.defaultIndex` (tabs is a computed here) and re-baseline
+function resetForm() {
+  Object.assign(state, initialVal);
+  refForm.value.clearValidate();
+  if (isNotEmpty(tabs.value))
+    refTabs.value.jumpTo(isNotEmpty(tabs.value.defaultIndex) ? tabs.value.defaultIndex : 0);
+  markPristine();
+}
 function clearForm() {
   for (const key in state) {
     if (state.hasOwnProperty(key)) {
@@ -648,6 +878,8 @@ function clearForm() {
   dataUpdate.value = {};
   refForm.value.clearValidate();
   emit("onCancel", true);
+  // clearForm(): add as the last line of the function body, after refForm.value.clearValidate()
+  markPristine();
 }
 
 function conditionShowBtn(v) {
@@ -658,6 +890,30 @@ mounted(() => { });
 onUnmounted(() => {
   dataUpdate.value = {};
 });
+
+defineExpose({
+  onsubmit: () => refForm.value.submit(),
+  clearForm,
+  resetForm,
+  refInput: () => refInput.value,
+  jumpTo: (v) => refTabs.value.jumpTo(v),
+  disabledTab: (i, disabled) => refTabs.value.disabled(i, disabled),
+  isDirty, changedFields: () => changedLabels.value,
+  confirmLeave, requestCancel, discardChanges, markPristine,
+});
 </script>
 
 <style lang="scss" scoped></style>
+
+
+
+
+<!-- Notes
+6. Gotchas
+Clearing a picker sends nothing without the val === null patch above. The object branch of stateToServer drops nulls, so clearing a date on update leaves the old value on the server. Alternatively set clearable: false for those fields.
+Don't set required on a range input without schema: z.any(). The builder would apply z.date() to state[name], which is undefined with rangeKeys, so submit is blocked forever. The picker's own required handling (see :required in the template) shows its message after the field is touched. It doesn't gate submit, so call refInput[name].validate() before submitting if you need that.
+resetForm() won't reset rangeKeys in create mode. initialVal is built from input names only. In edit mode it works, because dataUpdate seeds those keys.
+Pickers don't turn red on zod errors. They don't read the UFormField context. Nuxt UI's useFormField() could fix that inside the pickers, but I haven't verified it against your exact 4.x version.
+Tag suggestions aren't teleported. They're position: absolute, so inside the scrolling drawer body a tags field near the bottom can get clipped.
+Server time format. timePicker and timeInput send "HH:mm", while the existing time type sends "HH:mm:ss". Confirm the API accepts both. I defaulted to a 24-hour cycle to match your current time branch, which forces is24hr. 
+-->

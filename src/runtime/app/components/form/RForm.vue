@@ -81,7 +81,7 @@ const state = computed(() => props.state)
 // Keyboard shortcuts
 function onKeydown(event) {
   if (event.defaultPrevented || event.isComposing) return
-
+  if (event.target instanceof Element && event.target.closest("[data-rform-skip-keys]")) return;
   // ESC = Cancel
   if (event.key === 'Escape') {
     event.preventDefault()

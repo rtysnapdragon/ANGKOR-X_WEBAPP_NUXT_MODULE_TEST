@@ -17,10 +17,12 @@
           <div
             ref="cardRef"
             class="r-confirm__card"
-            role="dialog"
+            :class="`is-${tone}`"
+            role="alertdialog"
             aria-modal="true"
             tabindex="-1"
-            :aria-labelledby="title ? 'r-confirm-title' : undefined"
+            :aria-labelledby="titleText ? 'r-confirm-title' : undefined"
+            :aria-describedby="message ? 'r-confirm-message' : undefined"
             @click.stop
             @pointerdown.stop
           >
@@ -35,52 +37,33 @@
               <i class="ri-close-line" />
             </button>
 
-            <!-- Body: title, message, then whatever description the caller passes (string / VNode / component) -->
-            <div class="r-confirm__body">
-              <h3 v-if="title" id="r-confirm-title" v-html="$t(`${type}`) || title" class="r-confirm__title" />
+            <div class="r-confirm__head">
+              <!-- <span class="r-confirm__icon" aria-hidden="true"><i :class="typeIcon" /></span> -->
 
-              <p v-if="message" v-html="message" class="r-confirm__message" />
+              <div class="r-confirm__body">
+                <h3 v-if="titleText" id="r-confirm-title" class="r-confirm__title">{{ titleText }}</h3>
+                <p v-if="message" id="r-confirm-message" v-html="message" class="r-confirm__message" />
 
-              <div v-if="description" class="r-confirm__description r-confirm__extra">
-                <!-- String -->
-                <span v-if="typeof description === 'string'" v-html="description" />
+                <div v-if="description" class="r-confirm__description r-confirm__extra">
+                  <span v-if="typeof description === 'string'" v-html="description" />
+                  <component :is="description" v-else-if="isVNode(description)" />
+                  <component :is="description" v-else-if="typeof description === 'object'" />
+                </div>
 
-                <!-- Vue VNode -->
-                <component :is="description" v-else-if="isVNode(description)" />
-
-                <!-- Vue Component -->
-                <component :is="description" v-else-if="typeof description === 'object'" />
+                <component
+                  :is="confirmStore.data.descriptionComponent"
+                  v-if="confirmStore.data?.descriptionComponent"
+                  v-bind="confirmStore.data.descriptionProps || {}"
+                />
               </div>
-
-              <!-- Component with props -->
-              <component
-                :is="confirmStore.data.descriptionComponent"
-                v-if="confirmStore.data?.descriptionComponent"
-                v-bind="confirmStore.data.descriptionProps || {}"
-              />
             </div>
 
-            <!-- Actions -->
             <div class="r-confirm__actions">
-              <RBtn
-                type="cancel"
-                :label="$t('cancel')"
-                size="s"
-                variant="solid"
-                :no-icon="true"
-                :disabled="confirmStore.loading"
-                @click.stop="onCancel"
-              />
-              <RBtn
-                :type="type"
-                :icon="type"
-                :label="labelBtnConfirm"
-                size="s"
-                :variant="confirmStore.loading ? 'outline' : 'solid'"
-                :no-icon="!confirmStore.loading"
-                :loading="confirmStore.loading"
-                @click.stop="onConfirm"
-              />
+              <RBtn type="cancel" :label="labelCancel" size="s" variant="solid" :no-icon="true"
+                    :disabled="confirmStore.loading" @click.stop="onCancel" />
+              <RBtn :type="btnType" :icon="btnType" :label="labelBtnConfirm" size="s"
+                    :variant="confirmStore.loading ? 'outline' : 'solid'"
+                    :no-icon="!confirmStore.loading" :loading="confirmStore.loading" @click.stop="onConfirm" />
             </div>
           </div>
         </div>
@@ -158,7 +141,7 @@ const DescriptionRenderer = defineComponent({
 const confirmText = computed(() => confirmStore.data?.confirmText ?? "Confirm");
 // const cancelText = computed(() => confirmStore.data?.cancelText ?? "Cancel");
 // const type = computed(() => confirmStore.data?.type ?? "confirm");
-const { t } = useI18n()
+const { t,te } = useI18n()
 const toast = useToast();
 const type = ref("");
 const title = ref("");
@@ -173,6 +156,7 @@ watch(
   () => confirmStore.data,
   () => {
     if (confirmStore.data) {
+      labelCancel.value = t("cancel");
       confirmStore.data.type != undefined
         ? (type.value = confirmStore.data.type)
         : (type.value = "delete"); // if user does't pass type when call store
@@ -200,41 +184,49 @@ watch(
       }
       if (confirmStore.data.type == "confirm") {
         type.value = "save";
+        message.value = '';
         labelBtnConfirm.value = t("ok");
         description.value = "";
       }
       if (confirmStore.data.type == "warning") {
         type.value = "print";
+        message.value = '';
         labelBtnConfirm.value = t("ok");
         description.value = "";
       }
       if (confirmStore.data.type == "view") {
         type.value = "view";
+        message.value = '';
         labelBtnConfirm.value = t("ok");
         description.value = "";
       }
       if (confirmStore.data.type == "create") {
         type.value = "create";
+        message.value = '';
         labelBtnConfirm.value = t("create");
         description.value = "";
       }
       if (confirmStore.data.type == "update") {
         type.value = "update";
+        message.value = '';
         labelBtnConfirm.value = t("update");
         description.value = "";
       }
       if (confirmStore.data.type == "info") {
         type.value = "info";
+        message.value = '';
         labelBtnConfirm.value = t("ok");
         description.value = "";
       }
      if (confirmStore.data.type == "cancel") {
         type.value = "cancel";
+        message.value = '';
         labelBtnConfirm.value = t("ok");
         description.value = "";
       }
       if (confirmStore.data.type == "custom") {
         type.value = "custom";
+        message.value = '';
         labelBtnConfirm.value = t("ok");
         description.value = "";
       }
@@ -243,6 +235,14 @@ watch(
       if (confirmStore.data.message ?? "" != "") message.value = confirmStore.data.message;
       if (confirmStore.data.description ?? "" != "") description.value = confirmStore.data.description;
       if (confirmStore.data.labelBtn ?? "" != "") labelBtnConfirm.value = confirmStore.data.labelBtn;
+      if (confirmStore.data.labelCancel) labelCancel.value = confirmStore.data.labelCancel;
+      if (confirmStore.data.type == "discard") {
+        title.value           = tBy({ en: "Discard unsaved changes?", km: "បោះបង់ការផ្លាស់ប្តូរដែលមិនទាន់រក្សាទុក?" });
+        message.value         = tBy({ en: "You have unsaved changes. If you leave now, they will be lost.", km: "អ្នកមានការផ្លាស់ប្តូរដែលមិនទាន់បានរក្សាទុក។ ប្រសិនបើចាកចេញឥឡូវនេះ នឹងបាត់បង់ទាំងអស់។" });
+        labelBtnConfirm.value = tBy({ en: "Discard", km: "បោះបង់" });
+        labelCancel.value     = tBy({ en: "Keep editing", km: "បន្តកែសម្រួល" });
+        description.value     = "";
+      }
     }
   }
 );
@@ -342,7 +342,7 @@ async function onConfirm1() {
   }
 }
 // Dynamic icon based on confirm type using RemixIcon
-const typeConfig = {
+const _typeConfig = {
   success: { icon: "ri-checkbox-circle-fill", color: "green" },
   warning: { icon: "ri-error-warning-fill", color: "yellow" },
   error: { icon: "ri-close-circle-fill", color: "red" },
@@ -358,12 +358,43 @@ const typeConfig = {
   save: { icon: "ri-save-line", color: "blue" },
   custom: { icon: "ri-information-fill", color: "blue" },
 };
+// Tone is derived from the ORIGINAL type. `type.value` gets remapped below
+// (warning→print, confirm→save), which would give wrong icons.
+const typeConfig = {
+  success: { icon: "ri-checkbox-circle-fill", tone: "success" },
+  warning: { icon: "ri-error-warning-fill",   tone: "warning" },
+  error:   { icon: "ri-close-circle-fill",    tone: "danger"  },
+  create:  { icon: "ri-add-circle-fill",      tone: "success" },
+  update:  { icon: "ri-edit-circle-fill",     tone: "info"    },
+  delete:  { icon: "ri-delete-bin-fill",      tone: "danger"  },
+  discard: { icon: "ri-error-warning-fill",   tone: "warning" },
+  confirm: { icon: "ri-question-fill",        tone: "accent"  },
+  view:    { icon: "ri-eye-fill",             tone: "info"    },
+  info:    { icon: "ri-information-fill",     tone: "info"    },
+  print:   { icon: "ri-printer-fill",         tone: "warning" },
+  ok:      { icon: "ri-check-fill",           tone: "accent"  },
+  cancel:  { icon: "ri-close-fill",           tone: "danger"  },
+  save:    { icon: "ri-save-line",            tone: "accent"  },
+  custom:  { icon: "ri-information-fill",     tone: "info"    },
+};
+const rawType     = computed(() => confirmStore.data?.type ?? "delete");
+const currentType = computed(() => typeConfig[rawType.value] ?? typeConfig.confirm);
+const typeIcon    = computed(() => confirmStore.data?.icon ?? currentType.value.icon);
+const tone        = computed(() => confirmStore.data?.tone ?? currentType.value.tone);
+const btnType     = computed(() => (type.value === "discard" ? "delete" : type.value)); // RBtn knows "delete"
+const labelCancel = ref("");
 
-const currentType = computed(
+// Explicit `title` wins. Legacy behaviour (translated type name) only when none is given.
+const titleText = computed(() => {
+  if (confirmStore.data?.title || type.value === "discard") return title.value;
+  return te(type.value) ? t(type.value) : title.value;
+});
+
+const _currentType = computed(
   () => typeConfig[type.value] ?? typeConfig.confirm
 );
 
-const typeIcon = computed(() => currentType.value.icon);
+const _typeIcon = computed(() => currentType.value.icon);
 const colorMap = {
   green: {
     button:
@@ -455,8 +486,6 @@ async function onCancel() {
 </script>
 
 <style lang="scss" scoped>
-// ClickUp-style motion: a fast start with a long, soft landing on the way in, and a quicker,
-// plainer exit so the UI never feels like it is making you wait.
 $ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 $ease-in: cubic-bezier(0.4, 0, 1, 1);
 
@@ -464,20 +493,16 @@ $ease-in: cubic-bezier(0.4, 0, 1, 1);
   position: fixed;
   inset: 0;
   z-index: 2147483647;
-
-  // Block all pointer interactions with background elements.
   isolation: isolate;
   pointer-events: auto;
 
   &__overlay {
     position: absolute;
     inset: 0;
-    z-index: 0;
-    background: rgba(9, 11, 17, 0.55);
-    backdrop-filter: blur(3px);
+    background: rgba(8, 9, 14, 0.55);
+    backdrop-filter: blur(6px) saturate(120%);
   }
 
-  // Centering layer. Clicks pass through it; only the card takes pointer events.
   &__content {
     position: relative;
     z-index: 1;
@@ -489,78 +514,74 @@ $ease-in: cubic-bezier(0.4, 0, 1, 1);
     pointer-events: none;
   }
 
+  // ── card ─────────────────────────────────────────────
   &__card {
+    // --tone: var(--c-accent);
+    // --tone-soft: color-mix(in srgb, var(--tone) 12%, transparent);
+    // --tone-edge: color-mix(in srgb, var(--tone) 26%, transparent);
+
     position: relative;
     z-index: 2;
-    width: 100%;
-    max-width: 440px;
-    padding: 1.25rem 1.375rem 1.125rem;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
-
-    background: var(--bg-c-card);
+    gap: 22px;
+    width: 100%;
+    max-width: 420px;
+    padding: 20px;
+    // padding: 24px 24px 20px;
+    background: var(--bg-content);
     color: var(--c-text);
-    // border: 1px solid color-mix(in srgb, var(--c-border) 70%, transparent);
-    border-radius: 1rem;
-    box-shadow:
-      0 24px 64px -16px rgba(0, 0, 0, 0.5),
-      0 2px 6px rgba(0, 0, 0, 0.2);
+    border: 0;
+    border-radius: 20px;
+    box-shadow: 0 32px 72px -24px rgba(0, 0, 0, 0.45), 0 4px 14px rgba(0, 0, 0, 0.1);
     transform-origin: center;
-
-    // Allow interactions inside the dialog.
     pointer-events: auto;
     outline: none;
+
+    // thin tone-coloured light bar on top edge
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--tone), transparent);
+      opacity: 0.9;
+    }
+
+    // &.is-danger  { --tone: var(--r-c-danger); }
+    // &.is-warning { --tone: var(--r-c-warning); }
+    // &.is-success { --tone: var(--r-c-success); }
+    // &.is-info    { --tone: var(--r-c-info); }
+    // &.is-accent  { --tone: var(--c-accent); }
   }
 
-  &__close {
-    position: absolute;
-    top: 0.875rem;
-    right: 0.875rem;
+  &__head { display: flex; align-items: flex-start; gap: 16px; }
+
+  &__icon {
+    flex: none;
     display: grid;
     place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    border: 0;
-    border-radius: 0.5rem;
-    background: transparent;
-    color: var(--c-muted);
-    font-size: 1.125rem;
-    cursor: pointer;
-    transition:
-      background 0.15s ease,
-      color 0.15s ease,
-      transform 0.15s ease;
-
-    &:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--c-text) 10%, transparent);
-      color: var(--c-text);
-    }
-
-    &:active:not(:disabled) {
-      transform: scale(0.92);
-    }
-
-    &:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--color-accent, #4f63d2);
-      outline-offset: 2px;
-    }
+    width: 46px;
+    height: 46px;
+    font-size: 22px;
+    color: var(--tone);
+    background: var(--tone-soft);
+    border-radius: 14px;
+    box-shadow: inset 0 0 0 1px var(--tone-edge);
   }
 
   &__body {
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    // padding-right: 2rem; // room for the close button
-    text-align: left;
+    gap: 6px;
+    padding-top: 2px;
   }
 
   &__title {
+    margin: 0;
     font-family: var(--font-600);
     font-size: 1.0625rem;
     font-weight: 700;
@@ -569,6 +590,7 @@ $ease-in: cubic-bezier(0.4, 0, 1, 1);
   }
 
   &__message {
+    margin: 0;
     font-family: var(--font-400);
     font-size: 0.875rem;
     line-height: 1.55;
@@ -581,20 +603,81 @@ $ease-in: cubic-bezier(0.4, 0, 1, 1);
     line-height: 1.55;
     color: var(--color-sub-text);
   }
+  &__extra { margin-top: 0.25rem; }
 
-  &__extra {
-    margin-top: 0.25rem; // breathing room above a caller-supplied VNode (e.g. a checkbox row)
+  // ── "changed fields" panel (rendered by RFormBuilder's descriptionComponent) ──
+  &__body :deep(.r-confirm__changes) {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 12px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-input);
+    border-radius: 12px;
+  }
+  &__body :deep(.r-confirm__changes-title) {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+  }
+  &__body :deep(.r-confirm__chips) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  &__body :deep(.r-confirm__chip) {
+    padding: 3px 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--color-w-b-1);
+    background: var(--bg-wrapper);
+    border: 1px solid var(--border-input);
+    border-radius: 999px;
+
+    &.is-more { color: var(--tone); border-color: var(--tone-edge); background: var(--tone-soft); }
   }
 
   &__actions {
     display: flex;
-    flex-direction: row;
     align-items: center;
     justify-content: flex-end;
-    gap: 0.5rem;
+    gap: 10px;
     white-space: nowrap;
   }
 
+  &__close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--c-muted);
+    font-size: 1.125rem;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+
+    &:hover:not(:disabled) { background: var(--bg-hover); color: var(--c-text); }
+    &:active:not(:disabled) { transform: scale(0.92); }
+    &:disabled { opacity: 0.4; cursor: not-allowed; }
+    &:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+  }
+
+  @media (max-width: 480px) {
+    &__actions { flex-direction: column-reverse; align-items: stretch; }
+  }
+
+  
   // ── fade mode ───────────────────────────────────────────────
   // Classes land on this root element. The root fades (overlay + card together) and the card
   // comes forward from the back (scale up) on top, so the card lands a beat after the backdrop.
@@ -615,51 +698,10 @@ $ease-in: cubic-bezier(0.4, 0, 1, 1);
   }
 }
 
-@keyframes s_wrapper {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes s_confirm {
-  // Starts "behind" (smaller, faded) and comes forward to full size: no vertical movement
-  from {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes h_wrapper {
-  from {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes h_confirm {
-  // Recedes back the way it came
-  from {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  to {
-    opacity: 0;
-    transform: scale(0.94);
-  }
-}
+@keyframes s_wrapper { from { opacity: 0; } to { opacity: 1; } }
+@keyframes s_confirm { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+@keyframes h_wrapper { from { opacity: 1; } to { opacity: 0; } }
+@keyframes h_confirm { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.94); } }
 </style>
 
 

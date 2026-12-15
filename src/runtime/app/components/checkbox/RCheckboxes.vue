@@ -37,7 +37,7 @@
         :disabled="disabled || it.disabled"
         :permission="it.permission ?? permission"
         :resource="it.resource ?? resource"
-        :ui="uiCheckbox"
+        :ui="uiBox"
         @update:model-value="toggle(it, $event)"
       >
         <template v-if="$slots.label" #label><slot name="label" v-bind="slotProps(it)" /></template>
@@ -100,7 +100,12 @@ const uid = useId() // SSR-safe
 const baseId = computed(() => props.id ?? `r-checkboxes-${uid}`)
 
 const str = (v) => (v == null ? undefined : String(v))
-
+const uiBox = computed(() => {
+  const base = {
+    base:'rty_checkbox--base'
+  }
+  return { ...props.uiCheckbox,...base}
+})
 const normalized = computed(() =>
   (props.items ?? props.options ?? []).map((raw, index) => {
     const obj = raw !== null && typeof raw === 'object'
@@ -195,4 +200,10 @@ defineExpose({
   // list: only box + label are clickable, not the empty rest of the grid cell
   &--list .r-checkbox { justify-self: start; }
 }
+
+// .rty_checkbox{
+//   &--base{
+//     border-radius: 20px;
+//   }
+// }
 </style>

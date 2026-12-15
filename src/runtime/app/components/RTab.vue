@@ -47,6 +47,7 @@ const props = defineProps({
   hasTriggerBorder: Boolean, // default (no variant) triggers only
   bg: Boolean, // tinted list background
   bgTrigger: Boolean, // tinted background on inactive tabs (default + pill)
+  fit: Boolean, // fit-content root and tab list
 })
 
 const emits = defineEmits(['onChange'])
@@ -104,10 +105,14 @@ const __base = computed(() => ({
 }))
 
 const variantUI = computed(() => {
+  const root = props.fit
+    ? 'r-tabs__root r-tabs__root--fit flex flex-col items-start justify-start'
+    : 'r-tabs__root w-full flex flex-col items-start justify-start'
   switch (props.variant) {
     case 'link':
       return {
-        root: 'w-full flex flex-col items-start justify-start',
+        // root: 'w-full flex flex-col items-start justify-start',
+        root,
         list: props.underline
           ? 'r-tabs__list r-tabs__list--fit'
           : 'r-tabs__list r-tabs__list--fit r-tabs__list--no-underline',
@@ -117,7 +122,8 @@ const variantUI = computed(() => {
       }
     case 'pill':
       return {
-        root: 'w-full flex flex-col items-start justify-start',
+        // root: 'w-full flex flex-col items-start justify-start',
+        root,
         list: 'r-tabs__list r-tabs__list--pill',
         indicator: 'r-tabs__pill-indicator',
         trigger: 'r-tabs__trigger--pill',
@@ -125,7 +131,8 @@ const variantUI = computed(() => {
       }
     default: // original mode
       return {
-        root: 'w-full flex flex-col items-start justify-start',
+        // root: 'w-full flex flex-col items-start justify-start',
+        root,
         // list: 'r-tabs__list',
         list: props.hasBorder ? 'r-tabs__list r-tabs__list--bordered' : 'r-tabs__list',
         indicator: 'r-tabs__indicator',

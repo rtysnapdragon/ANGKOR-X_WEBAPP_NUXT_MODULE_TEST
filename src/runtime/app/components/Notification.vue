@@ -1035,13 +1035,13 @@ watch(
 </script>
 
 <style lang="scss">
-$primary: var(--c-primary, #ff8c42);
+$primary: var(--color-primary, #ff8c42);
 $danger: #e1341e;
 $surface: var(--c-surface, #ffffff);
 $card: var(--c-surface-secondary, rgba(133, 129, 127, 0.08));
 $hover: var(--c-hover, rgba(133, 129, 127, 0.14));
 $text: var(--c-text, #1a1510);
-$muted: var(--c-muted, #8a7f72);
+$muted: var(--color-sub-text, #8a7f72);
 $ease: 0.25s ease-in-out;
 $mobile: 768px;
 
@@ -1076,8 +1076,8 @@ $mobile: 768px;
     position: absolute;
     top: 2px;
     right: 2px;
-    width: 10px;
-    height: 10px;
+    width: 10px !important;
+    height: 10px !important;
     border: 2px solid $surface;
     border-radius: 50%;
     background: $danger;

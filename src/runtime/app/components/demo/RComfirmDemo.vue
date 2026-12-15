@@ -10,7 +10,7 @@
     </div>
 
     <!-- Basic Confirmations -->
-    <UCard>
+    <RCard>
       <template #header>
         <h3 class="font-semibold">1. Basic Confirmations</h3>
       </template>
@@ -71,10 +71,10 @@
         </UButton>
         <RBtn type="delete" color="delete" label="Delete user" @click="showConfirm('deleteUser')" />
       </div>
-    </UCard>
+    </RCard>
 
     <!-- Custom Description -->
-    <UCard>
+    <RCard>
       <template #header>
         <h3 class="font-semibold">2. Custom Vue Template Description</h3>
       </template>
@@ -88,10 +88,10 @@
           Show Custom Description
         </UButton>
       </div>
-    </UCard>
+    </RCard>
 
     <!-- HTML Description -->
-    <UCard>
+    <RCard>
       <template #header>
         <h3 class="font-semibold">3. Rich HTML Description</h3>
       </template>
@@ -99,10 +99,10 @@
       <UButton @click="showHtmlDescription">
         Show HTML Description
       </UButton>
-    </UCard>
+    </RCard>
 
     <!-- API Callback -->
-    <UCard>
+    <RCard>
       <template #header>
         <h3 class="font-semibold">4. Async API Confirmation</h3>
       </template>
@@ -120,10 +120,10 @@
           Test API Confirmation
         </UButton>
       </div>
-    </UCard>
+    </RCard>
 
     <!-- Cancel -->
-    <UCard>
+    <RCard>
       <template #header>
         <h3 class="font-semibold">5. Cancel Callback</h3>
       </template>
@@ -131,9 +131,9 @@
       <UButton color="warning" @click="showCancelConfirm">
         Test Cancel Callback
       </UButton>
-    </UCard>
+    </RCard>
 
-    <UCard>
+    <RCard>
       <template #header>
         <h3 class="font-semibold">6. TemplateRender Callback</h3>
       </template>
@@ -141,10 +141,10 @@
       <UButton color="warning" @click="templateRender">
         Test TemplateRender
       </UButton>
-    </UCard>
+    </RCard>
 
     <!-- Persistent -->
-    <UCard>
+    <RCard>
       <template #header>
         <h3 class="font-semibold">6. Persistent Dialog</h3>
       </template>
@@ -152,10 +152,10 @@
       <UButton @click="showPersistent">
         Show Persistent Dialog
       </UButton>
-    </UCard>
+    </RCard>
 
     <!-- Form Example -->
-    <UCard>
+    <RCard>
       <template #header>
         <h3 class="font-semibold">7. Confirm Form Submission</h3>
       </template>
@@ -175,10 +175,10 @@
           </UButton>
         </div>
       </UForm>
-    </UCard>
+    </RCard>
 
     <!-- Result -->
-    <UCard>
+    <RCard>
       <template #header>
         <h3 class="font-semibold">8. Action Logs</h3>
       </template>
@@ -201,7 +201,7 @@
           Clear Logs
         </UButton>
       </div>
-    </UCard>
+    </RCard>
   </div>
 </template>
 

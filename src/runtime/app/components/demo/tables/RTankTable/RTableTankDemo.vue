@@ -349,8 +349,8 @@ const columns = [
   { title: t("updated_by"), data: "UpdatedBy", className: "min-width", render: "#updatedBy" },
 ];
 
-mounted
-useBreadCrumb({
+// mounted
+usePageBreadCrumb({
   showBack: true,
 
   backTooltip: 'Back to dashboard',

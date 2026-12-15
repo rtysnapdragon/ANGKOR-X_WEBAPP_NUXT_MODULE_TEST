@@ -359,6 +359,128 @@
       </template>
     </RRadios>
 
+    <!-- ═════ NEW · typed date (UInputDate + calendar popover) · range → range:true + rangeKeys ═════ -->
+    <RDateInputPicker
+      v-else-if="input.type == 'dateInput'"
+      v-model="pickerModel"
+      :range="input.range"
+      :placeholder="input.placeholder"
+      :size="input.size"
+      :disabled="input.disabled"
+      :readonly="input.readonly"
+      :clearable="input.clearable"
+      :required="input.range && input.required"
+      :value-type="input.valueType ?? 'date'"
+      :display-format="input.displayFormat"
+      :min-value="input.minValue ?? input.minDate"
+      :max-value="input.maxValue ?? input.maxDate"
+      :min-days="input.minDays"
+      :max-days="input.maxDays"
+      :disabled-dates="input.disabledDates"
+      :disabled-weekdays="input.disabledWeekdays"
+      :is-date-disabled="input.isDateDisabled"
+      :is-date-unavailable="input.isDateUnavailable"
+      :shortcuts="input.shortcuts"
+      :week-starts-on="input.weekStartsOn"
+      :ref="(elm) => setRefInput(elm, input.name)"
+      @change="(v) => hook('onChange', v, state)"
+      v-bind="input.props"
+    />
+
+    <!-- ═════ NEW · time drum picker (button trigger, Done/Cancel draft) ═════ -->
+    <RTimePicker
+      v-else-if="input.type == 'timePicker'"
+      v-model="state[input.name]"
+      :placeholder="input.placeholder"
+      :size="input.size"
+      :disabled="input.disabled"
+      :readonly="input.readonly"
+      :clearable="input.clearable"
+      :value-type="input.valueType ?? 'string'"
+      :hour-cycle="input.hourCycle ?? 24"
+      :granularity="input.granularity"
+      :minute-step="input.minuteStep"
+      :min-value="input.minValue"
+      :max-value="input.maxValue"
+      :is-time-disabled="input.isTimeDisabled"
+      :shortcuts="input.shortcuts"
+      :ref="(elm) => setRefInput(elm, input.name)"
+      @change="(v) => hook('onChange', v, state)"
+      v-bind="input.props"
+    />
+
+    <!-- ═════ NEW · typed time (UInputTime + drum popover) · supports range ═════ -->
+    <RTimeInputPicker
+      v-else-if="input.type == 'timeInput'"
+      v-model="pickerModel"
+      :range="input.range"
+      :placeholder="input.placeholder"
+      :size="input.size"
+      :disabled="input.disabled"
+      :readonly="input.readonly"
+      :clearable="input.clearable"
+      :required="input.range && input.required"
+      :auto-open="input.autoOpen"
+      :value-type="input.valueType ?? 'string'"
+      :hour-cycle="input.hourCycle ?? 24"
+      :granularity="input.granularity"
+      :minute-step="input.minuteStep"
+      :min-value="input.minValue"
+      :max-value="input.maxValue"
+      :min-duration="input.minDuration"
+      :max-duration="input.maxDuration"
+      :allow-overnight="input.allowOvernight"
+      :is-time-disabled="input.isTimeDisabled"
+      :shortcuts="input.shortcuts"
+      :ui="input.ui"
+      :ref="(elm) => setRefInput(elm, input.name)"
+      @change="(v) => hook('onChange', v, state)"
+      v-bind="input.props"
+    />
+
+    <!-- ═════ NEW · tags (emits update:data, NOT update:modelValue) ═════ -->
+    <div v-else-if="input.type == 'tags'" data-rform-skip-keys>
+      <RInputTags
+        :model-value="asArray(state[input.name])"
+        :name="input.name"
+        :placeholder="getPlaceholder()"
+        :disabled="input.disabled"
+        :size="input.size"
+        :max="input.max"
+        :max-length="input.maxLength"
+        :duplicate="input.duplicate"
+        :delimiter="input.delimiter ?? ','"
+        :add-on-blur="input.addOnBlur ?? true"
+        :add-on-paste="input.addOnPaste ?? true"
+        :add-on-tab="input.addOnTab"
+        :mode="input.mode"
+        :options="input.options"
+        :fetch-options="input.fetchOptions"
+        :option-label="input.optionLabel"
+        :option-value="input.optionValue"
+        :debounce="input.debounce"
+        :min-chars="input.minChars"
+        :allow-custom="input.allowCustom"
+        :ref="(elm) => setRefInput(elm, input.name)"
+        @update:data="(v) => { state[input.name] = v; hook('onChange', v, state) }"
+        v-bind="input.props"
+      />
+    </div>
+
+    <!-- ═════ NEW · tabs as a value picker (segmented control) ═════ -->
+    <RTabs
+      v-else-if="input.type == 'tabs'"
+      v-model="state[input.name]"
+      :items="tabItems"
+      :variant="input.variant"
+      :size="input.size"
+      :compact="input.compact"
+      :aria-label="input.ariaLabel ?? input.label"
+      :ref="(elm) => setRefInput(elm, input.name)"
+      @select="(tab, id) => hook('onChange', id, state, tab)"
+      v-bind="input.props"
+    />
+
     <div
       v-else-if="input.type == 'color'"
       class="flex items-center gap-2 w-full"
@@ -424,6 +546,11 @@ import FileUpload from '../files/FileUpload.vue'
 import RRadios from '../checkRadio/RRadios.vue'
 import RTooltip from '../RTooltip.vue'
 import RViewInfo from '../RViewInfo.vue'
+import RDateInputPicker from "../datetime/RDateInputPicker.vue";
+import RTimePicker from "../datetime/RTimePicker.vue";
+import RTimeInputPicker from "../datetime/RTimeInputPicker.vue";
+import RInputTags from "../input/RInputTags.vue";
+import RTabs from "../RTabs.vue";
 const state = defineModel("state");
 const props = defineProps(["input"]);
 const input = computed(() => props.input);
@@ -463,6 +590,7 @@ setTimeout(() => {
 }, 300);
 // slot content from config: a plain string, or a function receiving the slot props / state
 const slotText = (v, ...args) => (typeof v === "function" ? v(...args) : v);
+
 const getPlaceholder = () => {
   if (isNotEmpty(input.value.placeholder)) {
     return input.value.placeholder;
@@ -483,6 +611,36 @@ const getPlaceholder = () => {
 function onSelected(v, input) {
   isNotEmpty(input.selected) ? input.selected(v) : "";
 }
+// ── NEW inputs: dateInput · timePicker · timeInput · tags · tabs ─────────────
+const hook = (name, ...args) =>
+  typeof input.value[name] === "function" ? input.value[name](...args) : undefined;
+
+// clearForm() writes "" into every state key; tags must always receive an array
+const asArray = (v) => (Array.isArray(v) ? v : []);
+
+// Range pickers: flat server keys via `rangeKeys: { start: 'FromDate', end: 'ToDate' }`
+// (keeps load + submit working with RFormBuilder untouched). Single → state[name].
+const pickerModel = computed({
+  get() {
+    const i = input.value, s = state.value;
+    return i.range && i.rangeKeys
+      ? { start: s[i.rangeKeys.start] ?? null, end: s[i.rangeKeys.end] ?? null }
+      : s[i.name];
+  },
+  set(v) {
+    const i = input.value, s = state.value;
+    if (i.range && i.rangeKeys) {
+      s[i.rangeKeys.start] = v?.start ?? null;
+      s[i.rangeKeys.end] = v?.end ?? null;
+    } else s[i.name] = v;
+  },
+});
+
+// RTabs has no `disabled` prop, so disable per item
+const tabItems = computed(() => {
+  const list = input.value.items ?? input.value.options ?? [];
+  return input.value.disabled ? list.map((t) => ({ ...t, disabled: true })) : list;
+});
 
 onMounted(() => {
 // console.log('mounted >>>',input.value)
@@ -504,4 +662,8 @@ onMounted(() => {
   padding: 5px;
   outline: 2px solid #ffffff;
 }
+
+:deep(.rdip--md) { --rdip-h: 38px; }
+:deep(.rtp--md)  { --rtp-h: 38px; }
+:deep(.rtip--md) { --rtip-h: 38px; }
 </style>

@@ -1,6 +1,6 @@
 <template>
   <RSlider
-    v-model="show"
+    v-model="slideOpen"
     :ui="{ base: widthClass }"
     :class="inForm?.width"
     :title="isNotEmpty(title)
@@ -10,6 +10,7 @@
           : $t('create_form')"
     :description="description"
     :icon="icon"
+    :noClose="noClose"
     @closed="closeForm"
   >
   <!-- prevent-close -->
@@ -23,6 +24,7 @@
       }}
     </template> -->
     <RFormBuilder
+      ref="refForm"
       v-model:data="dataUpdate"
       :inputs="inputs"
       :tabs="tabs"
@@ -35,13 +37,14 @@
           isClone: isClone,
         },
       }"
-      ref="refForm"
+      :confirm-discard="props.confirmDiscard" 
       @onSubmitted="submitForm"
       @onCancel="cancelForm"
       @onReset="resetForm"
       @onLoading="loadingForm"
       @onError="errorForm"
       @onSuccess="successForm"
+      @onDirtyChange="dirtyForm"
     />
 
     <template #footer>
@@ -50,10 +53,11 @@
         :label="$t('cancel')"
         size="s"
         variant="solid"
-        @click="refForm.clearForm()"
+        @click="requestCancel"
         :disabled="loading || disabledUpdate"
         v-if="conditionShowBtn(inForm?.showCancel)"
       />
+         <!-- @click="requestCancel" was: @click="clearForm" -->
       <RBtn
         type="reset"
         :label="$t('reset')"
@@ -78,7 +82,7 @@
 </template>
 
 <script setup>
-const props = defineProps(["form", "inputs", "title", "tabs", "isClone","disabledUpdate","description", "icon","noClose"]);
+const props = defineProps(["form", "inputs", "title", "tabs", "isClone","disabledUpdate","description", "icon","noClose","confirmDiscard"]);
 const dataUpdate = defineModel("data");
 const isClone = computed(() => props.isClone ?? false);
 const disabledUpdate = computed(() => props.disabledUpdate ?? false);
@@ -91,7 +95,7 @@ const inputs = computed(() => props.inputs);
 const tabs = computed(() => props.tabs);
 const description = computed(() => props.description)
 const icon = computed(() => props.icon)
-const noClose = computed(() => props.noClose ?? true)
+const _noClose = computed(() => props.noClose ?? true)
 const emit = defineEmits([
   "onSubmitted",
   "onCancel",
@@ -99,6 +103,7 @@ const emit = defineEmits([
   "onLoading",
   "onError",
   "onSuccess",
+  "onDirtyChange"
 ]);
 const refForm = ref();
 /*    :ui="{
@@ -121,12 +126,62 @@ const widthClass = computed(() => {
   const w = Number(props.width ?? inForm.value?.width) || 320;
   return (WIDTH_CLASSES.find(([size]) => w <= size) ?? WIDTH_CLASSES.at(-1))[1];
 });
+const isDirty = ref(false);
+function dirtyForm(v) {
+  isDirty.value = v;
+  emit("onDirtyChange", v);
+}
+watch(show, (v) => { if (!v) isDirty.value = false; }); // builder unmount doesn't emit false
+
+// replaces: const noClose = computed(() => props.noClose ?? true)
+const noClose = computed(() => {
+  if (typeof props.noClose === "boolean") return props.noClose;   // caller decides
+  // auto: lock while saving, or while edited — but only if the footer has a Cancel
+  // button, otherwise the user would have no way out
+  return loading.value || (isDirty.value && conditionShowBtn(inForm.value?.showCancel));
+});
+// 3) route every close attempt (X, overlay, Esc, footer Cancel) through the guard
+let asking = false;
+
+const slideOpen = computed({
+  get: () => show.value,
+  set: (v) => (v === false ? requestClose() : (show.value = v)),
+});
+
+async function requestClose() {
+  if (!show.value) return cancelForm();             // already closed (e.g. post-animation `closed`) → legacy behaviour
+  if (asking) return;
+  asking = true;
+  try {
+    if (!((await refForm.value?.confirmLeave?.()) ?? true)) return;   // user chose "Keep editing"
+    refForm.value?.discardChanges?.();
+    cancelForm();
+  } finally {
+    asking = false;
+  }
+}
+
+async function requestCancel() {
+  if (asking) return;
+  asking = true;
+  try {
+    if ((await refForm.value?.confirmLeave?.()) ?? true) refForm.value.clearForm();
+  } finally {
+    asking = false;
+  }
+}
+
+function closeForm() { requestClose(); }            // was: cancelForm()
+
+// 4) defineExpose: add
 
 defineExpose({
   jumpTo: (v) => refForm.value.jumpTo(v),
   disabledTab: (i, disabled) => refForm.value.disabledTab(i, disabled),
   refInput: () => refForm.value.refInput(),
-  resetForm
+  resetForm,
+  dirtyForm,
+  requestClose, isDirty: () => refForm.value?.isDirty, markPristine: () => refForm.value?.markPristine(),
 });
 function submitForm(a) {
   console.log("Data to update ==>", a);
@@ -151,7 +206,7 @@ function successForm(a) {
   cancelForm();
   emit("onSuccess", a);
 }
-function closeForm() {
+function _closeForm() {
   cancelForm();
 }
 
@@ -164,3 +219,22 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped></style>
+
+
+
+<!-- Usage
+default: asks only when dirty, uses RConfirm's discard dialog
+<RFormBuilderDrawer v-model:show="open" v-model:data="row" :inputs="inputs" />
+
+this form never asks
+<RFormBuilderDrawer :confirm-discard="false" … />
+
+tweak the default dialog
+<RFormBuilderDrawer
+  :confirm-discard="{ title: 'Leave this form?', labelBtn: 'Leave', labelCancel: 'Stay',
+                      showChanges: false, settleMs: 3000, onDiscard: () => log('discarded') }" … />
+
+your own dialog: return / resolve true to discard, false to keep editing
+<RFormBuilderDrawer
+  :confirm-discard="{ dialog: ({ labels }) => myModal.open({ fields: labels }) }" … /> 
+-->

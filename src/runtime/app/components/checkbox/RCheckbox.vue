@@ -126,14 +126,15 @@ const forwardedSlots = computed(() => Object.keys(slots).filter((n) => n !== 'la
 
 const mergedUi = computed(() => {
   const ui = attrs.ui ?? {}
-  if (!props.nowrap) return ui
   const join = (...c) => c.filter(Boolean).join(' ')
+
   return {
     ...ui,
-    root: join(ui.root, 'min-w-0 max-w-full'),
-    wrapper: join(ui.wrapper, 'min-w-0'),
-    label: join(ui.label, 'truncate'),
-    description: join(ui.description, 'truncate'),
+    base: join(ui.base, 'rty_checkbox--base','data-[state=unchecked]:bg-transparent'),
+    root: join(ui.root, props.nowrap && 'min-w-0 max-w-full'),
+    wrapper: join(ui.wrapper, props.nowrap && 'min-w-0'),
+    label: join(ui.label, props.nowrap && 'truncate'),
+    description: join(ui.description, props.nowrap && 'truncate'),
   }
 })
 
@@ -154,6 +155,22 @@ defineExpose({
     opacity: 0.55;
 
     * { cursor: not-allowed; }
+  }
+}
+
+.rty_checkbox {
+  &--base {
+    border-radius: var(--rounded-s);
+
+    &[data-state='unchecked'] {
+      background-color: transparent;
+      border:1px solid var(--color-primary,var(--ui-primary)) !important;
+    }
+
+    &[data-state='checked'] {
+      background-color: var(--color-primary,var(--ui-primary));
+      border: 0;
+    }
   }
 }
 </style>

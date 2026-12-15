@@ -6,7 +6,7 @@
     :transition="transition"
     :overlay="overlay"
     :modal="modal"
-    :dismissible="resolvedDismissible"
+    :dismissible="!props.noClose"
     :close="false"
     :content="{ style: contentStyle }"
   >
@@ -105,7 +105,7 @@ const props = defineProps({
   transition:   { type: Boolean, default: true },
   overlay:      { type: Boolean, default: true },
   modal:        { type: Boolean, default: true },
-  noClose:      { type: Boolean, default: true },      // overlay click / Esc
+  noClose:      { type: Boolean, default: false },      // overlay click / Esc
   preventClose: { type: Boolean, default: false },     // blocks overlay, Esc AND the X button
   expandable:   { type: Boolean, default: false },     // adds a full-screen toggle to the header
   dirty:        { type: Boolean, default: false },     // blocks overlay/Esc close; X still works
@@ -118,8 +118,8 @@ const emit = defineEmits(['closed'])
 const resolvedSide = computed(() => (screen.isMobile ? 'bottom' : props.side || 'right'))
 const isHorizontal = computed(() => resolvedSide.value === 'left' || resolvedSide.value === 'right')
 // NOTE: v4 USlideover has no `prevent-close` prop (v2 leftover) — it maps onto `dismissible`.
-const resolvedDismissible = computed(() => props.noClose)
-// const resolvedDismissible = computed(() => !props.dirty && !props.preventClose && props.noClose)
+const dismissible = computed(() => props.noClose)
+// const dismissible = computed(() => !props.dirty && !props.preventClose && props.noClose)
 
 const bodyEl = ref(null)
 const hasScroll = ref(false)

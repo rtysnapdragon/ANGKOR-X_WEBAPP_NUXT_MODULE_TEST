@@ -58,7 +58,7 @@
           v-if="options?.searching"
         />
       </div>
-      <div v-if="screen.isMobile && $slots.headerRight">
+      <div class="right flex items-center" v-if="screen.isMobile && $slots.headerRight">
         <slot name="headerRight" />
       </div>
     </div>
@@ -121,7 +121,19 @@ function searchTable(search) {
     grid-gap: 6px;
     flex-wrap: wrap;
   }
-  .right { margin-left: auto; }   // add next to .left
+  .right { margin-left: auto; }
+}
+
+// Header tabs are view switchers with no panel content. UTabs still renders an empty
+// panel plus a root gap, which makes the tabs box taller than the visible pill and
+// pushes it off-center against sibling buttons.
+.r-wrapper-filter-pc,
+.r-wrapper-filter-mobile {
+  .right .r-tabs__root {
+    gap: 0;
+
+    > [role="tabpanel"] { display: none; }
+  }
 }
 
 .r-wrapper-filter-mobile {
@@ -133,6 +145,7 @@ function searchTable(search) {
     display: grid;
     grid-template-columns: auto auto 1fr auto;
     grid-gap: 6px;
+    align-items: center;
 
     &.search-fill {
       grid-template-columns: auto 1fr;
