@@ -175,7 +175,7 @@ const played = new WeakSet() // the content element is re-created on every open;
 
 function onContentMount(body) {
   const surface = body?.closest?.('.rt-tooltip-content')
-  if (!surface || !surface.animate || played.has(surface)) return
+  if (!surface || !surface.animate || played?.has(surface)) return
   played.add(surface)
   surface.setAttribute('data-rt-enter', '') // CSS: opacity 0
 

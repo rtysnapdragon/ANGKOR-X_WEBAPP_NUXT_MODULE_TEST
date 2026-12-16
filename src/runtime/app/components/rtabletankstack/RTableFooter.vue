@@ -4,9 +4,9 @@
     <div class="pg__left">
       <slot name="footerLeft" />
       <div v-if="options?.info" class="pg__info">
-        {{ moreFn?.showing(Number(perPage),Number(total)) }}
-        <!-- <span class="pg__info-label">{{ t('total_record') }}</span>
-        <strong class="pg__info-count">: <AnimatedValue :value="total" :num-font-size="12" :loading="loading"/></strong> -->
+        <!-- {{ moreFn?.showing(Number(perPage),Number(total)) }} -->
+        <span class="pg__info-label">{{ t('total_record') }}</span>
+        <strong class="pg__info-count">: <AnimatedValue :value="total" :num-font-size="12" :loading="loading"/></strong>
         <!-- <span v-if="total > 0" class="pg__info-range">{{ fmt(from) }}–{{ fmt(to) }}</span> -->
       </div>
       <div class="pg__other">
@@ -18,7 +18,6 @@
     <div v-if="options?.paging" ref="paginationTBL" class="pg__right">
       <!-- <RSelectRecord v-model="selected" mode="nuxtui" @select="emit('selectRecords', selected)" /> -->
       <RSelectRecord v-model="selected" mode="nuxtui" :total="total" @select="emit('selectRecords', selected)" />
-
       <nav class="pg__nav" :aria-label="t('pagination')">
         <UPagination
           :page="current"

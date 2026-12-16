@@ -49,7 +49,7 @@ const TOKEN = /('[^']*'|dddd|ddd|mmmm|mmm|MMMM|MMM|EEEE|EEE|a)/
 
 const warned = new Set()
 const warn = (msg) => {
-  if (warned.has(msg)) return
+  if (warned?.has(msg)) return
   warned.add(msg)
   console.warn(`[formatDateDiff] ${msg}`)
   if (!(import.meta.client && import.meta.dev)) return // toast = dev feedback only
@@ -67,7 +67,7 @@ const warn = (msg) => {
 const cache = new Map()
 const intl = (Ctor, lang, opts) => {
   const key = `${Ctor.name}|${lang}|${JSON.stringify(opts)}`
-  if (!cache.has(key)) cache.set(key, new Ctor(lang, opts))
+  if (!cache?.has(key)) cache.set(key, new Ctor(lang, opts))
   return cache.get(key)
 }
 

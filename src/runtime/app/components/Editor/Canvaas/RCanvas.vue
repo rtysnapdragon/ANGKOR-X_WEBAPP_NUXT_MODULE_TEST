@@ -175,7 +175,7 @@ function isTyping(e) {
   const t = e.target
   if (!(t instanceof HTMLElement)) return false
   if (t.isContentEditable || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT') return true
-  return t.tagName === 'INPUT' && TYPING.has(t.type)
+  return t.tagName === 'INPUT' && TYPING?.has(t.type)
 }
 function onKeydown(e) {
   if (isTyping(e) || !engine.value) return

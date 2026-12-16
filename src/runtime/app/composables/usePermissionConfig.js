@@ -117,7 +117,7 @@ export function usePermissionConfig() {
     if (!code) return false
     if (isSuperuser.value) return true
 
-    return granted.value.has(code)
+    return granted.value?.has(code)
   }
 
   function canAny(codes) {
@@ -135,7 +135,7 @@ export function usePermissionConfig() {
     if (isSuperuser.value) return true
 
     return Object.values(resource.Permissions ?? {}).some(
-      (code) => granted.value.has(code),
+      (code) => granted.value?.has(code),
     )
   }
 

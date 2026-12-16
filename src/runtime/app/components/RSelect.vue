@@ -796,7 +796,7 @@ async function fnLoadMore() {
   }
   const keyOf = (o) => (isNotEmpty(pk.value) && pk.value in o ? o[pk.value] : JSON.stringify(o));
   const existing = new Set(listData.value.map(keyOf));
-  const uniqueNewItems = moreData.filter((item) => !existing.has(keyOf(item)));
+  const uniqueNewItems = moreData.filter((item) => !existing?.has(keyOf(item)));
   if (uniqueNewItems.length > 0) listData.value.push(...uniqueNewItems);
   else isLoadMoreEnd = true;
 }

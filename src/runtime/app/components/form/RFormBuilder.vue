@@ -668,17 +668,26 @@ function resolveApiConfig(config) {
     : { url: config, method: "POST" };
 }
 
-async function onSubmitModal() {
+async function _onSubmitModal() {
   if (isEmpty(form.value.api?.create) && isEmpty(form.value.api?.update)) {
     emit("onSubmitted", stateToServer(state));
     clearForm();
     return;
   }
 
+  
   const url = form.value.api;
+  for (const [name, cfg] of Object.entries(url)) {
+    const u = cfg !== null && typeof cfg === "object" ? cfg.url : cfg;
+    if (u === undefined || u === null || /(^|\/)(undefined|null)(\/|\?|$)/.test(u)) {
+      toast.add({ color: "red", title: `api.${name}.url is ${u}` });
+      return;
+    }
+  }
   const { url: apiCreate, method: methodCreate } = resolveApiConfig(url.create);
   const { url: apiUpdate, method: methodUpdate } = resolveApiConfig(url.update);
   const { url: apiClone, method: methodClone } = resolveApiConfig(url.clone);
+  const useClone = form.value.isClone === true && isNotEmpty(url.clone);
   loading.value = true;
   emit("onLoading", true);
   try {
@@ -723,9 +732,11 @@ async function onSubmitModal() {
     } else {
       emit("onSubmitted", state);
       const { data, error } = await useHttp(
-        isUpdate.value ? apiUpdate : apiCreate,
+        // isUpdate.value ? apiUpdate : apiCreate,
+        useClone ? apiClone : apiCreate,
         {
           method: isUpdate.value ? methodUpdate : methodCreate,
+          // method: useClone ? methodClone : methodCreate,
           data: stateToServer(state),
         }
       );
@@ -744,8 +755,69 @@ async function onSubmitModal() {
     emit("onLoading", false);
   }
 }
+async function onSubmitModal() {
+  const apiCfg = form.value.api ?? {};
+  for (const [name, cfg] of Object.entries(apiCfg)) {
+    const u = cfg !== null && typeof cfg === "object" ? cfg.url : cfg;
+    if (u === undefined || u === null || /(^|\/)(undefined|null)(\/|\?|$)/.test(u)) {
+      toast.add({ color: "red", title: `api.${name}.url is ${u}` });
+      return;
+    }
+  }
 
-function handleError(error) {
+  // no endpoints at all → hand the payload to the parent
+  if (isEmpty(apiCfg.create) && isEmpty(apiCfg.update) && isEmpty(apiCfg.clone)) {
+    emit("onSubmitted", stateToServer(state));
+    clearForm();
+    return;
+  }
+
+  const create = resolveApiConfig(apiCfg.create);
+  const update = resolveApiConfig(apiCfg.update);
+  const clone = resolveApiConfig(apiCfg.clone);
+  const cloning = form.value.isClone === true;
+  // isUpdate is already false while cloning; clone falls back to create if no clone endpoint is set
+  const target = isUpdate.value ? update : cloning && isNotEmpty(apiCfg.clone) ? clone : create;
+
+  async function send() {
+    console.log("Send---------------------")
+    const payload = stateToServer(state);
+    // never send the source row's id when cloning (override with form.cloneOmit)
+    if (cloning) (form.value.cloneOmit ?? ["Id"]).forEach((k) => delete payload[k]);
+
+    // console.log("[RFormBuilder] request", {            // remove once verified
+    //   mode: isUpdate.value ? "update" : cloning ? "clone" : "create",
+    //   url: target.url, method: target.method, payload,
+    // });
+
+    const { data, error } = await useHttp(target.url, { method: target.method, data: payload });
+    if (error.value) throw error.value;
+    else handleSuccess(data.value); // success = no error; an empty body is still a success
+  }
+
+  loading.value = true;
+  emit("onLoading", true);
+  try {
+    emit("onSubmitted", state);
+    if (isUpdate.value) {
+      confirm.show({
+        type: "update",
+        message: isNotEmpty(form.value.confirmUpdate)
+          ? form.value.confirmUpdate
+          : t("do_you_want_to_update"),
+        onConfirm: send,
+      });
+    } else {
+      await send();
+    }
+  } catch (err) {
+    handleError(err);
+  } finally {
+    loading.value = false;
+    emit("onLoading", false);
+  }
+}
+function _handleError(error) {
   // if (form.value.showErrorMassage) {
   // }
   toast.add({
@@ -754,7 +826,14 @@ function handleError(error) {
   });
   emit("onError", error);
 }
-
+function handleError(error) {
+  toast.add({
+    color: "red",
+    title: error?.Message ?? error?.data?.Message ?? error?.message ?? "Request failed",
+    description: error?.Details?.Message ?? ''
+  });
+  emit("onError", error);
+}
 function handleSuccess(data) {
   if (form.value.showSuccessMessage) {
     toast.add({
@@ -781,7 +860,7 @@ function findTabIndex(name) {
   });
 }
 
-function stateToServer(s) {
+function _stateToServer(s) {
   const state = copyWith(s);
 
   flatInput.value.forEach((v) => {
@@ -831,7 +910,40 @@ function stateToServer(s) {
   }
   return newState;
 }
+function stateToServer(s) {
+  const state = copyWith(s);
 
+  flatInput.value.forEach((v) => {
+    console.log(v.type)
+    if (v.type == "time") {
+      console.log(v.name, state[v.name])
+      state[v.name] = ocdate(state[v.name]).format("HH:mm:ss"); // format HH:MM is wrong format because it is 24 hours (00:04) : 04 is never change H:mm:ss is sent to server with 17:33:00 is correct//Change by RTY
+    }
+  });
+
+  let newState = {};
+  for (const key in state) {
+    if (!Object.prototype.hasOwnProperty.call(state, key)) continue;
+    const val = state[key];
+
+    if (val === null) {                                   // cleared pickers must reach the server
+      newState[key] = null;
+    } else if (Array.isArray(val)) {
+      newState[key] = val.map((v) =>
+        v && typeof v === "object" ? v[filterInput(key)?.pk ?? key] : v
+      );
+    } else if (isValidDate(val)) {                        // Date
+      newState[key] = ocdate(new Date(val)).format("MM-dd-yyyy");
+    } else if (typeof val === "object") {                 // select object
+      const checkKey = filterInput(key);
+      if (isNotEmpty(checkKey) && isNotEmpty(val))
+        newState[key] = isNotEmpty(checkKey.pk) ? val[checkKey.pk] : val[key];
+    } else {
+      newState[key] = val;
+    }
+  }
+  return newState;
+}
 function filterInput(key) {
   let res;
   for (const i of inputs.value) {

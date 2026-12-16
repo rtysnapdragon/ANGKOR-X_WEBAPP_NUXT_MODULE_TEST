@@ -157,7 +157,7 @@ const props = defineProps({
   title: { type: String, default: undefined },
   showClose: { type: Boolean, default: false },
   closeLabel: { type: String, default: 'Close' },
-  size: { type: String, default: "undefined", validator: (v) => ['xs', 'sm', 'md', 'lg', 'xl', 'auto'].includes(v) },
+  size: { type: String, default: undefined, validator: (v) => ['xs', 'sm', 'md', 'lg', 'xl', 'auto'].includes(v) },
   scrollable: { type: Boolean, default: false },
   ui: { type: Object, default: undefined },
   class: { type: null, default: undefined },
@@ -248,10 +248,9 @@ const headlessPos = computed(() => {
 
 <style lang="scss" scoped>
 // Fill the parent so the default trigger (width/height: 100%) takes the parent's size.
-.r-wrapper-popover {
-  width: 100%;
-  height: 100%;
-}
+// .r-wrapper-popover { width: 100%; height: 100%; } // This can make popover panel is wrong position
+
+.r-wrapper-popover { display: contents; }
 
 // Default "kebab" trigger (works for <button> and the legacy <div> fallback)
 .btn-leading {

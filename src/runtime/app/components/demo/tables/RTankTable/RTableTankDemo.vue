@@ -350,7 +350,7 @@ const columns = [
 ];
 
 // mounted
-usePageBreadCrumb({
+usePageBreadCrumb().add({
   showBack: true,
 
   backTooltip: 'Back to dashboard',

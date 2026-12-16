@@ -189,8 +189,9 @@ watch(isOpen, (open, was) => {
   Removed: ResizeObserver/MutationObserver scroll detection → plain `overflow-y: auto`.
 -->
 <style lang="scss">
-/* ── overlay ── */
 .rs-overlay {
+  position: fixed !important;
+  z-index: 1000 !important;
   background: color-mix(in srgb, var(--c-bg) 60%, transparent);
   -webkit-backdrop-filter: var(--glass-blur-sm);
   backdrop-filter: var(--glass-blur-sm);
@@ -198,6 +199,8 @@ watch(isOpen, (open, was) => {
 
 /* ── panel ── */
 .rs-content {
+  position: fixed !important;
+  z-index: 1001 !important;
   display: flex;
   flex-direction: column;
   overflow: hidden;

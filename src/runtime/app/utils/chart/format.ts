@@ -95,7 +95,7 @@ export function mergeOptions<T extends Record<string, any>>(base: T, override?: 
   if (!override) return base
   const out: Record<string, any> = { ...base }
   for (const key of Object.keys(override)) {
-    if (UNSAFE_KEYS.has(key)) continue
+    if (UNSAFE_KEYS?.has(key)) continue
     const next = override[key]
     const prev = out[key]
     if (next === undefined) continue

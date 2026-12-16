@@ -318,7 +318,7 @@ const groups = computed(() => {
   if (!grp.value) return []
   const seen = new Map()
   entries.value.forEach((e, i) => {
-    if (e.group != null && !seen.has(e.group)) seen.set(e.group, { name: e.group, label: groupLabel(e.group), index: i })
+    if (e.group != null && !seen?.has(e.group)) seen.set(e.group, { name: e.group, label: groupLabel(e.group), index: i })
   })
   return [...seen.values()]
 })
@@ -543,7 +543,7 @@ const addSlide = (index, item) => {
 }
 const removeSlide = (index) => {
   const del = new Set([].concat(index))
-  localItems.value = localItems.value.filter((_, i) => !del.has(i))
+  localItems.value = localItems.value.filter((_, i) => !del?.has(i))
 }
 const removeAllSlides = () => { localItems.value = [] }
 

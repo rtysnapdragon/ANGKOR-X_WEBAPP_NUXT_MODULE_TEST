@@ -3,7 +3,7 @@ import type { HttpOptions, Resp } from "../models/http.ts";
 import useOptions from "./useOptions";
 // import  { useRefreshToken } from './refreshToken'
 import { ref } from "vue";
-import { useToast, useOnline ,useUserData,useRefreshToken} from "#imports";
+import { useToast, useOnline ,useUserData,useRefreshToken,isEmpty} from "#imports";
 
 /**
  * const controller = new AbortController();
@@ -31,6 +31,21 @@ export const useHttp = async (
 
     if (!options?.isGlobal) { //At this that cause reject request to backend with no any requests
       await useRefreshToken();
+    }
+    if (isEmpty(url)) {
+      toast.add({
+        title: 'Missing url! please check',
+        color: 'warning'
+      });
+
+      return {
+        data: ref(null),
+        error: ref({
+          Message: 'Missing URL',
+          StatusCode: 400,
+          Details:{Message:'You`s missing url! please check'}
+        })
+      };
     }
     const httpConfig = useOptions(url, options);
 

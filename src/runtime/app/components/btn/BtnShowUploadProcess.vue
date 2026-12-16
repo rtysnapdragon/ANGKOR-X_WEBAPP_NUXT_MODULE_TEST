@@ -160,7 +160,7 @@ const isVideoP = (file) => {
 const previewUrls = new Map();
 const getImageUrl = (file) => {
   if (!file) return "";
-  if (!previewUrls.has(file)) previewUrls.set(file, URL.createObjectURL(file));
+  if (!previewUrls?.has(file)) previewUrls.set(file, URL.createObjectURL(file));
   return previewUrls.get(file);
 };
 onBeforeUnmount(() => {

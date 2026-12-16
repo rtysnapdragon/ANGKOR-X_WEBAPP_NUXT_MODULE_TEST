@@ -117,7 +117,7 @@ const toDate = (v) => {
 const seen = new Set()
 const warn = (message, notify) => {
   console.warn(`[formatDateDiff] ${message}`)
-  if (!notify || import.meta.server || seen.has(message)) return // dedupe: lists render many rows
+  if (!notify || import.meta.server || seen?.has(message)) return // dedupe: lists render many rows
   seen.add(message)
   try {
     const toast = useToast() // resolve synchronously (needs Nuxt context)

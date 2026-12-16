@@ -8,7 +8,7 @@
         value-key="value"
         label-key="label"
         size="sm"
-        :disabled="loading"
+        :disabled="loading || props.total === 0"
         :ui="mergedUI"
         @update:model-value="onSelect"
       >
@@ -93,12 +93,17 @@ const emit = defineEmits(['select'])
 // Now we track properly via @show/@hide events on fwb-dropdown.
 const isOpen = ref(false)
 
-const maxEnabled = computed(() => {
+const _maxEnabled = computed(() => {
   if (!(props.total > 0)) return Infinity            // unknown/0 → disable nothing
   const sorted = props.items.map(Number).sort((a, b) => a - b)
   return sorted.find(n => n >= props.total) ?? Infinity
 })
-
+const maxEnabled = computed(() => {
+  if (props.total == null) return Infinity          // unknown → disable nothing
+  if (props.total <= 0) return 0                    // empty → nothing to choose
+  const sorted = props.items.map(Number).sort((a, b) => a - b)
+  return sorted.find(n => n >= props.total) ?? Infinity
+})
 // current selection is never disabled (total can shrink after a filter)
 const isDisabled = (n) => Number(n) > maxEnabled.value && n !== model.value
 
@@ -155,6 +160,7 @@ $pg-hover: var(--color-primary-hover, rgba(133, 129, 127, 0.2));
   align-items:     center;
   user-select:     none;
   font-family:     var(--font-fallback);
+  margin-right: 5px;
 }
 
 /* ══ FLOWBITE MODE — original styles kept verbatim, only token fixes ════════ */
@@ -254,7 +260,7 @@ $pg-hover: var(--color-primary-hover, rgba(133, 129, 127, 0.2));
 .rty-content,
 .rty-modal {
   .rty-popup-drop-record {
-    .trigger { background: var(--c-surface); }
+    .trigger { background: var(--c-surface);flex-direction: row; }
     .popup   { background: var(--c-surface); }
   }
 }
@@ -281,9 +287,11 @@ $pg-hover: var(--color-primary-hover, rgba(133, 129, 127, 0.2));
 
   &[data-disabled] { opacity: .5; cursor: not-allowed !important; }
 }
-
+.rsr-u-trailing { order: 2 !important; margin-left: auto !important; }   // chevron always last
 // Same border and surface as the RTableFooter pager buttons
 .rsr-u-base {
+  flex-direction: row !important;   // beats any row-reverse from a modal/content rule
+  direction: ltr !important;        // beats an inherited rtl
   border: 1px solid $pg-border !important;
   background: $pg-surface !important;
 
@@ -307,15 +315,14 @@ $pg-hover: var(--color-primary-hover, rgba(133, 129, 127, 0.2));
   align-items: center;
 }
 
-.rsr-u-trailing-icon,
-.rsr-wrap {
-  font-size:   13px !important;
+.rsr-u-trailing-icon {                       // remove the ", .rsr-wrap" from this selector
+  font-size: 13px !important;
   margin-right: 5px;
-  color:       var(--color-w-b-1) !important;
-  transition:  transform var(--t-fast) var(--ease-out) !important;
-  // Rotate when open — USelect adds data-state="open" on its trigger
-  [data-state="open"] & { transform: rotate(180deg); }
+  color: var(--color-w-b-1) !important;
+  transition: transform var(--t-fast) var(--ease-out) !important;
 }
+// rotate only the chevron when the trigger is open
+.rsr-u-base[data-state="open"] .rsr-u-trailing-icon { transform: rotate(180deg); }
 
 // Dropdown content (teleported — must be global)
 .rsr-u-content {
@@ -329,7 +336,7 @@ $pg-hover: var(--color-primary-hover, rgba(133, 129, 127, 0.2));
     0 0 4px rgb(0 0 0 / 0.06),
     0 0 10px rgb(0 0 0 / 0.05),
     0 2px 8px rgb(0 0 0 / 0.06);
-  animation:     rsr-ani-up 0.2s ease-in-out !important;
+  // animation:     rsr-ani-up 0.2s ease-in-out !important;
 }
 
 .selected-item{

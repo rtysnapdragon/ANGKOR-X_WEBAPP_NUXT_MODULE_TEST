@@ -87,7 +87,7 @@ function sanitize(input) {
     last = TAG_RE.lastIndex
     const [, closing, rawName, rawAttrs, selfClose] = m
     const tag = rawName.toLowerCase()
-    if (!SAFE_TAGS.has(tag)) continue
+    if (!SAFE_TAGS?.has(tag)) continue
     if (closing) {
       out += `</${tag}>`
       continue
@@ -99,7 +99,7 @@ function sanitize(input) {
     ATTR_RE.lastIndex = 0
     while ((a = ATTR_RE.exec(rawAttrs))) {
       const name = a[1].toLowerCase()
-      if (!SAFE_ATTRS.has(name)) continue
+      if (!SAFE_ATTRS?.has(name)) continue
       const value = (a[2] ?? a[3] ?? a[4] ?? '').trim()
       if (name === 'src') {
         if (tag !== 'img' || !SAFE_SRC.test(value)) continue

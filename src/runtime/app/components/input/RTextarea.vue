@@ -163,7 +163,7 @@ defineExpose({
 // ── Merged NuxtUI ui ───────────────────────────────────────────────────────
 const mergedUi = computed(() => ({
   root:    'w-full relative',
-  base:    'r-textarea w-full',
+  base:    'rty-textarea w-full',
   wrapper: 'relative w-full',
   ...props.ui,
 }))
@@ -311,11 +311,10 @@ const mergedUi = computed(() => ({
         {{ aiError }}
       </div>
     </Transition>
-
   </div>
 </template>
 
-<style lang="scss" scoped>
+<style lang="scss">
 
 // ─────────────────────────────────────────────────────────
 // WRAPPER
@@ -612,16 +611,13 @@ const mergedUi = computed(() => ({
 .rtxt-err-enter-active, .rtxt-err-leave-active { transition: all 0.18s ease; }
 .rtxt-err-enter-from, .rtxt-err-leave-to { opacity: 0; transform: translateY(-4px); }
 
-
-
-
 // ── Textarea base ─────────────────────────────────────────
-:deep(.r-textarea) {  // work with scoped style
+.rty-textarea {  // work with scoped style
   color:            var(--c-text, #1a1510) !important;
   box-shadow:       none !important;
   background:       transparent !important;
-  border:           1px solid var(--c-border, rgba(255,140,66,0.16)) !important;
-  border-radius:    var(--radius-md, 10px) !important;
+  border:           1px solid var(--color-w-b-4, rgba(255,140,66,0.16));
+  border-radius:    var(--rounded-md, 10px) !important;
   font-size:        13px !important;
   font-family:      var(--font-400, 'Inter', system-ui, sans-serif) !important;
   width:            100% !important;
@@ -630,14 +626,19 @@ const mergedUi = computed(() => ({
   transition:       border-color .15s ease, box-shadow .15s ease !important;
   line-height:      1.6 !important;
 
-  &:focus {
-    border-color: var(--c-accent, #ff8c42) !important;
-    box-shadow:   0 0 0 3px rgba(255, 140, 66, 0.12) !important;
+  &:focus,
+  &:focus-visible {
+    border-color: var(--color-primary,var(--c-accent)) !important;
     outline:      none !important;
   }
+  // &:focus {
+  //   border-color: var(--color-primary, #ff8c42) !important;
+  //   // box-shadow:   0 0 0 3px rgba(255, 140, 66, 0.12) !important;
+  //   // outline:      none !important;
+  // }
 
   &:disabled {
-    background: var(--bg-tertiary, #f1f3f6) !important;
+    background: var(--color-w-b-4, #f1f3f6) !important;
     opacity:    0.65 !important;
     cursor:     not-allowed !important;
   }
@@ -658,12 +659,5 @@ const mergedUi = computed(() => ({
     bottom:     auto !important;
     align-items: flex-start !important;
   }
-}
-
-// Dark mode
-.dark .r-textarea {
-  background: transparent !important;
-  color:      var(--c-text, #f0ece4) !important;
-  border-color: var(--c-border, rgba(255,140,66,0.12)) !important;
 }
 </style>

@@ -67,7 +67,7 @@
 
       <!-- with NuxtUI UPopover - RPopover -->
       <RPopover v-if="actionsMore.length > 0 && use =='nuxtui'" v-model="open" arrow :close-inside="close"
-        :content="{ side: 'bottom', align: 'end', sideOffset: 8 }"
+        :content="{ side: 'bottom', align: 'end', sideOffset: 8,updatePositionStrategy: 'always'  }"
         :ui="{ content: 'p-0 bg-transparent shadow-none border-none' }"
       >
         <template #trigger>
@@ -80,7 +80,8 @@
 
         <!-- <div class="dialog-group-actions dialog-group-actions-nuxtui"> -->
         <div class="dialog-group-actions-nuxtui">
-          <div v-for="(action, idx) in copyWith(actionsMore)" :key="idx"
+          <!-- <div v-for="(action, idx) in copyWith(actionsMore)" :key="idx" -->
+          <div v-for="(action, idx) in copyWith(visibleMore)" :key="idx"
             v-if=" showIfAllowed( action?.showIfAllowed, dataMenu.getActionPermission(action?.permission) ) "
             class="item-action"
             :class="`${action?.color?.toLowerCase()} ${
@@ -329,12 +330,20 @@ function getCurrentTop(child) {
   }
 }
 
+// .group-btn-icons {
+//   display: flex;
+//   justify-content: center;
+//   grid-gap: 4px;
+// }
+
 .group-btn-icons {
   display: flex;
   justify-content: center;
-  grid-gap: 4px;
-}
+  align-items: center;
+  gap: 4px;
 
+  > * { flex: none; width: fit-content; } // anchor = the button, not the cell
+}
 .r-btn-icon-size {
   width: 24px;
   height: 24px;
@@ -736,7 +745,7 @@ function getCurrentTop(child) {
     }
 
     &:hover {
-      background: var(--bg-content);
+      background: var(--color-w-b-6);
     }
 
     .icon {

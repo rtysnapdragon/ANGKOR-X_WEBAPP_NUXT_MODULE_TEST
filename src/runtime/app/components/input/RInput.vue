@@ -1,7 +1,5 @@
 <script setup>
-// RInput — SARIKA
-// UInput / UPinInput wrapper (Nuxt UI 4) with AI auto-fill. Plain <script setup>, no TS.
-import { ref, computed, watch, useSlots, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, useSlots, onBeforeUnmount, inject } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAiGenerate } from '../../composables/useAiGenerate'
 
@@ -152,21 +150,29 @@ function mergeSlots(base, user = {}) {
   )
 }
 
+// ── Error state ────────────────────────────────────────────────────────────
+// 1) explicit `error` prop
+// 2) inside <RFormGroup>: UInput sets aria-invalid on the <input> → styled in CSS
+// 3) directly inside <RForm> (no RFormGroup): RForm shares its error list, matched by `name`
+const formErrors = inject('rFormErrors', null)
+const hasError = computed(
+  () => !!props.error || (!!props.name && !!formErrors?.value?.some((e) => e.name === props.name)),
+)
 const inputUi = computed(() => mergeSlots({
   root:         'w-full',
-  base:         ['r-inp', !!props.error && 'r-inp--error', props.score && 'r-inp--score'],
+  base:         ['rty-input error-border-wrapper', hasError.value && 'rty-input--error', props.score && 'rty-input--score'],
   leadingIcon:  'rinp-icon',
   trailingIcon: 'rinp-icon',
 }, props.ui))
 
 const pinUi = computed(() => mergeSlots({
   root:      'rinp-pin',
-  base:      ['rinp-pin__cell', !!props.error && 'rinp-pin__cell--error'],
+  base:      ['rinp-pin__cell', hasError.value && 'rinp-pin__cell--error'],
   separator: 'rinp-pin__sep',
 }, props.pinInputUI))
 
 defineExpose({
-  ocInput:      () => refInput.value,
+  rInput:      () => refInput.value,
   aiGenerate:   () => triggerAiGenerate(false),
   aiRegenerate: () => triggerAiGenerate(true),
   inputRef:     refInput,
@@ -186,7 +192,7 @@ defineExpose({
       :disabled="disabled"
       :placeholder="placeholderPinInput"
       :separator="separator"
-      :color="error ? 'error' : color"
+      :color="hasError ? 'error' : color"
       :highlight="highlight"
       :variant="variant"
       :ui="pinUi"
@@ -208,7 +214,7 @@ defineExpose({
         :name="name"
         :ui="inputUi"
         :type="type"
-        :color="error ? 'error' : color"
+        :color="hasError ? 'error' : color"
         :highlight="highlight"
         :placeholder="floatingLabel ? ' ' : placeholder"
         :icon="icon"
@@ -296,9 +302,9 @@ defineExpose({
 </template>
 
 <!--
-  GLOBAL (non-scoped), namespaced .rinp-* / .r-inp*.
+  GLOBAL (non-scoped), namespaced .rinp-* / .rty-input*.
   WHY: the real <input> is rendered inside UInput. Scoped CSS only stamps this
-  component's own elements (and child roots), so the old scoped `.r-inp` / `.pin-input-base`
+  component's own elements (and child roots), so the old scoped `.rty-input` / `.pin-input-base`
   rules never matched the <input> — error + score styles were dead code. The hook classes
   are injected through the `ui` prop instead and styled here.
   No !important: Tailwind 4 utilities live in @layer; unlayered SFC CSS always wins.
@@ -318,12 +324,11 @@ defineExpose({
   position: relative;
   flex: 1;
   min-width: 0;
-
   &--floating { padding-top: 10px; } // room for the raised label
 }
 
 // ── Input ──
-.r-inp {
+.rty-input {
   width: 100%;
   height: 38px;
   min-height: 38px;
@@ -334,21 +339,20 @@ defineExpose({
   color: var(--c-text);
   background: transparent;
   border: 1px solid var(--color-w-b-4);
-  border-radius: var(--r-md);
+  border-radius: var(--rounded-md);
   box-shadow: none; // also kills Nuxt UI's ring-based variants
   outline: none;
   transition: border-color var(--t-fast) var(--ease-in-out), box-shadow var(--t-fast) var(--ease-in-out);
 
   &:focus,
   &:focus-visible {
-    border-color: var(--c-accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-accent) 12%, transparent);
+    border: 1px solid var(--color-primary,var(--c-accent));
   }
 
   &::placeholder { font-size: 12px; color: var(--c-muted); }
 
   &:disabled {
-    background: var(--bg-tertiary);
+    background: var(--color-w-b-5);
     opacity: 0.65;
     cursor: not-allowed;
   }
@@ -370,16 +374,17 @@ defineExpose({
 
   &--score { text-align: end; }
 
-  &--error {
-    border-color: var(--c-danger);
+  &--error,
+  &[aria-invalid='true'] {
+    border-color: var(--r-c-red,red);
 
     &:focus,
     &:focus-visible {
-      border-color: var(--c-danger);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-danger) 12%, transparent);
+      border-color: var(--r-c-red,red);
+      // box-shadow: 0 0 0 3px color-mix(in srgb, var(--r-c-red,red) 12%, transparent);
     }
 
-    &:-webkit-autofill { -webkit-text-fill-color: var(--c-danger); }
+    &:-webkit-autofill { -webkit-text-fill-color: var(--r-c-red,red); }
   }
 }
 
@@ -388,14 +393,14 @@ defineExpose({
   color: var(--c-muted);
 }
 
-// AI states (declared after .r-inp so they win on equal specificity)
-.rinp-input--ai-typing .r-inp {
+// AI states (declared after .rty-input so they win on equal specificity)
+.rinp-input--ai-typing .rty-input {
   border-color: var(--c-accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-accent) 12%, transparent);
   color: var(--c-accent);
 }
 
-.rinp-input--ai-done .r-inp {
+.rinp-input--ai-done .rty-input {
   border-color: var(--c-success);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-success) 12%, transparent);
 }
@@ -457,10 +462,11 @@ defineExpose({
 
   &:disabled { opacity: 0.65; cursor: not-allowed; }
 
-  &--error { border-color: var(--c-danger); }
+  &--error,
+  &[aria-invalid='true'] { border-color: var(--c-danger); }
 }
 
-.rinp-pin__sep { color: var(--c-muted); }
+.rinp-pin__sep { color: var(--color-b-w-3,var(--c-muted)) }
 
 // ── AI button ──
 .rinp-ai {
@@ -574,7 +580,7 @@ defineExpose({
   width: 100%;
   padding: 4px 2px;
   font-size: 0.72rem;
-  color: var(--c-danger);
+  color: var(--r-c-red);
 
   i { font-size: 0.85rem; }
 }

@@ -9,7 +9,7 @@ export const useRemoveDuplicate = () => {
         ? keys.map(k => item?.[k] ?? '').join('|')
         : item?.[keys] ?? '';
 
-      if (seen.has(key)) return false;
+      if (seen?.has(key)) return false;
       seen.add(key);
       return true;
     });

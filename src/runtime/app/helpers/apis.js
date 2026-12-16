@@ -221,16 +221,22 @@ const api = {
     updateSettings: (data) => useHttp('/user/settings', { method: 'PUT', body: data }),
 
     list:'api/v1/users/list',
+    create:'api/v1/users/create',
     detail:'/api/v1/users/detail',
     update: '/api/v1/users/update',
     delete: '/api/v1/users/delete',
+    existcode: '/api/v1/users/existcode',
+    existemail: '/api/v1/users/existemail',
+    existusername: "/api/v1/users/existusername",
+    existphone: "/api/v1/users/existphone",
+    phoneChange:'/api/v1/users/phoneChange',
     
     /* User account operations*/
-    changePassword:'api/v1/users/changePassword',
-    changePhone: '/api/v1/users/changePhone',
-    changeEmail: '/api/v1/users/changeEmail',
-    resetPassword:'/api/v1/users/resetPassword',
-    buildPassword: '/api/v1/users/buildPassword' // For user OAuth (Google & Telegram)
+    changePassword:'api/v1/user/changePassword',
+    changePhone: '/api/v1/user/changePhone',
+    changeEmail: '/api/v1/user/changeEmail',
+    resetPassword:'/api/v1/user/resetPassword',
+    buildPassword: '/api/v1/user/buildPassword' // For user OAuth (Google & Telegram)
   },
 
   // ── USER PROFILE ──

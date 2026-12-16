@@ -19,7 +19,7 @@ const emit = defineEmits('onClick')
   justify-content: center;
   align-items: center;
   font-size: 15px;
-  background: var(--bg-content) !important;
+  background: var(--bg-content);
   color: var(--color-w-b-1);
   cursor: pointer;
 
@@ -31,7 +31,7 @@ const emit = defineEmits('onClick')
 .rty-content,
 .rty-modal {
   .rty-btn-reload {
-    background: var(--bg-wrapper);
+    background: var(--bg-wrapper) !important;
   }
 }
 </style>

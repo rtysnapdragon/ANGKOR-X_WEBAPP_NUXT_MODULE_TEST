@@ -437,15 +437,15 @@ const cols = computed(() => {
     return {
       ...c,
       idx: i,
-      // orderable: c.orderable ?? !(NO_SORT.has(norm(c.data)) || NO_SORT.has(norm(c.id))), // explicit `orderable: true` still wins // or orderable: false by default
-      orderable: c.orderable ?? !(c.sortData?.length || NO_SORT.has(norm(c.data)) || NO_SORT.has(norm(c.id))),
+      // orderable: c.orderable ?? !(NO_SORT?.has(norm(c.data)) || NO_SORT?.has(norm(c.id))), // explicit `orderable: true` still wins // or orderable: false by default
+      orderable: c.orderable ?? !(c.sortData?.length || NO_SORT?.has(norm(c.data)) || NO_SORT?.has(norm(c.id))),
       slot: isTpl(c.render) ? findSlot(c.render.slice(1)) : (key ? findSlot(`cell-${key}`) : ""),  // or orderable: false by default
       // slot: isTpl(c.render) ? c.render.slice(1) : (key && slots[`cell-${key}`] ? `cell-${key}` : ""),
       fn: isTpl(c.render) ? null : toFn(c.render),
       headerSlot: isTpl(c.header) ? findSlot(c.header.slice(1)) : (key ? findSlot(`header-${key}`) : ""),// or orderable: false by default
       // headerSlot: isTpl(c.header) ? c.header.slice(1) : (key && slots[`header-${key}`] ? `header-${key}` : ""),
       headerFn: isTpl(c.header) ? null : toFn(c.header),
-      align: c.align ?? (NUM.has(c.type) ? "right" : undefined),
+      align: c.align ?? (NUM?.has(c.type) ? "right" : undefined),
       className: [
         c.className,
         c.alignRight && (c.orderable !== false ? "have-orderable" : "no-orderable"),
@@ -464,7 +464,7 @@ const _colDefs = computed(() => {
   const used = new Set();
   return cols.value.map((c) => {
     let id = String(c.id ?? c.data ?? `c${c.idx}`);
-    if (used.has(id)) id += `_${c.idx}`; // TanStack ids must be unique
+    if (used?.has(id)) id += `_${c.idx}`; // TanStack ids must be unique
     used.add(id);
     return {
       id,
@@ -479,7 +479,7 @@ const colDefs = computed(() => {
   const used = new Set();
   const base = cols.value.map((c) => {
     let id = String(c.id ?? c.data ?? `c${c.idx}`);
-    if (used.has(id)) id += `_${c.idx}`;
+    if (used?.has(id)) id += `_${c.idx}`;
     used.add(id);
     return {
       id,
@@ -497,7 +497,7 @@ const sortKey = (data) => `sort:${data}`;
 const sortOnly = computed(() => { // hide orderable sort icon in column by make default orderable:false
   const seen = new Set();
   return cols.value.flatMap((c) => c.sortData ?? [])
-    .filter((e) => e?.data && !seen.has(e.data) && seen.add(e.data))
+    .filter((e) => e?.data && !seen?.has(e.data) && seen.add(e.data))
     .map((e, n) => ({
       id: sortKey(e.data),
       accessorFn: (r) => get(r, e.data),
@@ -895,7 +895,7 @@ watch(selMap, (map) => { // table → model (sync so actionCheck can read the fr
   const keep = sel.value?.filter((s) => map[sid(s)]);
   const have = new Set(keep.map(sid));
   const byId = new Map(rows.value.map((r) => [r.id, r.original]));
-  const add = Object.keys(map).filter((k) => map[k] && !have.has(k)).map((k) => byId.get(k)).filter(Boolean)
+  const add = Object.keys(map).filter((k) => map[k] && !have?.has(k)).map((k) => byId.get(k)).filter(Boolean)
     .map((r) => (pkOnly.value ? r[props.selectedPk] : r));
   if (!add?.length && keep?.length === sel.value?.length) return;
   select.value = selNow = [...keep, ...add];
@@ -1206,11 +1206,11 @@ async function recalc() {
   //   });
   //   const shown = colDefs.value.filter((d) => !(d.id in cfgHidden.value));
   //   shown.filter(forced).forEach((d) => hide.add(d.id));
-  //   let width = sum(shown.filter((d) => !hide.has(d.id)).map((d) => w[d.id] ?? 0));
+  //   let width = sum(shown.filter((d) => !hide?.has(d.id)).map((d) => w[d.id] ?? 0));
   //   const avail = el.clientWidth;
   //   if (hide.size || width > avail) {
   //     width += CTL_W;
-  //     shown.filter((d) => !hide.has(d.id) && !classes(d).includes("all"))
+  //     shown.filter((d) => !hide?.has(d.id) && !classes(d).includes("all"))
   //       .sort((a, b) => (b.meta.responsivePriority ?? 1e4) - (a.meta.responsivePriority ?? 1e4) || b.meta.idx - a.meta.idx)
   //       .forEach((d) => { if (width > avail) { hide.add(d.id); width -= w[d.id] ?? 0; } });
   //   }
@@ -1236,13 +1236,13 @@ async function recalc() {
     shown.filter((d) => forced(d) && !classes(d).includes("all")).forEach((d) => hide.add(d.id));
 
     if (mode === "auto") { // opt-in: also collapse by priority when it overflows
-      let width = sum(shown.filter((d) => !hide.has(d.id)).map((d) => w[d.id] ?? 0));
+      let width = sum(shown.filter((d) => !hide?.has(d.id)).map((d) => w[d.id] ?? 0));
       const _avail = el.clientWidth;
       const avail = el.clientWidth - 2;
       if (hide.size || width > avail) {
         if (!shown.some((d) => d.id === CTL)) width += CTL_W; // the control column is already measured
         width += CTL_W;
-        shown.filter((d) => !hide.has(d.id) && !classes(d).includes("all")) //I added && !classes(d).includes("all") to the forced filter, so all always wins, as in DataTables.
+        shown.filter((d) => !hide?.has(d.id) && !classes(d).includes("all")) //I added && !classes(d).includes("all") to the forced filter, so all always wins, as in DataTables.
           .sort((a, b) => (b.meta.responsivePriority ?? 1e4) - (a.meta.responsivePriority ?? 1e4) || b.meta.idx - a.meta.idx)
           .forEach((d) => { if (width > avail) { hide.add(d.id); width -= w[d.id] ?? 0; } });
       }
@@ -1612,7 +1612,7 @@ const IGNORED_PROPS = ["waitFilter"]; // accepted by RTankTable only
 
 // the message is already translated, so each language dedupes on its own text
 function warnOnce(msg) {
-  if (!CHECK || warned.has(msg)) return;
+  if (!CHECK || warned?.has(msg)) return;
   warned.add(msg);
   console.warn(`[RTableTank] ${msg}`);
   toast.add({ color: "warning", title: "RTableTank", description: msg, duration: 8000 });
@@ -1892,7 +1892,7 @@ function checkColumns() {
 
     const key = c.id ?? c.data;
     if (key != null) {
-      if (seen.has(String(key))) warnOnce(tBy({
+      if (seen?.has(String(key))) warnOnce(tBy({
         km: `id/data ជួរឈរ "${key}" ស្ទួន។`,
         en: `Duplicate column id/data "${key}".`,
         zh: `列 id/data "${key}" 重复。`,

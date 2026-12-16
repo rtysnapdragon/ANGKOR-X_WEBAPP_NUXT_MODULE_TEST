@@ -202,7 +202,7 @@ function errorForm(a) {
   emit("onError", a);
 }
 function successForm(a) {
-  console.log("AAAAAB=>", a);
+  // console.log("AAAAAB=>", a);
   cancelForm();
   emit("onSuccess", a);
 }

@@ -102,7 +102,7 @@ export const UseDefaultImageStore = defineStore("defaultImageStore", {
     },
 
     isAvatar(type) {
-      return AVATAR_TYPES.has(normalize(type))
+      return AVATAR_TYPES?.has(normalize(type))
     },
 
     /**

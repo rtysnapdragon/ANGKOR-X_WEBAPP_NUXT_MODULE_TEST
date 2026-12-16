@@ -85,6 +85,7 @@ const props = defineProps([
 
 const ui = computed(() => {
   const defaultUI = {
+    root:'rformgroup__root',
     wrapper: "",
     inner: "",
     label: {
@@ -105,7 +106,7 @@ const ui = computed(() => {
     description: "text-gray-500 dark:text-gray-400",
     hint: "text-gray-500 dark:text-gray-400",
     help: "mt-2 text-gray-500 dark:text-gray-400",
-    error: "mt-0 !text-xs text-red-500 dark:text-red-400",
+    error: "rformgroup__error mt-0 !text-xs text-red-500 dark:text-red-400",
     default: {
       size: "sm",
     },

@@ -73,7 +73,8 @@ const emit = defineEmits([
 ])
 
 const refRTForm = ref()
-
+// errors of the inner UForm, shared with every RInput inside this form
+provide('rFormErrors', computed(() => refRTForm.value?.errors ?? []))
 const schema = computed(() => props.schema)
 const validate = computed(() => props.validate)
 const state = computed(() => props.state)

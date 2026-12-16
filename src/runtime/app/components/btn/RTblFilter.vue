@@ -379,17 +379,17 @@ defineExpose({
   align-items: center;
   font-size: 15px;
   color: var(--color-w-b-1);
-  background: var(--bg-content) !important;
+  background: var(--bg-content);
 
   &:focus-visible {
     outline: none;
   }
 }
 
-.r-content,
-.r-modal {
+.rty-content,
+.rty-modal {
   .r-btn-filter {
-    background: var(--bg-content) !important;
+    background: var(--bg-wrapper) !important;
   }
 }
 

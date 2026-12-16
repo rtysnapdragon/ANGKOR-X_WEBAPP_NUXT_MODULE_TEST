@@ -138,7 +138,7 @@
                   </h4>
 
                   <p
-                    v-if="expandedIds.has(item.Id)"
+                    v-if="expandedIds?.has(item.Id)"
                     class="notif-card__text notif-card__text--full"
                   >
                     {{ announcementText(item) || tc('no_content') }}
@@ -153,13 +153,13 @@
 
                   <div class="notif-card__links">
                     <button type="button" class="notif-link">
-                      {{ tc(expandedIds.has(item.Id) ? 'collapse' : 'open') }}
+                      {{ tc(expandedIds?.has(item.Id) ? 'collapse' : 'open') }}
                     </button>
                     <button
                       v-if="needsAcknowledge(item)"
                       type="button"
                       class="notif-link notif-link--accent"
-                      :disabled="announcementActionIds.has(item.Id)"
+                      :disabled="announcementActionIds?.has(item.Id)"
                       @click.stop="acknowledgeAnnouncement(item)"
                     >
                       {{ tc('acknowledge') }}
@@ -222,7 +222,7 @@
                   <!-- <RTooltip :text="tc('delete')" side="left">
                     <button
                       type="button"
-                      :disabled="deletingIds.has(card.item.Id)"
+                      :disabled="deletingIds?.has(card.item.Id)"
                       :aria-label="tc('delete')"
                       @click="confirmDelete(card.item)"
                     >
@@ -685,14 +685,14 @@ const isAnnouncementRead = (item) =>
       item?.HasRead ||
       item?.ReadAt ||
       item?.FirstViewedAt ||
-      readIds.value.has(item?.Id),
+      readIds.value?.has(item?.Id),
   )
 
 const isAcknowledged = (item) =>
   Boolean(
     item?.IsAcknowledged ||
       item?.AcknowledgedAt ||
-      acknowledgedIds.value.has(item?.Id),
+      acknowledgedIds.value?.has(item?.Id),
   )
 
 const needsAcknowledge = (item) =>
@@ -785,7 +785,7 @@ async function fetchAnnouncements({
   const items = toAnnouncementList(res.data)
   if (append) {
     const known = new Set(announcements.value.map((i) => i.Id))
-    const fresh = items.filter((i) => !known.has(i.Id))
+    const fresh = items.filter((i) => !known?.has(i.Id))
     announcements.value = [...announcements.value, ...fresh]
   } else {
     announcements.value = items
@@ -823,7 +823,7 @@ function scrollToTop() {
 
 // ── Notification actions ──
 async function markAsRead(d) {
-  if (markingReadIds.value.has(d.Id)) return
+  if (markingReadIds.value?.has(d.Id)) return
   addToSet(markingReadIds, d?.Id)
 
   const res = await http(api.notification.markAsRead, {
@@ -932,7 +932,7 @@ async function confirmDeleteAll() {
 
 // ── Announcement actions ──
 async function postAnnouncement(url, item, failKey) {
-  if (announcementActionIds.value.has(item.Id)) return false
+  if (announcementActionIds.value?.has(item.Id)) return false
   addToSet(announcementActionIds, item.Id)
 
   const res = await http(url, {
@@ -972,7 +972,7 @@ async function acknowledgeAnnouncement(item) {
 }
 
 function openAnnouncement(item) {
-  if (expandedIds.value.has(item.Id)) {
+  if (expandedIds.value?.has(item.Id)) {
     removeFromSet(expandedIds, item.Id)
   } else {
     addToSet(expandedIds, item.Id)

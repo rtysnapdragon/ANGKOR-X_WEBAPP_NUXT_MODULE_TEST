@@ -468,7 +468,7 @@
     </div>
 
     <!-- ═════ NEW · tabs as a value picker (segmented control) ═════ -->
-    <RTabs
+    <RTab
       v-else-if="input.type == 'tabs'"
       v-model="state[input.name]"
       :items="tabItems"
@@ -550,7 +550,7 @@ import RDateInputPicker from "../datetime/RDateInputPicker.vue";
 import RTimePicker from "../datetime/RTimePicker.vue";
 import RTimeInputPicker from "../datetime/RTimeInputPicker.vue";
 import RInputTags from "../input/RInputTags.vue";
-import RTabs from "../RTabs.vue";
+import RTab from "../RTab.vue";
 const state = defineModel("state");
 const props = defineProps(["input"]);
 const input = computed(() => props.input);
@@ -636,7 +636,7 @@ const pickerModel = computed({
   },
 });
 
-// RTabs has no `disabled` prop, so disable per item
+// RTab has no `disabled` prop, so disable per item
 const tabItems = computed(() => {
   const list = input.value.items ?? input.value.options ?? [];
   return input.value.disabled ? list.map((t) => ({ ...t, disabled: true })) : list;
