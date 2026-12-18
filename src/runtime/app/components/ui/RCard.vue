@@ -79,12 +79,13 @@ const emits = defineEmits<{
 
 <style lang="scss" scoped>
 .r-card {
+  --card-bg: var(--c-bg, var(--c-surface));
   overflow: clip;
   border-radius: var(--radius-lg, 20px);
   // one flat surface, same as RContent
   // background: var(--c-bg) !important;
     // Default: RCard outside RContent
-  background: var(--bg-content) !important;
+  background: var(--card-bg);
 
     // RCard inside RContent: preserve original background
   :global(.r-content) & {
@@ -98,6 +99,20 @@ const emits = defineEmits<{
   &--hoverable:hover {
     // transform: translateY(-1px);
     background: var(--c-hover);
+  }
+
+    // standalone: not inside RContent, RModal or RSlider
+  &:not(:where(.r-content, .rmodal-content, .r-modal, .r-slider) *) {
+    --card-bg: var(--bg-content);
+    // --c-text: #fff;
+    // --c-muted: rgb(255 255 255 / .75);
+    // --c-accent: #fff;
+    // --c-border: rgb(255 255 255 / .2);
+    // color: var(--c-text);
+
+    &.r-card--hoverable:hover {
+      --card-bg: color-mix(in srgb, var(--color-primary) 90%, #000);
+    }
   }
 
   &--pad-none &__body { padding: 0; }

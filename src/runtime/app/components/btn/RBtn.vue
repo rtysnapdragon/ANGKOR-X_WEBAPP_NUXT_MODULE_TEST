@@ -35,7 +35,7 @@
         />
 
         <!-- Nuxt UI / Nuxt Icon -->
-        <UIcon
+        <RIcon
           v-else-if="iconType === 'nuxt'"
           :name="normalizedIcon"
           aria-hidden="true"

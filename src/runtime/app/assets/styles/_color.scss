@@ -1,15 +1,11 @@
-/* ============================================
-   SARIKA — Design Tokens
-   CSS Variables Only (max 10 color vars)
-   ============================================ */
 @use "sass:list";
 :root {
   //main general
-  --color-primary: rgb(var(--color-primary-400));
+  --color-primary: rgb(var(--color-primary-400,var(--bg-content)));
   --color-primary-hover: rgb(var(--color-primary-hover-400));
   --color-accent: rgb(var(--color-accent-400));
   --bg-wrapper: #ffffff;
-  --bg-content: #fcfcfc;
+  --bg-content: rgb(252, 252, 252);
   --bg-hover: #f2f2f2;
   --bg-primary: #f8f9fb;
   --bg-secondary: #ffffff;
@@ -117,10 +113,10 @@
 /* ── SYSTEM DARK ── */
 .dark {
   //main general
-  --color-primary: rgb(var(--color-dark-primary-400));
+  --color-primary: rgb(var(--color-primary-400,var(--bg-content)));
   --color-primary-hover: rgb(var(--color-dark-primary-hover-400));
   --bg-wrapper: #1a1a1a;
-  --bg-content: #111111;
+  --bg-content: rgb(17, 17, 17);
   --bg-hover: #262626;
 
   --bg-primary: #f8f9fb;

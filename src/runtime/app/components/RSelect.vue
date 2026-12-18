@@ -1023,7 +1023,11 @@ function fnGenerateTextSubLabel(data, template) {
 //   padding-top: 7px !important;
 // }
 
-.ui_rselect_content{
+// .ui_rselect_content{
+//   background: var(--bg-wrapper);
+// }
+.ui_rselect_content {
+  z-index: 1000000000000000000000001 !important; // above modals
   background: var(--bg-wrapper);
 }
 

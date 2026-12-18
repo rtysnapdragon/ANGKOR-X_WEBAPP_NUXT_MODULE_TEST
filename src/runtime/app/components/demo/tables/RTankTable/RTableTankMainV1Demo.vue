@@ -110,6 +110,11 @@
             </article>
           </div>
         </template>
+        <template #detail="{ rowData, close }">
+          <!-- any content: a sub-table, chart, key/value list… -->
+           ----------
+          <MyDetail :item="rowData" @close="close" />
+        </template>
         <template #loading><p class="demo-hint">Loading cards…</p></template>
       </RTableTank>
     </section>
@@ -128,6 +133,7 @@
         :autoload="apiAutoload"
         :min-width="1024"
         selected-pk="Id"
+        select-all-pk="AllIds"
         :hide-group-btn-select="hideSelectButtons"
         @on-row-reorder="onApiReorder"
         state-key="demo-api-users"
@@ -310,6 +316,7 @@ const colContact = {
   title: 'Contact',
   data: 'email',
   render: '#contact',
+  info: "Record name", resizable: true,
   orderable: false, // the header button is off; the funnel menu sorts by Email or Phone
   sortData: [
     { data: 'email', title: 'Email' },
@@ -326,7 +333,8 @@ const colDepartment= { title: 'Department', data: 'department' }
 const colStatus= { title: 'Status', data: 'status', render: '#status' }
 const colSalary= { title: 'Salary', data: 'salary', render: money, alignRight: true }
 const colJoined= { title: 'Joined', data: 'joinedAt', render: shortDate }
-const colBio= { title: 'Bio', data: 'bio', className:"all", isLineClamp: true }
+const colBio= { title: 'Bio', data: 'bio', className:"all", info: "Record name", resizable: true}
+// const colBio= { title: 'Bio', data: 'bio', className:"all", isLineClamp: true }
 const colPhone= { title: 'Phone', data: 'phone', hidden: true } // exists for sorting, never shown
 
 const fullColumns= [
@@ -393,6 +401,7 @@ const columnDrawerAPI = [
 ];
 
 const btnActionsList = (g) => [
+  { type: 'expand', label: t('expand_details'), icon: 'view',color:'view' },
   { type: 'view', label: t('view_invitation'), icon: 'ri-external-link-line',color:'view' },
   { type: 'edit', label: t('edit'), icon: 'ri-edit-line',color:'edit' },
   { type: 'copy', label: t('copy_link'), icon: 'ri-file-copy-line',color:'copy'},
@@ -402,6 +411,7 @@ const btnActionsList = (g) => [
   { type: 'delete', label: t('delete'), icon: 'ri-delete-bin-line',color: 'delete' },
 ];
 async function handleGuestAction(type, guest) {
+  if(type==='expand') return expand(guest)
   if(type==='view') return onView(guest)
   if(type==='edit') return openEdit(guest)
   if(type==='copy') {
@@ -414,6 +424,9 @@ async function handleGuestAction(type, guest) {
 }
 const onView = (item) => {
   console.log('item ===> ', item)
+}
+function expand() {
+  localTable.value?.toggleDetail()
 }
 const openEdit = (lang) => {
   showDrawer.value = true
@@ -513,10 +526,12 @@ const localOptions = computed(() => ({
   rowReorder: recordRow.value,
   classSearch: 'w-[260px]',
   // all optional:
+  selectionBar: 'text',
   cardContainer: ".demo-cards",   // default: first element rendered by the template slot
   cardSelector: ".demo-card",     // default: every child of the container
   cardHandle: ".du-grip",         // default: the whole card
   enableRowSelection: (row) => row.status !== 'Suspended',
+  detailRow: true
 }))
 
 function addUser() {
@@ -601,13 +616,6 @@ async function applyApiFilter() {
 </script>
 
 <style lang="scss">
-.demo-page {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 16px;
-}
-
 .demo-title {
   margin: 0 0 10px;
   font-size: 16px;

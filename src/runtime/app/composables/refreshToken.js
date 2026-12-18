@@ -1,6 +1,4 @@
 import { useUserData,useToast} from "#imports";
-import { useAuth } from './auth';
-
 export const useRefreshToken = performRefreshToken;
 let isRefreshing = false;
 

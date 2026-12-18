@@ -1,332 +1,348 @@
 <template>
-  <div v-if="Array.isArray(src) && src?.length > 0" class="group-avatar">
-    <div
+  <div v-if="isGroup" class="group-avatar">
+    <component
+      :is="itemTo ? Link : 'div'"
       v-for="(item, index) in visibleSrc"
       :key="index"
-      :class="`avatar ${avatarClasses} ${src?.length > 1 ? 'border-none' : ''} ${
-        hasBadge && index === visibleSrc.length - 1 && extraCount === 0 ? 'has-chip' : ''
-      }`"
+      :to="itemTo"
+      class="avatar"
+      :class="[
+        avatarClasses,
+        {
+          'border-none': src.length > 1,
+          'has-chip': hasBadge && isChipItem(index),
+        },
+      ]"
     >
-      <img :src="getSrc(item)" loading="lazy" @error="handleError" @click.stop.prevent="handlePreviewClick"/>
+      <img
+        :src="getSrc(item)"
+        loading="lazy"
+        @error="handleError"
+        @click="handleImageClick($event, itemTo)"
+      />
       <RPreviewFile
-        v-if="props.src.length == 1 && !props.notUsePreviewImage"
+        v-if="src.length === 1 && !notUsePreviewImage && !itemTo"
+        v-model="isPreviewImage"
         :pathUrl="getSrc(item)"
         :errorType="errorType"
-        v-model="isPreviewImage"
         :isBGClose="true"
       />
-      <slot
-        name="chip"
-        v-if="hasBadge && index === visibleSrc.length - 1 && extraCount === 0"
-      >
-        <span
-          v-if="props.online !== undefined"
-          class="av-chip"
-          :class="props.online ? 'av-online' : 'av-offline'"
-        />
-        <span
-          v-else-if="props.chip !== undefined"
-          class="av-chip"
-          :class="typeof props.chip === 'boolean' ? (props.chip ? 'av-online' : 'av-offline') : 'av-chip-text'"
-        >
-          <template v-if="typeof props.chip !== 'boolean'">{{ props.chip }}</template>
-        </span>
+      <slot v-if="hasBadge && isChipItem(index)" name="chip">
+        <Chip />
       </slot>
-    </div>
-    <div v-if="extraCount > 0" :class="`avatar show-plus ${avatarClasses} ${hasBadge ? 'has-chip' : ''}`">
+    </component>
+
+    <component
+      :is="to ? Link : 'div'"
+      v-if="extraCount > 0"
+      :to="to"
+      class="avatar show-plus"
+      :class="[avatarClasses, { 'has-chip': hasBadge }]"
+    >
       +{{ extraCount }}
-      <slot name="chip" v-if="hasBadge">
-        <span
-          v-if="props.online !== undefined"
-          class="av-chip"
-          :class="props.online ? 'av-online' : 'av-offline'"
-        />
-        <span
-          v-else-if="props.chip !== undefined"
-          class="av-chip"
-          :class="typeof props.chip === 'boolean' ? (props.chip ? 'av-online' : 'av-offline') : 'av-chip-text'"
-        >
-          <template v-if="typeof props.chip !== 'boolean'">{{ props.chip }}</template>
-        </span>
+      <slot v-if="hasBadge" name="chip">
+        <Chip />
       </slot>
-    </div>
+    </component>
   </div>
-  <div
+
+  <component
+    :is="to ? Link : 'div'"
     v-else
-    :class="`avatar cursor-pointer ${avatarClasses} ${hasBadge ? 'has-chip' : ''}`"
+    :to="to"
+    class="avatar cursor-pointer"
+    :class="[avatarClasses, { 'has-chip': hasBadge }]"
   >
     <img
       :src="getSrc(src)"
       loading="lazy"
       @error="handleError"
-      @click.stop.prevent="handlePreviewClick"
+      @click="handleImageClick($event, to)"
     />
-    <slot></slot>
+    <slot />
     <RPreviewFile
-      v-if="isPreviewImage && !props.notUsePreviewImage && !isError"
+      v-if="isPreviewImage && !notUsePreviewImage && !isError"
+      v-model="isPreviewImage"
       :pathUrl="getSrc(src)"
       :errorType="errorType"
-      v-model="isPreviewImage"
       :isBGClose="true"
     />
-    <!-- Custom chip slot or online/chip indicator -->
     <slot name="chip">
-      <span
-        v-if="props.online !== undefined"
-        class="av-chip"
-        :class="props.online ? 'av-online' : 'av-offline'"
-      />
-      <span
-        v-else-if="props.chip !== undefined"
-        class="av-chip"
-        :class="typeof props.chip === 'boolean' ? (props.chip ? 'av-online' : 'av-offline') : 'av-chip-text'"
-      >
-        <template v-if="typeof props.chip !== 'boolean'">{{ props.chip }}</template>
-      </span>
+      <Chip />
     </slot>
-  </div>
+  </component>
 </template>
 
 <script setup>
-import { computed, ref, watch, useSlots } from "vue";
+import {
+  computed, ref, watch, useSlots, resolveComponent, h,
+} from "vue";
 import { UseDefaultImageStore } from "../stores/defaultImage";
-// import { UseDefaultImageStore } from "@/stores/defaultImage"
-import RPreviewFile from './RPreviewFile.vue'
 
-const slots = useSlots();
-const defaultImg = UseDefaultImageStore();
-const isPreviewImage = ref(false);
-const isError = ref(false);
+const ICONS = {
+  busy: "i-lucide-minus",
+  verified: "i-lucide-check",
+  premium: "i-lucide-crown",
+  warning: "i-lucide-triangle-alert",
+  locked: "i-lucide-lock",
+  success: "i-lucide-thumbs-up",
+  error: "i-lucide-x",
+  info: "i-lucide-info",
+  pending: "i-lucide-clock",
+  blocked: "i-lucide-ban",
+  muted: "i-lucide-mic-off",
+  pinned: "i-lucide-pin",
+  favorite: "i-lucide-heart",
+  admin: "i-lucide-shield",
+  bot: "i-lucide-bot",
+  live: "i-lucide-radio",
+  meeting: "i-lucide-video",
+  vacation: "i-lucide-plane",
+};
 
+const TOKENS = [
+  "nenoBlue", "green", "orange", "purple", "purpleBlack", "red",
+  "orangeRed", "blue", "capture", "male", "female",
+];
+
+const toColor = (c) => (TOKENS.includes(c) ? `var(--r-c-${c})` : c);
+const toCount = (n) => (n > 99 ? "99+" : String(n));
+const status = (on) => ({ type: on ? "online" : "offline" });
+
+const toBadge = (chip, online) => {
+  if (online !== undefined) return status(online);
+  if (typeof chip === "boolean") return status(chip);
+  if (typeof chip === "number") {
+    return chip > 0 ? { type: "count", text: toCount(chip) } : null;
+  }
+  if (typeof chip === "string") {
+    return chip ? { type: "count", text: chip } : null;
+  }
+  if (!chip) return null;
+
+  const { type = "count", icon, color, title } = chip;
+  const raw = chip.text;
+  const text = typeof raw === "number" ? toCount(raw) : raw;
+  if (type === "count" && !icon && (!text || raw <= 0)) return null;
+
+  return {
+    type,
+    text,
+    title,
+    icon: icon || (text ? undefined : ICONS[type]),
+    color: toColor(color),
+  };
+};
 
 const props = defineProps({
-  notUsePreviewImage: {
-    type: Boolean,
-    default: false,
-  },
-  src: {
-    type: [String, Array],
-    required: true,
-  },
-  size: {
-    type: String,
-    default: "s",
-  },
-  round: {
-    type: String,
-    default: "l",
-  },
-  border: {
-    type: String,
-    default: "l",
-  },
-  borderColor: {
-    type: String,
-    default: "default",
-  },
-  background: {
-    type: String,
-    default: "content",
-  },
-  newClass: {
-    type: String,
-    default: "",
-  },
-  errorType: {
-    type: String,
-    default: "user",
-  },
-  isUrl: {
-    type: Boolean,
-    default: true,
-  },
-  maxSrc: {
-    type: Number,
-    default: 5,
-  },
-  online: {
-    type: Boolean,
-    default: undefined,
-  },
-  gender: {
-    type: String,
-    default: "female",
-  },
+  src: { type: [String, Array], required: true },
+  to: { type: [String, Object], default: undefined },
+  notUsePreviewImage: { type: Boolean, default: false },
+  size: { type: String, default: "s" },
+  round: { type: String, default: "l" },
+  border: { type: String, default: "l" },
+  borderColor: { type: String, default: "default" },
+  background: { type: String, default: "content" },
+  newClass: { type: String, default: "" },
+  errorType: { type: String, default: "user" },
+  isUrl: { type: Boolean, default: true },
+  maxSrc: { type: Number, default: 5 },
+  online: { type: Boolean, default: undefined },
+  gender: { type: String, default: "female" },
+  /**
+   * Boolean: online/offline. Number|String: counter.
+   * Object: { type, icon, color, text, title }
+   * type: online | offline | away | busy | verified
+   *       premium | new | warning | locked | count
+   *       success | error | info | pending | blocked
+   *       muted | pinned | favorite | admin | bot
+   *       live | meeting | vacation
+   */
   chip: {
     type: [Boolean, String, Number, Object],
     default: undefined,
   },
 });
 
+// const Link = resolveComponent("NuxtLink");
+const Link = resolveComponent("RLink");
+const Icon = resolveComponent("RIcon");
+const Tooltip = resolveComponent("RTooltip");
+const slots = useSlots();
+const defaultImg = UseDefaultImageStore();
+const isPreviewImage = ref(false);
+const isError = ref(false);
+
+const isGroup = computed(
+  () => Array.isArray(props.src) && props.src.length > 0,
+);
+const visibleSrc = computed(() =>
+  isGroup.value ? props.src.slice(0, props.maxSrc) : [],
+);
+const extraCount = computed(() =>
+  isGroup.value ? Math.max(0, props.src.length - props.maxSrc) : 0,
+);
+// A one-item array behaves like a single avatar
+const itemTo = computed(() =>
+  props.src.length === 1 ? props.to : undefined,
+);
+
+const badge = computed(() => toBadge(props.chip, props.online));
+const hasBadge = computed(() => !!slots.chip || !!badge.value);
+
+// Local component: one chip markup for all three slots
+const _Chip = () => {
+  const b = badge.value;
+  if (!b) return null;
+  return h(
+    "span",
+    {
+      class: [
+        "av-chip",
+        `av-${b.type}`,
+        { "av-icon": b.icon, "av-label": b.text },
+      ],
+      style: b.color && { "--chip-bg": b.color },
+      title: b.title,
+    },
+    b.icon ? [h(Icon, { name: b.icon })] : b.text,
+  );
+};
+const Chip = () => {
+  const b = badge.value;
+  if (!b) return null;
+
+  const chip = h(
+    "span",
+    {
+      class: [
+        "av-chip",
+        `av-${b.type}`,
+        { "av-icon": b.icon, "av-label": b.text },
+      ],
+      style: b.color && { "--chip-bg": b.color },
+      "aria-label": b.title, // replaces title
+    },
+    b.icon ? [h(Icon, { name: b.icon })] : b.text,
+  );
+
+  return h(
+    Tooltip,
+    { text: b.title, side: "top", arrow: true },
+    { default: () => chip },
+  );
+};
+const isChipItem = (index) =>
+  extraCount.value === 0 && index === visibleSrc.value.length - 1;
+
+const avatarClasses = computed(() => [
+  `size-${props.size}`,
+  `round-${props.round}`,
+  `border-${props.border}`,
+  `borderColor-${props.borderColor?.toLowerCase() ?? ""}`,
+  `background-${props.background}`,
+  props.newClass,
+]);
+
 const resolvedErrorType = computed(() => {
-  if (props.gender) {
-    const g = String(props.gender).toLowerCase();
-    if (g === "male" || g === "m") return "male";
-    if (g === "female" || g === "f") return "female";
-  }
+  const g = String(props.gender ?? "").toLowerCase();
+  if (g === "male" || g === "m") return "male";
+  if (g === "female" || g === "f") return "female";
   if (props.errorType && props.errorType !== "user") {
     return props.errorType;
   }
   return "female";
 });
 
-const hasBadge = computed(() => {
-  if (props.online !== undefined) return true;
-  if (!!slots.chip) return true;
-  if (props.chip === undefined || props.chip === null) return false;
-  if (typeof props.chip === "boolean") return true;
-  if (typeof props.chip === "number") return props.chip > 0;
-  if (typeof props.chip === "string") return props.chip.length > 0;
-  return true; // Object case — assume intentional
-});
-
-const getSrc = (src) => {
-  return props.isUrl ? getUrl(src, true) : src;
-};
-
-const avatarClasses = computed(() => {
-  return [
-    `size-${props.size}`,
-    `round-${props.round}`,
-    `border-${props.border}`,
-    `borderColor-${typeof props.borderColor === "string" ? props.borderColor.toLowerCase() : ""}`,
-    `background-${props.background}`,
-    props.newClass,
-  ].join(" ");
-});
-
-
-const visibleSrc = computed(() => {
-  return Array.isArray(props.src) ? props.src.slice(0, props.maxSrc) : [];
-});
-
-const extraCount = computed(() => {
-  return Array.isArray(props.src) ? props.src.length - props.maxSrc : 0;
-});
+const getSrc = (src) => (props.isUrl ? getUrl(src, true) : src);
 
 const handleError = (e) => {
   isError.value = true;
-  // defaultImg.get(e, props.errorType);
   defaultImg.get(e, resolvedErrorType.value);
 };
 
-const handlePreviewClick = () => {
+// With a link, let the click reach it instead of previewing
+const handleImageClick = (e, link) => {
+  if (link) return;
+  e.stopPropagation();
+  e.preventDefault();
   if (props.notUsePreviewImage || isError.value) return;
   isPreviewImage.value = true;
 };
-watch(() => props.src, () => {
-  isError.value = false;
-});
 
-const isShowModal = ref(false);
-
-const onImageClick = (src) => {
-  console.log("------>>>", getSrc(src));
-};
+watch(
+  () => props.src,
+  () => (isError.value = false),
+);
 </script>
 
 <style lang="scss" scoped>
+@use "sass:list";
+@use "sass:string";
+
+$sizes: (
+  "ss": 18px, "3xs": 22px, "2xs": 26px, "xs": 30px,
+  "s": 35px, "sm": 40px, "m": 50px, "md": 65px,
+  "ml": 80px, "l": 100px, "xl": 130px, "2xl": 160px,
+  "3xl": 190px, "4xl": 220px,
+);
+
+$borders: (
+  "s": (1px, 2px),
+  "m": (1.5px, 2.5px),
+  "l": (2px, 3px),
+);
+
+$colors: (
+  "nenoBlue", "green", "orange", "purple", "purpleBlack",
+  "red", "orangeRed", "blue", "capture", "male", "female"
+);
+
+$types: (
+  "online": #22c55e,
+  "offline": #94a3b8,
+  "away": #f59e0b,
+  "busy": #ef4444,
+  "verified": #3b82f6,
+  "premium": #eab308,
+  "new": #8b5cf6,
+  "warning": #f97316,
+  "locked": #475569,
+  "count": #ef4444,
+  "success": #16a34a,
+  "error": #dc2626,
+  "info": #0ea5e9,
+  "pending": #d97706,
+  "blocked": #991b1b,
+  "muted": #64748b,
+  "pinned": #0d9488,
+  "favorite": #ec4899,
+  "admin": #4f46e5,
+  "bot": #0891b2,
+  "live": #e11d48,
+  "meeting": #7c3aed,
+  "vacation": #0284c7,
+);
+
 .avatar {
   position: relative;
-  user-select: none;
   overflow: hidden;
+  user-select: none;
 
-  &.size-3xs {
-    width: 22px !important;
-    height: 22px !important;
-    min-width: 22px !important;
-    min-height: 22px !important;
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50% !important;
   }
 
-  &.size-2xs {
-    width: 26px !important;
-    height: 26px !important;
-    min-width: 26px !important;
-    min-height: 26px !important;
-  }
-
-  &.size-xs {
-    width: 30px !important;
-    height: 30px !important;
-    min-width: 30px !important;
-    min-height: 30px !important;
-  }
-
-  &.size-s {
-    width: 35px !important;
-    height: 35px !important;
-    min-width: 35px !important;
-    min-height: 35px !important;
-  }
-
-  &.size-sm {
-    width: 40px !important;
-    height: 40px !important;
-    min-width: 40px !important;
-    min-height: 40px !important;
-  }
-
-  &.size-m {
-    width: 50px !important;
-    height: 50px !important;
-    min-width: 50px !important;
-    min-height: 50px !important;
-  }
-
-  &.size-md {
-    width: 65px !important;
-    height: 65px !important;
-    min-width: 65px !important;
-    min-height: 65px !important;
-  }
-
-  &.size-ml {
-    width: 80px !important;
-    height: 80px !important;
-    min-width: 80px !important;
-    min-height: 80px !important;
-  }
-
-  &.size-l {
-    width: 100px !important;
-    height: 100px !important;
-    min-width: 100px !important;
-    min-height: 100px !important;
-  }
-
-  &.size-xl {
-    width: 130px !important;
-    height: 130px !important;
-    min-width: 130px !important;
-    min-height: 130px !important;
-  }
-
-  &.size-2xl {
-    width: 160px !important;
-    height: 160px !important;
-    min-width: 160px !important;
-    min-height: 160px !important;
-  }
-
-  &.size-3xl {
-    width: 190px !important;
-    height: 190px !important;
-    min-width: 190px !important;
-    min-height: 190px !important;
-  }
-
-  &.size-4xl {
-    width: 220px !important;
-    height: 220px !important;
-    min-width: 220px !important;
-    min-height: 220px !important;
-  }
-
-  &.size-ss {
-    width: 18px !important;
-    height: 18px !important;
-    min-width: 18px !important;
-    min-height: 18px !important;
+  @each $name, $px in $sizes {
+    &.size-#{$name} {
+      width: $px !important;
+      height: $px !important;
+      min-width: $px !important;
+      min-height: $px !important;
+    }
   }
 
   &.round-s {
@@ -339,41 +355,30 @@ const onImageClick = (src) => {
 
   &.round-m {
     border-radius: 20px;
-
-    img {
-      border-radius: 19px;
-    }
   }
 
   &.round-l {
-    border-radius: 100px;
+    border-radius: 50%;
+  }
 
-    img {
-      border-radius: 100px;
+  @each $name, $pair in $borders {
+    &.border-#{$name} {
+      border: list.nth($pair, 1) solid var(--color-w-b-4);
+
+      img {
+        padding: list.nth($pair, 2);
+      }
     }
   }
 
-  &.border-s {
-    border: 1px solid var(--color-w-b-4);
-
-    img {
-      padding: 2px;
-    }
-  }
-
-  &.border-m {
-    border: 1.5px solid var(--color-w-b-4);
-
-    img {
-      padding: 2.5px;
-    }
-  }
-
-  &.border-l {
-    border: 2px solid var(--color-w-b-4);
-
-    img {
-      padding: 3px;
+  @each $name, $px in $sizes {
+    @if $px >= 100px {
+      &.size-#{$name}.round-l :deep(.av-chip) {
+        top: 14.6%;
+        right: 14.6%;
+        translate: 50% -50%;
+        scale: 1.5;
+      }
     }
   }
 
@@ -381,51 +386,10 @@ const onImageClick = (src) => {
     border-color: var(--color-w-b-4) !important;
   }
 
-  &.borderColor-nenoBlue {
-    border-color: var(--r-c-nenoBlue) !important;
-  }
-
-  &.borderColor-green {
-    border-color: var(--r-c-green) !important;
-  }
-
-  &.borderColor-orange {
-    border-color: var(--r-c-orange) !important;
-  }
-
-  &.borderColor-purple {
-    border-color: var(--r-c-purple) !important;
-  }
-
-  &.borderColor-purpleBlack {
-    border-color: var(--r-c-purpleBlack) !important;
-  }
-
-  &.borderColor-red {
-    border-color: var(--r-c-red) !important;
-  }
-
-  &.borderColor-orangeRed {
-    border-color: var(--r-c-orangeRed) !important;
-  }
-
-  &.borderColor-blue {
-    border-color: var(--r-c-blue) !important;
-  }
-
-  &.borderColor-capture {
-    border-color: var(--r-c-capture) !important;
-  }
-
-  &.borderColor-male {
-    border-color: var(--r-c-male) !important;
-  }
-
-  &.borderColor-female {
-    border-color: var(--r-c-female) !important;
-
-    img {
-      border-radius: 50% !important;
+  // Class names are lowercased in script
+  @each $name in $colors {
+    &.borderColor-#{string.to-lower-case($name)} {
+      border-color: var(--r-c-#{$name}) !important;
     }
   }
 
@@ -445,14 +409,6 @@ const onImageClick = (src) => {
     background-color: var(--bg-wrapper) !important;
   }
 
-
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 50% !important;
-  }
-
   &.border-none {
     border: unset !important;
   }
@@ -461,47 +417,28 @@ const onImageClick = (src) => {
     overflow: visible;
   }
 
-  // Online/offline chip
-  .av-chip {
-    position: absolute;
-    top: 2px;
-    right: -5px;
-    width: 26%;
-    height: 26%;
-    width: 12px !important;
-    height: 12px !important;
-    min-width: 6px !important;
-    min-height: 6px !important;
-    border-radius: 50%;
-    border: 2px solid var(--c-surface, #fff) !important;
-    z-index: 1 !important;
+  &.fade-enter-active {
+    animation: s_wrapper 0.3s ease-in-out;
+    opacity: 1;
+  }
 
-    &.av-online {
-      background: #22c55e !important;
-    }
+  &.fade-leave-active {
+    animation: h_wrapper 0.3s ease-in-out;
+    opacity: 0;
+  }
+}
 
-    &.av-offline {
-      background: #94a3b8 !important;
-    }
+a.avatar {
+  color: inherit;
+  text-decoration: none;
 
-    &.av-chip-text {
-      width: auto;
-      height: auto;
-      max-width: none;
-      max-height: none;
-      min-width: 16px !important;
-      min-height: 16px !important;
-      padding: 0 4px !important;
-      border-radius: 10px !important;
-      background: #ef4444 !important;
-      color: #ffffff !important;
-      font-size: 10px !important;
-      font-weight: 600 !important;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      line-height: 1;
-    }
+  &:not(.show-plus) {
+    display: block;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--r-c-blue);
+    outline-offset: 2px;
   }
 }
 
@@ -509,10 +446,9 @@ const onImageClick = (src) => {
   display: flex;
   align-items: center;
 
-  :not(:first-child) {
+  > :not(:first-child) {
     margin-left: -15px;
   }
-
 }
 
 .show-plus {
@@ -523,39 +459,118 @@ const onImageClick = (src) => {
   color: var(--text-primary);
   font-size: 14px;
   font-weight: bold;
-  user-select: none;
   text-align: center;
 }
 
-.avatar {
-  &.fade-enter-active {
-    animation: s_wrapper 0.3s ease-in-out;
-    opacity: 1;
+a.avatar.show-plus {
+  color: var(--text-primary);
+}
 
-    @keyframes s_wrapper {
-      from {
-        opacity: 0;
-      }
+:deep(.av-chip) {
+  position: absolute;
+  top: 2px;
+  right: -5px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--c-surface, #fff);
+  border-radius: 50%;
+  background: var(--chip-bg, var(--type-bg, #94a3b8));
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
 
-      to {
-        opacity: 1;
-      }
+  @each $name, $color in $types {
+    &.av-#{$name} {
+      --type-bg: #{$color};
     }
   }
 
-  &.fade-leave-active {
-    animation: h_wrapper 0.3s ease-in-out;
+  &.av-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  &.av-label {
+    width: auto;
+    height: auto;
+    min-width: 16px;
+    min-height: 16px;
+    padding: 0 4px;
+    border-radius: 10px;
+  }
+
+  &.av-new,
+  &.av-live {
+    animation: av-pulse 1.6s ease-out infinite;
+  }
+}
+
+@keyframes av-pulse {
+  from {
+    box-shadow: 0 0 0 0 var(--chip-bg, var(--type-bg));
+  }
+
+  to {
+    box-shadow: 0 0 0 5px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :deep(.av-chip.av-new), :deep(.av-chip.av-live) {
+    animation: none;
+  }
+}
+
+@keyframes s_wrapper {
+  from {
     opacity: 0;
+  }
 
-    @keyframes h_wrapper {
-      from {
-        opacity: 1;
-      }
+  to {
+    opacity: 1;
+  }
+}
 
-      to {
-        opacity: 0;
-      }
-    }
+@keyframes h_wrapper {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
   }
 }
 </style>
+
+
+
+<!-- 
+Single, link, preview
+<RAvatar :src="img" />
+<RAvatar :src="img" to="/users/1" />
+<RAvatar :src="img" not-use-preview-image />
+
+Group: only +N links
+<RAvatar :src="list" :max-src="3" to="/members" />
+
+Chips
+<RAvatar :src="img" :online="user.online" />
+<RAvatar :src="img" :chip="unread" />
+<RAvatar :src="img" :chip="{ type: 'verified' }" />
+
+<RAvatar :src="img" :chip="{ type: 'admin', title: 'Admin' }" />
+<RAvatar :src="img" :chip="{ type: 'live', text: 'LIVE' }" />
+
+Custom chip
+<RAvatar :src="img">
+  <template #chip>
+    <RIcon name="i-lucide-camera" />
+  </template>
+</RAvatar>
+
+-->

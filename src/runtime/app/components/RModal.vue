@@ -63,21 +63,25 @@
 
     <!-- Legacy table modal (styled elsewhere) -->
     <Teleport to="body" v-else>
-      <Transition name="rm-popup">
-      <div class="r-wrapper-modal" :style="{ '--rm-w': width }" :class="isOpen ? 'modal-ani-show' : ''" v-show="isOpen">
-        <div class="overlay"  @click.self="fnOverlayClose()">
-          <div class="r-modal" :class="props.height">
-            <div class="r-modal-header" v-if="$slots.header">
-              <div class="title"><slot name="header" /></div>
-              <div :class="['btn-close', noClose ? '!hidden' : '']" @click="isOpen = false">
-                <i class="ri-close-large-fill"></i>
+      <Transition name="r-modal-fade" :duration="{ enter: 340, leave: 200 }">
+        <div v-show="isOpen" class="r-wrapper-modal" :style="{ '--rm-w': width }">
+          <div class="r-modal-backdrop" @click="fnOverlayClose" />
+          <div class="r-modal" :class="[props.height, props.ui?.content]">
+            <div v-if="$slots.header || title" class="r-modal-header">
+              <div class="title">
+                <slot name="header">{{ title }}</slot>
               </div>
+              <button v-if="noClose" type="button" class="rm-btn-close"
+                aria-label="Close" @click="onCloseModal">
+                <i class="ri-close-line" />
+              </button>
             </div>
             <div class="r-modal-body"><slot /></div>
-            <div class="r-modal-footer" v-if="$slots.footer"><slot name="footer" /></div>
+            <div v-if="$slots.footer && !noFooter" class="r-modal-footer">
+              <slot name="footer" />
+            </div>
           </div>
         </div>
-      </div>
       </Transition>
     </Teleport>
   </div>
@@ -208,7 +212,7 @@ function fnOverlayClose() {
 const _mergedUI = computed(() => {
   const base = {
     overlay: 'rmodal-overlay',
-    content: ['rmodal-content ref_content_h', isFs.value && 'rmodal-content--fullscreen'],
+    content: ['rty-modal ref_content_h', isFs.value && 'rty-modal--fullscreen'],
     header: 'rm-ui-header',
     body: 'rm-ui-body',
     footer: 'rm-ui-footer',
@@ -229,9 +233,9 @@ const mergedUI = computed(() => {
       props.transition && 'rm-animated',
     ],
     content: [
-      'rmodal-content ref_content_h',
+      'rty-modal ref_content_h',
       props.transition && 'rm-animated',
-      isFs.value && 'rmodal-content--fullscreen',
+      isFs.value && 'rty-modal--fullscreen',
     ],
     header: 'rm-ui-header',
     body: 'rm-ui-body',
@@ -258,7 +262,8 @@ function onCloseModal() {
 .rmodal-overlay {
   position: fixed !important;
   z-index: 100 !important;
-  background: color-mix(in srgb, var(--c-bg) 2%, transparent);
+  background: rgb(8 9 14 / .55);
+  // background: color-mix(in srgb, var(--c-bg) 2%, transparent);
   // -webkit-backdrop-filter: var(--glass-blur-sm);
   // backdrop-filter: var(--glass-blur-sm);
 
@@ -268,13 +273,12 @@ function onCloseModal() {
   &[data-state='open'] {
     animation: rmodal-overlay-in 300ms ease-out both !important;
   }
-
   &[data-state='closed'] {
     animation: rmodal-overlay-out 200ms ease-in both !important;
   }
 }
 
-.rmodal-content {
+.rty-modal {
   position: fixed !important;
   z-index: 101 !important;
   isolation: isolate;
@@ -289,7 +293,7 @@ function onCloseModal() {
   max-height: calc(100dvh - 4rem);
 
   overflow: hidden;
-  background: var(--c-bg, var(--c-surface));
+  background: var(--bg-content, var(--c-surface)) !important;
   color: var(--c-text);
   font-family: var(--font-400, var(--font-fallback));
 
@@ -317,7 +321,7 @@ function onCloseModal() {
   // will-change: opacity, transform;
 
   &[data-state='open']   { animation: rm-modal-in 340ms cubic-bezier(.16, 1, .3, 1) backwards !important; }
-  &[data-state='closed'] { animation: rm-modal-out 200ms ease-in both !important; }
+  &[data-state='closed'] { animation: rm-modal-out 200ms cubic-bezier(.4, 0, 1, 1) both !important; }
   // nothing inside the panel may blur what's behind it
   :where(*) { backdrop-filter: none !important; }
 }
@@ -453,7 +457,7 @@ function onCloseModal() {
 
 /* ── Mobile ── */
 @media (max-width: 480px) {
-  .rmodal-content:not(.rmodal-content--fullscreen) {
+  .rty-modal:not(.rty-modal--fullscreen) {
     max-width: calc(100vw - 1rem);
     border-radius: var(--rm-radius, var(--r-lg));
   }
@@ -481,16 +485,6 @@ function onCloseModal() {
   to { opacity: 0; }
 }
 
-// @keyframes rm-modal-in {
-//   from {
-//     opacity: 0;
-//     transform: scale(.90);
-//   }
-//   to {
-//     opacity: 1;
-//     transform: scale(1);
-//   }
-// }
 @keyframes rm-modal-in {
   from { opacity: 0; transform: scale(.90); }
   to   { opacity: 1; transform: none; }       // was scale(1)
@@ -502,124 +496,67 @@ function onCloseModal() {
 
 @media (prefers-reduced-motion: reduce) {
   .rmodal-overlay,
-  .rmodal-content {
+  .rty-modal {
     animation: none !important;
   }
 }
 
 .r-wrapper-modal {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
+  inset: 0;
   z-index: 100000;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  padding: 16px;
 
-  &.overlay {
-    width: 100%;
-    height: 100%;
-    background: #0000004e;
-    padding: 60px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    .r-modal {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      background: var(--bg-card) !important;
-      width: 100%;
-      box-sizing: border-box;
-      border-radius: 14px;
-      padding: 13px;
-    }
-  }
-
-  &.modal-ani-show {
-    .overlay {
-      animation: show_overlay 0.25s ease-in-out;
-      opacity: 1;
-
-      @keyframes show_overlay {
-        from {
-          opacity: 0;
-        }
-
-        to {
-          opacity: 1;
-        }
-      }
-
-      .r-modal {
-        animation: show_modal 0.25s ease-in-out;
-        opacity: 1;
-        transform: scale(1);
-
-        @keyframes show_modal {
-          from {
-            opacity: 0;
-            transform: scale(0.9);
-          }
-
-          to {
-            opacity: 1;
-            transform: scale(1);
-          }
-        }
-      }
-    }
-  }
-
-  .r-modal-container {
-    position: fixed;
+  .r-modal-backdrop {
+    position: absolute;
     inset: 0;
-    z-index: 100000;
+    background: rgb(8 9 14 / .55);
+    backdrop-filter: blur(6px) saturate(120%);
+  }
 
-    .overlay {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      height: 100%;
-      padding: 16px;
-      background: #0000004e;
-    }
+  .r-modal {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: var(--rm-w);
+    min-width: min(420px, 100%);
+    max-width: 100%;
+    max-height: 100%;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--bg-content);
+    color: var(--c-text);
+  }
 
-    .r-modal {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      width: min(420px, calc(100vw - 32px));
-      max-width: 100%;
-      max-height: calc(100dvh - 32px);
-      overflow: auto;
-      box-sizing: border-box;
-      border-radius: 14px;
-      background: var(--bg-card) !important;
-    }
+  .r-modal-header,
+  .r-modal-footer {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+  }
+  .r-modal-header { justify-content: space-between; }
+  .r-modal-footer { justify-content: flex-end; }
+  .r-modal-body { min-height: 0; overflow: auto; padding: 12px 16px; }
 
-    /* Fade + depth animation */
-    .rm-popup-enter-active,
-    .rm-popup-leave-active {
-      transition:
-        opacity .22s ease,
-        transform .22s cubic-bezier(.16, 1, .3, 1);
-    }
-
-    .rm-popup-enter-from,
-    .rm-popup-leave-to {
-      opacity: 0;
-      transform: scale(.94) translateY(8px);
-    }
-
-    .rm-popup-enter-to,
-    .rm-popup-leave-from {
-      opacity: 1;
-      transform: scale(1) translateY(0);
-    }
+  &.r-modal-fade-enter-active {
+    .r-modal-backdrop { animation: rmodal-overlay-in .3s ease-out both; }
+    .r-modal { animation: rm-modal-in .34s cubic-bezier(.16, 1, .3, 1) both; }
+  }
+  &.r-modal-fade-leave-active {
+    .r-modal-backdrop { animation: rmodal-overlay-out .2s ease-in both; }
+    .r-modal { animation: rm-modal-out .2s cubic-bezier(.4, 0, 1, 1) both; }
   }
 }
+
+.rty-modal.rt-modal {
+  background: var(--bg-wrapper);
+}
+.rty-modal.rt-modal .rm-body { padding: 0; }
 </style>
 
 <!-- 

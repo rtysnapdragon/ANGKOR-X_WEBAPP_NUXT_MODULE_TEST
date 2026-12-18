@@ -154,7 +154,8 @@ async function requestClose() {
   asking = true;
   try {
     if (!((await refForm.value?.confirmLeave?.()) ?? true)) return;   // user chose "Keep editing"
-    refForm.value?.discardChanges?.();
+    // refForm.value?.discardChanges?.();
+    if (refForm.value?.isDirty) refForm.value.discardChanges?.();
     cancelForm();
   } finally {
     asking = false;

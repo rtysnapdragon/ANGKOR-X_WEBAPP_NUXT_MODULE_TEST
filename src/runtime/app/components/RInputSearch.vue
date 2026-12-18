@@ -84,7 +84,7 @@ defineExpose({ remoteData, ocInput });
 }
 
 .rty-content,
-.rty-modal {
+.rty-modal,.rty-notification {
   .input-search {
     background: var(--bg-wrapper) !important;
 

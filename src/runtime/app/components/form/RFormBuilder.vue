@@ -327,6 +327,20 @@ function mapInput(inputs) {
 }
 
 let state = reactive(copyWith(initialVal));
+
+const quietly = (fn) => (refForm.value?.quiet ? refForm.value.quiet(fn) : fn());
+
+// watch(dataUpdate…)
+
+
+// resetForm()
+quietly(() => Object.assign(state, initialVal));
+
+// clearForm()
+quietly(() => {
+  for (const key in state) if (Object.hasOwn(state, key)) state[key] = "";
+});
+
 /* ═══════════ Unsaved-changes guard ═══════════ */
 const discardCfg = computed(() => {
   const v = props.confirmDiscard;
@@ -521,8 +535,6 @@ function discardChanges() { resetForm(); }
 watch(
   dataUpdate,
   (n, o) => {
-    
-    
     if (isEmpty(n)) return;
     let newObj = {};
     for (const key in n) {
@@ -542,6 +554,7 @@ watch(
     initialVal = copyWith(newObj);
     Object.assign(state, newObj);
     // inside watch(dataUpdate…) callback, after `Object.assign(state, newObj);`
+    quietly(() => Object.assign(state, newObj));
     beginSettle();
   },
   { deep: true, immediate: true }
@@ -979,6 +992,7 @@ function resetForm() {
   refForm.value.clearValidate();
   if (isNotEmpty(tabs.value))
     refTabs.value.jumpTo(isNotEmpty(tabs.value.defaultIndex) ? tabs.value.defaultIndex : 0);
+  quietly(() => Object.assign(state, initialVal));
   markPristine();
 }
 function clearForm() {
@@ -991,6 +1005,9 @@ function clearForm() {
   refForm.value.clearValidate();
   emit("onCancel", true);
   // clearForm(): add as the last line of the function body, after refForm.value.clearValidate()
+  quietly(() => {
+    for (const key in state) if (Object.hasOwn(state, key)) state[key] = "";
+  });
   markPristine();
 }
 

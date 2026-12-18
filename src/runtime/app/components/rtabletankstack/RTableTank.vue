@@ -1,5 +1,5 @@
 <template>
-  <div class="rt-wrapper" ref="refWrap" :class="{ 'is-mobile': screen.isMobile }">
+  <div class="rty-tbl-wrapper" ref="refWrap" :class="{ 'is-mobile': screen.isMobile }">
     <slot name="headerTable" v-if="$slots.headerTable" />
 
     <!-- <RTableHeader :options="opts" v-model:selected="record" v-model:searching="searching"
@@ -64,20 +64,30 @@
     </div>
 
     <!-- selection buttons -->
-    <div class="flex flex-wrap gap-1.5 pt-2.5 sticky" v-if="hasBtns">
+    <div class="flex flex-wrap gap-1.5 pt-2.5 sticky" v-if="hasBtns && !textBar">
       <div class="rt-btn" :class="{ active: isShowSelected }" @click="isShowSelected = !isShowSelected">
-        <i class="ri-function-fill"></i><span>{{ $t("selected") }}: {{ sel?.length }}</span>
+        <i class="ri-function-fill"></i><span>{{ $t("selected") }}: {{ formatNumber(sel?.length) }}</span>
       </div>
       <div class="rt-btn" v-if="api" @click="pageSelect(true)">
         <i class="ri-checkbox-circle-fill"></i><span>{{ $t("select_all_this_page") }}</span>
       </div>
       <div class="rt-btn"  v-if="selectAllPk || isEmpty(api)" @click="listAll">
-        <i class="ri-checkbox-circle-fill"></i><span>{{ $t("select_all") }}: {{ total }}</span>
+        <i class="ri-checkbox-circle-fill"></i><span>{{ $t("select_all") }}: {{ formatNumber(total) }}</span>
       </div>
       <div class="rt-btn" @click="select = []">
         <i class="ri-close-circle-fill"></i><span>{{ $t("clear_all") }}</span>
       </div>
     </div>
+    <Transition name="rt-selbar">
+      <div v-if="textBar && hasCheck && !hideGroupBtnSelect && sel.length" class="rt-selbar" role="status" aria-live="polite">
+        <span class="rt-selbar__count">{{ selTxt.of(formatNumber(sel.length), formatNumber(total)) }}</span>
+        <button type="button" class="rt-selbar__link" @click="clearSelection">{{ selTxt.clear }}</button>
+        <template v-if="sel.length < eligible">
+          <button type="button" class="rt-selbar__link" @click="selectAllEligible">{{ selTxt.all(formatNumber(eligible)) }}</button>
+          <RTooltip arrow :text="selTxt.tip"><i class="ri-information-line"></i></RTooltip>
+        </template>
+      </div>
+    </Transition>
 
     <!-- table -->
     <div class="rt-container" ref="refContainer" v-show="!showTemplate"
@@ -91,7 +101,7 @@
         <table class="rt-table" :class="{ collapsed: collapsed?.length, measuring }" :aria-busy="loading">
           <thead>
             <tr>
-              <th v-for="(h, i) in heads" :key="h.id" :data-col="h.id" :class="thCls(h)" :style="pin(i)"
+              <th v-for="(h, i) in heads" :key="h.id" :data-col="h.id" :class="[thCls(h), { 'ms-open': msOpen === h.id }]" :style="[pin(i), rzStyle(h.id)]"
                 :aria-sort="ARIA[h.column.getIsSorted()]"
                 @click="h.column?.getCanSort() && h.column.toggleSorting()">
                 <!-- <label v-if="h.id === SEL" class="r-table-checkbox r-checkbox  tbl-checkbox">
@@ -114,7 +124,14 @@
                   <!-- <span v-if="h.column?.getCanSort()" class="rt-order" :class="h.column.getIsSorted()">
                     <i class="ri-arrow-up-s-fill"></i><i class="ri-arrow-down-s-fill"></i>
                   </span> -->
-
+                  <RTooltip v-if="infoOf(h.column)" arrow class="rt-info" :text="infoOf(h.column)">
+                    <i class="ri-information-line" @click.stop></i>
+                  </RTooltip>
+                  <span v-if="mt(h.column).resizable" class="rt-resizer" :class="{ active: rzId === h.id }"
+                    role="separator" aria-orientation="vertical"
+                    @pointerdown.stop.prevent="startResize($event, h)"
+                    @click.stop @dblclick.stop="resetWidth(h.id)"></span>
+                    
                   <!-- template: replaces both versions in the header -->
                   <template v-if="h.column?.getCanSort()">
                     <span v-if="sortIcon === 'remix'" class="rt-order" :class="h.column.getIsSorted()">
@@ -124,7 +141,6 @@
                   </template>
 
                   <!-- <span class="rty-css-sort-icon" :data-dir="h.column.getCanSort() || undefined" aria-hidden="true"></span> -->
-                  <!-- <span class="rty-css-sort-icon" :data-dir="h.column.getCanSort() || undefined" aria-hidden="true"></span> -->
                   <span v-if="mt(h.column).sortData" class="multi-sort-anchor">
                     <RTooltip class="inline-flex align-middle ml-1.5" :text="$t('sort')">
                       <span class="multi-sort-wrapper" @click.stop="msOpen = msOpen === h.id ? null : h.id">
@@ -132,25 +148,52 @@
                       </span>
                     </RTooltip>
                     <Transition enter-active-class="rt-ms-in" leave-active-class="rt-ms-out">
-                      <div v-if="msOpen === h.id" class="popover-multi-sort-contain" @click.stop>
+                      <div v-if="msOpen === h.id" class="popover-multi-sort-contain"  role="menu" @click.stop>
                         <div v-for="e in mt(h.column).sortData" :key="e.data" class="sort-detail"
-                            :class="sortCls(e.data)" @click="sortBy(e.data)">
+                            :class="[sortCls(e.data),{ active: sortDir(e.data) }]" @click="sortBy(e.data)">
                           <div class="title">{{ e.title }}</div><span class="icon-order"></span>
                         </div>
                       </div>
                     </Transition>
+                    <!-- <RPopover v-if="mt(h.column).sortData"
+                      :model-value="msOpen === h.id"
+                      @update:model-value="(v) => (msOpen = v ? h.id : null)"
+                      :content="{ side: 'right-start', sideOffset: 8 }" size="sm" padding="sm">
+
+                      <template #trigger>
+                          <span class="multi-sort-wrapper">
+                            <i class="ri-filter-3-fill"></i>
+                          </span>
+                      </template>
+
+                      <div class="popover-multi-sort-contain" role="menu">
+                        <div v-for="e in mt(h.column).sortData" :key="e.data" class="sort-detail"
+                            :class="{ active: sortDir(e.data) }" role="menuitem" tabindex="0"
+                            @click="sortBy(e.data)" @keydown.enter.prevent="sortBy(e.data)">
+                          <span class="title">{{ e.title }}</span>
+
+                          sortIcon === 'remix'
+                          <span v-if="sortIcon === 'remix'" class="icon-order" :data-dir="sortDir(e.data) || undefined" aria-hidden="true">
+                            <i class="ri-arrow-up-s-fill"></i><i class="ri-arrow-down-s-fill"></i>
+                          </span>
+
+                          sortIcon === 'css' (default)
+                          <span v-else class="rty-sort-icon" :data-dir="sortDir(e.data) || undefined" aria-hidden="true"></span>
+                        </div>
+                      </div>
+                    </RPopover> -->
                   </span>
                 </template>
               </th>
-            </tr>
+            </tr> 
           </thead>
 
           <tbody ref="refBody">
             <template v-for="row in rows" :key="row.id">
-              <tr class="rt-row"
-               :class="{ selected: row.getIsSelected(), 'dtr-expanded': row.getIsExpanded() }">
-                <td v-for="(cell, ci) in row.getVisibleCells()" :key="cell.id" :style="[pin(ci), colStyle(mt(cell.column))]"
-                  :class="[mt(cell.column).className, cellCls(cell, row), { 'dtr-control': cell.column.id === ctlHost && collapsed?.length }]">
+              <tr class="rt-row" 
+               :class="{ selected: row.getIsSelected(), 'dtr-expanded': row.getIsExpanded(),'is-detail-open': detailOn && isDetailOpen(row)}">
+                <td v-for="(cell, ci) in row.getVisibleCells()" :key="cell.id" :style="[pin(ci), colStyle(mt(cell.column)), rzStyle(cell.column.id, true)]"
+                  :class="[mt(cell.column).className, cellCls(cell, row),{ 'rt-resized': userW[cell.column.id] }, { 'dtr-control': cell.column.id === ctlHost && collapsed?.length }]" @mouseenter="hoverTrunc($event, cell)" @click="openTrunc($event, cell)">
                   <RTooltip v-if="cell.column.id === ctlHost && collapsed?.length" class="rt-expand-wrap"
                     :text="row.getIsExpanded() ? t('collapse') : t('expand')">
                     <button type="button" class="rt-expand" :aria-expanded="row.getIsExpanded()"
@@ -224,6 +267,13 @@
                   </ul>
                 </td>
               </tr>
+              <tr v-if="detailOn && isDetailOpen(row)" class="rt-detail">
+                <td class="rt-detail-cell" :colspan="heads?.length || 1">
+                  <div class="rt-detail-body">
+                    <slot name="detail" v-bind="{ row, rowData: row.original, close: () => closeDetail(row) }" />
+                  </div>
+                </td>
+              </tr>
             </template>
 
             <!-- <template v-if="showSkeleton">
@@ -284,7 +334,7 @@
       <slot v-if="$slots.footerCenter" name="footerCenter" />
     </RTableFooter>
 
-    <RModal v-model="isLineClamp"  :no-header=true>
+    <RModal v-model="isLineClamp" :no-header=true body-class="rt-modal-body">
       <!-- <div class="btn-close-detail" @click="isLineClamp = false"><i class="ri-close-large-fill"></i></div> -->
       <div class="detail-container">
         <div>{{ dataDetail }}</div>
@@ -295,6 +345,7 @@
 
 <script setup>
 import { camelize, getCurrentInstance, h, isVNode, onMounted, useAttrs } from "vue";
+import { storeToRefs } from 'pinia'
 import { createAtom } from "@tanstack/vue-store";
 import { useTable,  tableFeatures,  sortFns, filterFns,
   rowSortingFeature, rowPaginationFeature, rowSelectionFeature, rowExpandingFeature,  globalFilteringFeature, columnFilteringFeature, columnVisibilityFeature,
@@ -303,8 +354,8 @@ import { useTable,  tableFeatures,  sortFns, filterFns,
   createPaginatedRowModel,
 } from "@tanstack/vue-table";
 import { debounce, get, isEqual, sum } from "lodash-es";
-
-const screen = useScreenStore();
+// import { useScreenStore } from '#imports'
+const screen = storeToRefs(useScreenStore());
 
 const SEL = "_sel", CTL = "_ctl", ACT = "_act", DRG = "_drg";
 const CTL_W = 36; // width the expand control adds once columns collapse
@@ -547,6 +598,25 @@ watch(userHidden, () => refit());
 const searching = ref(""); // header input (live)
 const query = ref(""); // committed search
 const isShowSelected = ref(false);
+const detailOn = computed(() => !!opts.value.detailRow);
+const detailSingle = computed(() => opts.value.detailRow === "single");   // optional: the old accordion mode
+const detailIds = shallowRef(new Set());                                  // ids of the open rows
+
+const isDetailOpen = (row) => detailIds.value.has(row.id);
+
+const toggleDetail = (row) => {
+  const next = new Set(detailSingle.value ? [] : detailIds.value);        // single → start empty
+  isDetailOpen(row) ? next.delete(row.id) : next.add(row.id);
+  detailIds.value = next;
+};
+
+const closeDetail = (row) => {                                            // no argument → close all
+  if (!row) return (detailIds.value = new Set());
+  const next = new Set(detailIds.value);
+  next.delete(row.id);
+  detailIds.value = next;
+};
+
 const apiTotal = ref(0);
 const collapsed = ref([]);
 const measuring = ref(false);
@@ -662,7 +732,7 @@ const table = useTable({
     return typeof f === "function" ? (row) => !!f(row.original) : f ?? true;   // callers get the plain data object
   },
 });
-
+const sortDir = (data) => table.getColumn(sortKey(data))?.getIsSorted() || false;   // 'asc' | 'desc' | false
 // reactive reads: store → Vue (the row models are memoized, so hand out fresh arrays)
 const tick = shallowRef(0);
 const storeSub = table.store.subscribe(() => tick.value++);
@@ -773,9 +843,16 @@ const _thCls = (h) => [mt(h.column).className, { "rt-sortable": h.column.getCanS
 const isOver = (el) => el.scrollHeight > el.clientHeight;
 const hoverClamp = (e) => e.currentTarget.classList.toggle("cursor-pointer", isOver(e.currentTarget));
 /*---------------------- New Start ----------------------- */
+const __sp = (cell, row) => ({
+  cellData: cell.getValue(), rowData: row.original, rowIndex: row.index, colIndex: mt(cell.column).idx,
+  value: cell.getValue(), row, cell, column: cell.column, table,
+});
 const sp = (cell, row) => ({
   cellData: cell.getValue(), rowData: row.original, rowIndex: row.index, colIndex: mt(cell.column).idx,
   value: cell.getValue(), row, cell, column: cell.column, table,
+  detailOpen: isDetailOpen(row),
+  toggleDetail: () => toggleDetail(row), // bound to this row: @click="toggleDetail"
+  closeDetail: () => closeDetail(row),          // closes this row's panel only
 });
 const thCls = (h) => [mt(h.column).className, mt(h.column).headerClass, { "rt-sortable": h.column.getCanSort() }];
 
@@ -783,7 +860,7 @@ const px = (v) => (typeof v === "number" ? `${v}px` : v);
 const colStyle = (m) => ({ width: px(m.width), minWidth: px(m.minWidth), maxWidth: px(m.maxWidth), textAlign: m.align });
 const cellCls = (cell, row) => {
   const m = mt(cell.column);
-  return [typeof m.cellClass === "function" ? m.cellClass(cell.getValue(), row.original) : m.cellClass, m.ellipsis && "rt-ellipsis"];
+  return [typeof m.cellClass === "function" ? m.cellClass(cell.getValue(), row.original) : m.cellClass, m.ellipsis || m.resizable ? "rt-ellipsis" : "" && "rt-ellipsis"];
 };
 
 // built-in formatting by column `type`
@@ -845,6 +922,27 @@ function openDetail(e, v) {
   dataDetail.value = v;
   isLineClamp.value = true;
 }
+// resizable / ellipsis columns: the text is cut by width, not by line-clamp
+const canTrunc = (cell) => { const m = mt(cell.column); return (m.ellipsis || m.resizable ? "rt-ellipsis" : "") && !m.isLineClamp; };
+const isTrunc = (el) =>
+  el.scrollWidth > el.clientWidth + 1 ||
+  [...el.querySelectorAll("*")].some((n) => n.scrollWidth > n.clientWidth + 1);
+const _isTrunc = (el) => el.scrollWidth > el.clientWidth + 1;
+
+const hoverTrunc = (e, cell) => {
+  if (!canTrunc(cell)) return;
+  e.currentTarget.classList.toggle("cursor-pointer", isTrunc(e.currentTarget));
+};
+
+function openTrunc(e, cell) {
+  const el = e.currentTarget;
+  if (!canTrunc(cell) || !isTrunc(el)) return;
+  if (e.target.closest("a, button, input, label, [role=button]")) return;   // don't hijack real controls
+  if (window.getSelection()?.toString()) return;                            // user is selecting text
+  dataDetail.value = el.innerText.trim() || cell.getValue();                 // what the user actually sees
+  isLineClamp.value = true;                                                  // same modal as isLineClamp
+}
+
 function __pin(i) { // DataTables FixedColumns → sticky offsets from measured widths
   const f = opts.value.fixedColumns;
   const dragOff = opts.value.rowReorder && !api.value ? 1 : 0; // name clashes with `off[]`; call it dragOff
@@ -1004,8 +1102,10 @@ async function getData(force = false) {
 
       if (Array.isArray(ids)) {
         listAllSelect = ids;
+        allCount.value = listAllSelect.length;
       } else {
         listAllSelect = [];
+        allCount.value = listAllSelect.length;
         warnOnce(tBy({
           km: `រកមិនឃើញ "${props.selectAllPk}" ជា array នៅក្នុង API response ទេ។`,
           en: `"${props.selectAllPk}" was not found as an array in the API response.`,
@@ -1296,6 +1396,13 @@ const layout = debounce(refit, 200);
 // Like DataTables' `draw`: the widest cell changes with the visible rows, so re-check the collapse
 // on page / page-size / sort / search changes (not on selection or expand/collapse).
 const pageKey = computed(() => rows.value.map((r) => r.id).join("|")); //new
+
+// page / sort / search / reload: keep panels whose row is still on the page
+watch(pageKey, () => {
+  const onPage = new Set(rows.value.map((r) => r.id));
+  const next = new Set([...detailIds.value].filter((id) => onPage.has(id)));
+  if (next.size !== detailIds.value.size) detailIds.value = next;
+});
 watch(pageKey, refit, { flush: "post" });
 watch(() => screen.isMobile, () => refit());
 
@@ -1331,7 +1438,7 @@ onMounted(async () => {
 
 /* ── Row reorder (local data) ── */
 const canReorderNow = computed(() => { //// allow data api rowRecorder
-  if (!opts.value.rowReorder || isShowSelected.value) return false;
+  if (!opts.value.rowReorder || isShowSelected.value || detailIds.value?.size != null) return false;
   if (api.value) return !loading.value;
   return !sorting.value.length && !query.value;
 });
@@ -1588,7 +1695,49 @@ function updateRowData(row, pk) {
   resultData.value = resultData.value.map((e, k) => (k === i ? copyWith(row) : e));
   save();
 }
-defineExpose({ table, filter, reload, responsive: refit, setListData, addRowData, updateRowData });
+
+// ------------ Resizable column option - start
+// ── info tooltip ──
+const infoOf = (c) => { const v = mt(c).info; return v && typeof v === "object" ? tBy(v) : v || ""; };
+
+// ── column resize ──
+const userW = ref({});                       // { [colId]: px }
+const rzId = ref(null);
+let rz = null;
+
+const rzStyle = (id, td = false) => {
+  const w = userW.value[id];
+  if (!w) return;
+  const s = { width: `${w}px !important`, minWidth: `${w}px !important`, maxWidth: `${w}px !important` };
+  return td ? { ...s, overflow: "hidden", textOverflow: "ellipsis" } : s;   // never clip the header (sort popover lives in it)
+};
+
+function startResize(e, h) {
+  const m = mt(h.column);
+  rz = { id: h.id, x: e.clientX, w: e.currentTarget.closest("th").offsetWidth,
+         min: Number.parseFloat(m.minWidth) || 60, max: Number.parseFloat(m.maxWidth) || Infinity };
+  rzId.value = h.id;
+  e.currentTarget.setPointerCapture(e.pointerId);
+  window.addEventListener("pointermove", onRz);
+  window.addEventListener("pointerup", endRz, { once: true });
+  document.body.classList.add("rt-resizing");
+}
+const onRz = (e) => {
+  if (!rz) return;
+  const w = Math.round(Math.min(rz.max, Math.max(rz.min, rz.w + e.clientX - rz.x)));
+  userW.value = { ...userW.value, [rz.id]: w };
+};
+function endRz() {
+  window.removeEventListener("pointermove", onRz);
+  document.body.classList.remove("rt-resizing");
+  rz = null; rzId.value = null;
+  layout();                                  // re-run the responsive collapse with the new widths
+}
+const resetWidth = (id) => { const { [id]: _, ...rest } = userW.value; userW.value = rest; layout(); };
+off.push(() => { window.removeEventListener("pointermove", onRz); document.body.classList.remove("rt-resizing"); });
+// ------------ Resizable column option - end
+
+defineExpose({ table, filter, reload, responsive: refit, setListData, addRowData, updateRowData , toggleDetail, closeDetail });
 
 
 // ───────────── usage checks (dev only) ─────────────
@@ -1601,15 +1750,38 @@ const _KNOWN_OPTS = ["isScroll", "scrollX", "info", "searching", "paging", "relo
   "lengthMenu", "pageLength", "showNoData", "fixedColumns", "rowReorder"];
 const KNOWN_OPTS = ["isScroll", "scrollY", "scrollX", "info", "destroy", "retrieve", "searching",
   "paging", "reload", "order", "responsive", "lengthMenu", "pageLength", "layout", "showNoData",
-  "fixedColumns", "rowReorder", "classSearch", "enableRowSelection","cardContainer", "cardSelector", "cardHandle","loadingBar"];
+  "fixedColumns", "rowReorder", "classSearch", "enableRowSelection","cardContainer", "cardSelector", "cardHandle","loadingBar","detailRow"];
 const _KNOWN_COL = ["id", "title", "data", "render", "orderable", "className", "hidden",
   "alignRight", "sortData", "isLineClamp", "responsivePriority"];
 const KNOWN_COL = ["id", "title", "data", "render", "header", "orderable", "className", "hidden",
   "alignRight", "align", "sortData", "isLineClamp", "responsivePriority", "type", "format", "currency",
-  "formatOptions", "emptyText", "width", "minWidth", "maxWidth", "cellClass", "headerClass", "ellipsis","dateFormat", "dateOptions"];
+  "formatOptions", "emptyText", "width", "minWidth", "maxWidth", "cellClass", "headerClass", "ellipsis","dateFormat", "dateOptions","info","resizable"];
 // and in KNOWN_OPTS add: "responsive"
 const IGNORED_PROPS = ["waitFilter"]; // accepted by RTankTable only
+const textBar = computed(() => opts.value.selectionBar === "text");
+const allCount = ref(0);   // reactive copy of listAllSelect.length
 
+// everything "select all" would pick. Local: filtered rows only, so it lines up with `total`
+const eligible = computed(() => {
+  if (api.value) return pkOnly.value ? allCount.value : nSelectable.value;   // no selectAllPk → this page only
+  return (tick.value, tableData.value, preRows().filter((r) => r.getCanSelect?.() !== false).length);
+});
+
+function selectAllEligible() {
+  if (pkOnly.value) return listAll();                    // server-provided pk list
+  if (api.value) return pageSelect(true);                // only the loaded page is known
+  table.setRowSelection(Object.fromEntries(
+    preRows().filter((r) => r.getCanSelect?.() !== false).map((r) => [r.id, true])));
+  emits("actionCheck", selNow);
+}
+const clearSelection = () => { select.value = []; emits("actionCheck", []); };
+
+const selTxt = computed(() => ({
+  of:   (n, t) => tBy({ km: `បានជ្រើស ${n} ក្នុងចំណោម ${t}`, en: `${n} of ${t} selected`, zh: `已选择 ${n} / ${t} 项` }),
+  clear: tBy({ km: "សម្អាតការជ្រើសរើស", en: "Clear selection", zh: "清除选择" }),
+  all:  (n) => tBy({ km: `ជ្រើសរើសទាំងអស់ ${n} កំណត់ត្រាដែលអាចជ្រើសបាន`, en: `Select all ${n} eligible records`, zh: `选择全部 ${n} 条可选记录` }),
+  tip:   tBy({ km: "កំណត់ត្រាដែលមិនអាចជ្រើសរើសបាននឹងត្រូវរំលង", en: "Records that can't be selected are skipped", zh: "无法选择的记录将被跳过" }),
+}));
 // the message is already translated, so each language dedupes on its own text
 function warnOnce(msg) {
   if (!CHECK || warned?.has(msg)) return;
@@ -2154,10 +2326,57 @@ priority?: number
 
 <RTableTank :options="{ cellBorder: false }" />                 <!-- no lines between rows or under the header -->
 <RTableTank :options="{ cellBorder: false }" have-border />     <!-- no cell lines, outer frame only -->
+
+<RTableTank
+  v-model="selected"
+  selected-pk="Id"
+  :columns="columns"
+  :data="records"
+  :options="{
+    selectionBar: 'text',
+    enableRowSelection: (row) => row.Status !== 'locked',   // these rows are skipped by "Select all eligible"
+  }"
+/>
+<RTableTank
+  v-model="selected"
+  selected-pk="Id"
+  select-all-pk="AllIds" //API data. Add select-all-pk so "Select all N eligible records" can select across every page:
+  :api="{ url: '/records/list', method: 'POST' }"
+  :columns="columns"
+  :options="{ selectionBar: 'text' }"
+/>
+// the API response must include the full pk array under that key:
+// { dataSrc: [...], total: 38, AllIds: [1, 2, 3, ...] }
+const selected = ref([])   // holds primary keys here, not row objects
+
+
+//---Resizable and info icon
+{ title: "Name", data: "Name", info: "Record name", resizable: true, minWidth: 120, maxWidth: 480 }
+{ title: "TTL",  data: "Ttl",  info: { km: "…", en: "Time to live", zh: "生存时间" }, resizable: true }
+
+<RTableTank :options="{ detailRow: true }" :columns="columns" :data="records">
+  <template #actions="{ detailOpen, toggleDetail }">
+    <button type="button" class="btn-detail" :class="{ active: detailOpen }"
+            :aria-expanded="detailOpen" @click="toggleDetail">
+      <i :class="detailOpen ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'"></i>
+    </button>
+  </template>
+
+  <template #detail="{ rowData, close }">
+    <!-- any content: a sub-table, chart, key/value list… -->
+    <MyDetail :item="rowData" @close="close" />
+  </template>
+</RTableTank>
+
 */
 </script>
 
 <style lang="scss" scoped>
+// body.rt-resizing { cursor: col-resize !important; user-select: none !important; }
+:global(body.rt-resizing) {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
 $bd: 1px solid var(--border-table);
 .sr-only {
   position: absolute;
@@ -2170,7 +2389,7 @@ $bd: 1px solid var(--border-table);
   white-space: nowrap;
   border: 0;
 }
-  // RTableHeader -  must be outside .rt-wrapper
+  // RTableHeader -  must be outside .rty-tbl-wrapper
   .rt-col-toggle-wrap { flex: none; margin-left: auto; .r-wrapper-popover { width: auto; height: auto; } }
   .rt-col-toggle {
     display: grid; place-items: center; width: 32px; height: 32px;
@@ -2185,13 +2404,31 @@ $bd: 1px solid var(--border-table);
     i { width: 16px; font-size: 14px; }
   }
 
-.rt-wrapper {
+.rty-tbl-wrapper {
   --rt-bg: var(--bg-content)  !important;
   --rt-page: var(--bg-wrapper) !important;
   height: 100%;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
+
+  .rt-info {
+    display: inline-flex; vertical-align: middle; margin-left: 6px;
+    color: var(--color-primary,var(--color-w-b-2)); cursor: help;
+    i { font-size: 13px; line-height: 1; }
+    &:hover { color: var(--color-w-b-1); }
+  }
+
+  .rt-resizer {
+    position: absolute; top: 0; right: 0; z-index: 2;
+    width: 10px; height: 100%;
+    cursor: col-resize; touch-action: none;
+    &::after {                                   // the faint divider from the Cloudflare header
+      content: ""; position: absolute; right: 0; top: 25%; bottom: 25%; width: 1px;
+      background: color-mix(in srgb, currentColor 18%, transparent); transition: background .15s;
+    }
+    &:hover::after, &.active::after { background: var(--color-primary, var(--c-accent)); width: 2px; }
+  }
 
   .rt-drag-handle {
     display: inline-flex;
@@ -2224,6 +2461,8 @@ $bd: 1px solid var(--border-table);
 
   .rt-table td.rt-ellipsis { overflow: hidden; text-overflow: ellipsis; } // Allow auto isLineClamp to open if until truncated happen
 
+  .rt-table td.cursor-pointer { cursor: pointer; } // resizable
+
   .rt-card-sortable > * { cursor: grab; } // card recorder
   .rt-card-sortable > .rt-chosen,
   .rt-card-sortable > .rt-chosen * { cursor: grabbing !important; }
@@ -2249,6 +2488,16 @@ $bd: 1px solid var(--border-table);
     }
   }
 
+  .rt-selbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px;
+    padding: 10px 2px 4px; font-size: 13px; color: var(--color-w-b-1);
+
+    &__link { padding: 0; border: 0; background: none; color: inherit; cursor: pointer; &:hover { text-decoration: underline; } }
+    i { color: var(--color-w-b-2); cursor: help; }
+  }
+  .rt-selbar-enter-active, .rt-selbar-leave-active { transition: opacity .17s ease, transform .17s ease; }
+  .rt-selbar-enter-from, .rt-selbar-leave-to { opacity: 0; transform: translateY(-4px); }
+
   .rt-card {
     position: relative;
     margin-top: 14px;
@@ -2271,7 +2520,7 @@ $bd: 1px solid var(--border-table);
     position: sticky;           // follows the sticky header while the body scrolls
     top: 0;
     height: 0;                  // takes no space, so there is no layout shift
-    z-index: 4;                 // above th (z-index: 2)
+    z-index: 44;                 // above th (z-index: 2)
     pointer-events: none;
 
     > * { position: absolute; left: 0; right: 0; top: 0; }
@@ -2342,6 +2591,7 @@ $bd: 1px solid var(--border-table);
   .no-scroll-table .rt-scroll { overflow: visible; height: auto; } // sticky header follows the page
 
   // ── table ──
+  .rt-table .rt-trunc { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rt-table {
     width: 100%;
     border-collapse: separate;
@@ -2390,9 +2640,20 @@ $bd: 1px solid var(--border-table);
 
     tbody tr:last-child td { border-bottom-color: transparent; }
     tbody tr:hover > td { background: #f9f9f9; }
+    tbody tr.is-detail-open > td,
+    tbody tr.is-detail-open:hover > td,
+    tbody tr.rt-detail > td {
+      background: var(--rt-detail-bg, color-mix(in srgb, var(--c-accent, #f5c542) 8%, var(--rt-bg)));
+    }
+    tbody tr.rt-detail > td { padding: 0; white-space: normal; text-align: left; }   // td is nowrap by default
+    .rt-detail-body { padding: 14px 16px; animation: rt-detail-in .2s ease-out; }
+
+    @keyframes rt-detail-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
     tbody tr.selected > td { box-shadow: inset 0 0 0 9999px rgba(0, 0, 0, 0.05); }
     td[style*="sticky"], th[style*="sticky"] { background: var(--rt-bg); }
     th[style*="sticky"] { z-index: 3; }
+    // beats sibling th, pinned th and .rt-progress
+    th.ms-open { z-index: 999 !important; }
 
     // .min-width { width: 1px !important; white-space: nowrap; }
 
@@ -2400,6 +2661,16 @@ $bd: 1px solid var(--border-table);
     .minWidth {
       width: 1px !important;
       white-space: nowrap !important;
+    }
+
+    td.rt-resized,
+    td.rt-ellipsis:not(.min-width) {
+      > *, > * > * {                 // wrapper + its lines (email / phone)
+        min-width: 0 !important;     // beats td.min-width > * { min-width: max-content }
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
     }
 
     td.isLineClamp {
@@ -2544,13 +2815,14 @@ $bd: 1px solid var(--border-table);
     font-family: remixicon;
     font-size: 14px;
     line-height: 4px;
-    opacity: 0.125;
+    // opacity: 0.125;
+    opacity: 0.225;
   }
   &::before { content: '\ea55'; bottom: 50%; margin-bottom: 1px; }
   &::after  { content: '\ea4f'; top: 50%;    margin-top: 1px; }
 
   &[data-dir='asc']::before,
-  &[data-dir='desc']::after { opacity: 0.6; }
+  &[data-dir='desc']::after { opacity: 0.8; color:var(--color-primary) }
 }   // ← this one was missing
 
     // mode "css": two triangles, no font and no global-CSS interference
@@ -2680,7 +2952,9 @@ $bd: 1px solid var(--border-table);
     display: inline-flex;
     align-items: center;
     cursor: pointer;
+    color: var(--color-primary, var(--color-w-b-2))
   }
+  // .multi-sort-wrapper { display: inline-flex; align-items: center; margin-left: 6px; vertical-align: middle; cursor: pointer; }
 
   .rt-ms-in  { animation: rt-ms-in  300ms ease-out both !important; }
   .rt-ms-out { animation: rt-ms-out 150ms ease-in  both !important; }
@@ -2700,6 +2974,7 @@ $bd: 1px solid var(--border-table);
     .rt-ms-enter-active, .rt-ms-leave-active { transition-duration: 1ms; }
   }
   .multi-sort-anchor { position: relative; display: inline-block; vertical-align: middle; }
+  
   .popover-multi-sort-contain {
     position: absolute;
     top: 0;                    // right-start: top edge aligned with the trigger
@@ -2708,7 +2983,7 @@ $bd: 1px solid var(--border-table);
     margin-left: 8px;
     // keep the rest: z-index, padding, background, radius, shadow, .sort-detail
 
-    z-index: 99999;
+    z-index: 100000 !important;
     display: grid;
     gap: 6px !important;
     min-width: 120px !important;
@@ -2719,8 +2994,17 @@ $bd: 1px solid var(--border-table);
     box-shadow: rgba(100, 100, 111, 0.2) 0 7px 29px 0;
     .sort-detail {
       position: relative;
-      padding-right: 12px;
+      // padding-right: 12px;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 2px 10px;
+      border-radius: var(--rounded-s,6px);
+      cursor: pointer;
+      outline: none;
+      transition: background-color .15s;
 
       // .icon-order {
       //   position: absolute;
@@ -2740,6 +3024,8 @@ $bd: 1px solid var(--border-table);
       //   }
       //   &::after { content: "\ea4f"; top: 50%; margin-top: 1px; }
       //   &::before { content: "\ea55"; bottom: 50%; margin-bottom: 1px; }
+      //   &[data-dir='asc']::before,
+      //   &[data-dir='desc']::after { opacity: 0.8; color:var(--color-primary) }
       // }
 
       .icon-order {
@@ -2762,11 +3048,45 @@ $bd: 1px solid var(--border-table);
         &::before { content: "\ea55"; }   // up
         &::after  { content: "\ea4f"; }   // down
       }
-      
+      &:hover,
+      &:focus-visible { background: var(--color-dark-primary-hover, rgb(128 128 128 / .15)); }
+      &.active { color: var(--color-primary,var(--c-accent)); }
       &.icon-ordering-asc .icon-order::before,
-      &.icon-ordering-desc .icon-order::after { opacity: 0.6; }
+      &.icon-ordering-desc .icon-order::after { opacity: 0.8;color:var(--color-primary) }
+      .title { flex: 1; white-space: nowrap; }
     }
   }
+
+  th:last-child .popover-multi-sort-contain {
+    left: auto;
+    right: 100% !important;
+    margin: 0 8px 0 0;
+    transform-origin: right top;
+  }
+
+
+  
+  // .popover-multi-sort-contain {
+  //   display: grid; gap: 2px; font-size: 13px; font-weight: 700; user-select: none;
+
+  //   .sort-detail {
+  //     display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  //     padding: 6px 8px; border-radius: 6px; cursor: pointer;
+  //     &:hover { background: var(--color-dark-primary-hover, rgb(128 128 128 / .15)); }
+
+  //     .title { flex: 1; white-space: nowrap; }
+
+  //     .icon-order {
+  //       display: flex; flex-direction: column; align-items: center; flex: none; width: 12px;
+  //       &::before, &::after { height: 7px; font-family: remixicon; font-size: 14px; line-height: 7px; opacity: .2; }
+  //       &::before { content: "\ea55"; }   // up
+  //       &::after  { content: "\ea4f"; }   // down
+  //     }
+
+  //     &.icon-ordering-asc  .icon-order::before,
+  //     &.icon-ordering-desc .icon-order::after { opacity: .9; }
+  //   }
+  // }
 // ── skeleton ──
   // .rt-skel { // old
   //   display: block;
@@ -2807,19 +3127,19 @@ $bd: 1px solid var(--border-table);
   }
 }
 
-.r-content .rt-wrapper,
-.r-modal .rt-wrapper {
+.r-content .rty-tbl-wrapper,
+.r-modal .rty-tbl-wrapper {
   --rt-bg: var(--bg-wrapper);
   --rt-page: var(--bg-content);
 }
 
-.r-content .rt-wrapper .rt-container {
+.r-content .rty-tbl-wrapper .rt-container {
   padding: 12px 8px 10px 14px;
 
   &.has-border { background: transparent; }
 }
 
-.dark .rt-wrapper {
+.dark .rty-tbl-wrapper {
   .rt-table tbody tr:hover > td { background: #292929; }
   .rt-expand { color: #dee2e6; }
   .popover-multi-sort-contain { box-shadow: rgba(0, 0, 0, 0.5) 0 7px 29px 0; }
@@ -2912,4 +3232,86 @@ $bd: 1px solid var(--border-table);
     border-color: var(--c-accent);
   }
 }
+
+.rty-tbl-wrapper {
+  .rty-modal .rm-body{
+    padding: 0 !important;
+  }
+}
+</style>
+<!-- <style lang="scss">
+.popover-multi-sort-contain {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  user-select: none;
+
+  .sort-detail {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    outline: none;
+    transition: background-color .15s;
+
+    &:hover,
+    &:focus-visible { background: var(--color-dark-primary-hover, rgb(128 128 128 / .15)); }
+    &.active { color: var(--color-primary,var(--c-accent)); }
+
+    .title { flex: 1; white-space: nowrap; }
+  }
+
+  // sortIcon === 'remix'
+  .icon-order {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: none;
+    width: 12px;
+
+    i {
+      display: block;
+      height: 7px;
+      margin: 0;
+      padding: 0;
+      font-size: 14px;
+      line-height: 7px !important;   // beats a global `i { line-height }`
+      opacity: .2;
+    }
+    &[data-dir="asc"]  i:first-child,
+    &[data-dir="desc"] i:last-child { opacity: .9; }
+  }
+}
+
+// sortIcon === 'css'
+.rty-sort-icon {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 14px;
+
+  &::before,
+  &::after {
+    position: absolute;
+    left: 0;
+    font-family: remixicon;
+    font-size: 14px;
+    line-height: 4px;
+    opacity: .125;
+  }
+  &::before { content: "\ea55"; bottom: 50%; margin-bottom: 1px; }   // up
+  &::after  { content: "\ea4f"; top: 50%;    margin-top: 1px; }      // down
+
+  &[data-dir="asc"]::before,
+  &[data-dir="desc"]::after { opacity: .9; }
+}
+</style> -->
+
+<style lang="scss">
+.rmodal-content .rm-body.rt-modal-body { padding: 0; }
 </style>

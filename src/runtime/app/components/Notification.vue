@@ -311,8 +311,8 @@ const slideoverUi = computed(() => {
     header: 'ui_header',
     body: 'ui_body',
     overlay: 'ui_overlay',
-    // content: 'ui_content border-0 ring-0 outline-none shadow-none w-full max-w-[340px] max-[590px]:max-w-full',
-    content: 'ui_content',
+    // content: 'rty-notification border-0 ring-0 outline-none shadow-none w-full max-w-[340px] max-[590px]:max-w-full',
+    content: 'rty-notification',
     base: 'ui_base',
     default: 'ui_default',
     container: 'ui_container',
@@ -1108,12 +1108,17 @@ $mobile: 768px;
   border: none;
 }
 
-.ui_content {
+.rty-notification {
   border: none !important;
   border-width: 0 !important;
   outline: none !important;
-  box-shadow: none !important;
+  // box-shadow: none !important;
   background-color: var(--bg-content) !important;
+  box-shadow: -4px 0 12px rgba(0, 0, 0, 0.02);
+  // box-shadow:
+  // -4px 0 4px rgb(0 0 0 / 0.06),
+  // -10px 0 10px rgb(0 0 0 / 0.05),
+  // -8px 2px 8px rgb(0 0 0 / 0.06);
 }
 
 .nav-width-noti {

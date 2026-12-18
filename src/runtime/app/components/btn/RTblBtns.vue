@@ -539,12 +539,15 @@ function getCurrentTop(child) {
   }
 
   &.more {
-    border: 1px solid var(--color-w-b-3);
-    color: var(--color-w-b-3);
+    // border: 1px solid var(--color-w-b-3);
+    // color: var(--color-w-b-3);
+    border: 1px solid var(--color-primary,var(--r-c-gray));
+    color: var(--color-primary,var(--r-c-gray));
 
     &:hover {
       background: var(--color-w-b-3);
       color: #fff;
+      border: 0 !important;
     }
   }
 

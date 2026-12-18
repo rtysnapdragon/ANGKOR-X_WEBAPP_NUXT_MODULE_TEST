@@ -1,10 +1,8 @@
 <template>
   <div>
-    <!-- isPopper: lightweight hover tooltip (own wrapper + Popper.js). Its arrow is the same SVG + styling as UPopover's. -->
     <div v-if="isPopper" ref="trigger" class="rt-popper-wrapper" @mouseenter="onMouseEnter" @mouseleave="onMouseLeave">
       <slot :open="open"> Hover </slot>
       <Teleport :to="teleportTo">
-        <!-- :css="false" → Vue only waits for done(); the fade is driven by fade() below (Web Animations API) -->
         <Transition :css="false" appear @enter="onPopperEnter" @leave="onPopperLeave">
           <div v-if="open && hasBody && !prevent && !disabled && !isGlobal" ref="container" class="rt-popper">
             <div class="rt-tooltip-anim">
@@ -29,10 +27,7 @@
         </Transition>
       </Teleport>
     </div>
-
-    <!-- Nothing to show (or prevented / disabled): render the trigger only -->
     <slot v-else-if="muted || !hasBody" />
-
     <UPopover
       v-else
       :mode="mode"
@@ -45,18 +40,12 @@
       :content="contentProps"
       :ui="ui"
     >
-      <!--
-        UPopover makes its default slot the trigger with `as-child`, which needs exactly ONE element.
-        A single element / component (NuxtLink, button, RBtn…) is used as is, so layout is untouched;
-        plain text or several nodes get wrapped in a span.
-      -->
       <template #default>
         <slot v-if="isSingleTrigger()" />
         <span v-else class="rt-tooltip-trigger"><slot /></span>
       </template>
 
       <template #content>
-        <!-- function ref: fires when the popover content mounts → plays the fade-in on the surface (its closest .rt-tooltip-content) -->
         <div :ref="onContentMount" class="rt-tooltip-body" role="tooltip">
           <slot name="content">
             <span class="rt-tooltip-text">
@@ -78,7 +67,6 @@ import { usePopper } from '../composables/usePopper'
 
 const props = defineProps({
   text:        { type: [String, Number], default: undefined },
-  // placement: 'top' | 'right-start' | … (legacy v2 string). `side` / `align` win when given.
   placement:   { type: String, default: undefined },
   popper:      { type: Object, default: undefined },     // legacy v2 `{ placement }`
   side:        { type: String, default: undefined },     // top | right | bottom | left
@@ -118,10 +106,6 @@ const parsed = computed(() => {
 })
 
 // ═══════════ FADE (Web Animations API) ═══════════
-// Why JS and not CSS keyframes: Reka keeps the popover content off-screen with an inline `animation: none` until
-// floating-ui has positioned it, Tailwind `animate-*` classes / reduced-motion rules can override a CSS animation, and a
-// finished-before-visible animation is invisible. WAAPI runs on the element no matter what, and we start it only once
-// the content is really on screen. Opacity does the work; the short drift always starts on the TRIGGER side.
 const ENTER_MS = 200
 const LEAVE_MS = 140
 const EASE_OUT = 'cubic-bezier(0.16, 1, 0.3, 1)'
@@ -158,8 +142,6 @@ const contentProps = computed(() => ({
 const resolvedOpenDelay = computed(() => props.openDelay ?? props.delayDuration ?? 200)
 const resolvedCloseDelay = computed(() => props.closeDelay ?? 300)
 
-// A plain text tooltip must not catch the pointer (and is hidden on touch screens);
-// a custom #content slot or click mode is a real popover and stays interactive.
 const isStatic = computed(() => props.mode === 'hover' && !slots.content)
 
 const ui = computed(() => ({
@@ -169,8 +151,6 @@ const ui = computed(() => ({
   arrow: 'rt-tooltip-arrow',
 }))
 
-// Enter: hide the surface immediately (no flash), wait until Reka has positioned it, then fade in.
-// Leave stays CSS (`data-state="closed"`): Reka's Presence only delays unmount while a CSS animation is running.
 const played = new WeakSet() // the content element is re-created on every open; a function ref fires on every re-render
 
 function onContentMount(body) {
@@ -225,8 +205,6 @@ watch([container, popperPlacement], ([el, value]) => {
   if (el) popperInstance.value?.setOptions({ placement: value })
 }, { flush: 'post' })
 
-// The animation runs on .rt-tooltip-anim (child of .rt-popper) so it never fights the inline `transform: translate()`
-// Popper.js uses to position .rt-popper. The drift follows the REAL placement (Popper flips near screen edges).
 function runPopper(el, dir, done) {
   const anim = fade(el.firstElementChild, dir, (el.dataset.popperPlacement || popperPlacement.value).split('-')[0])
   if (!anim) return done()
@@ -264,14 +242,7 @@ onBeforeUnmount(() => {
   clearTimeout(closeTimeout)
 })
 </script>
-
-<!--
-  GLOBAL (non-scoped), namespaced .rt-*: UPopover portals its content to <body> (and the isPopper branch
-  teleports too), so scoped CSS / ::v-deep can't reach either. No !important except where UPopover's own
-  arrow classes must be beaten — Tailwind 4 utilities live in @layer and unlayered CSS wins.
--->
 <style lang="scss">
-// One surface for both branches (UPopover content + isPopper body)
 @mixin rt-surface {
   color: var(--c-text);
   background: var(--bg-content) !important;
@@ -291,9 +262,6 @@ onBeforeUnmount(() => {
 }
 
 // ═══════════ UPopover branch ═══════════
-// ENTER is driven by fade() in the script (it adds data-rt-enter while waiting for Reka to position the content).
-// LEAVE is CSS because Reka's Presence keeps the element mounted only while a CSS animation runs:
-//   --_x / --_y = how far it drifts back toward the trigger (half of the enter drift).
 .rt-tooltip-content {
   @include rt-surface;
   z-index: 5555555;
@@ -312,7 +280,6 @@ onBeforeUnmount(() => {
 
   &[data-state='closed'] { animation: rt-tooltip-out 140ms ease-in both; }
 
-  // plain text tooltip: never intercept the pointer, hide on touch screens
   &--static {
     pointer-events: none;
 
@@ -337,9 +304,6 @@ onBeforeUnmount(() => {
   to   { opacity: 0; }
 }
 
-// Arrow — the SAME element/class on both branches: UPopover renders it through `ui.arrow`,
-// the isPopper branch renders the identical <svg>. Fill only, NO border: the triangle is painted over the
-// panel's 1px border where they meet (it starts at the padding edge), so the arrow flows out of the surface seamlessly.
 .rt-tooltip-arrow {
   fill: var(--bg-content, var(--ui-bg, #fff)) !important;
   stroke: none !important;
@@ -388,7 +352,6 @@ onBeforeUnmount(() => {
   }
 }
 
-// animated box (fade() targets it); positioned so the arrow's containing block is stable while it animates
 .rt-tooltip-anim {
   position: relative;
   will-change: opacity, transform;
@@ -402,9 +365,6 @@ onBeforeUnmount(() => {
   overflow: visible;
 }
 
-// Popper.js writes `left:0` + `transform: translate(x, 0)` (cross axis) on [data-popper-arrow] and sets
-// data-popper-placement on .rt-popper, so: CSS owns the main-axis offset + rotation, Popper owns the sliding.
-// The arrow sits 1px INSIDE the body edge (-4px, not -5px) and above it, covering the border where they meet.
 .rt-popper-arrow {
   position: absolute;
   z-index: 1;

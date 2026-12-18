@@ -1,19 +1,20 @@
-export default async (
-  url = "",
-  field = "",
-  value = "",
-  options = {}
-) => {
+export default async (url = "", field = "", value = "", options = {}) => {
   try {
-    if (!url || !field || !value) return false;
+    const v = typeof value === "string" ? value.trim() : value;
+
+    if (!v) return true; // blank: nothing to check, the required rule reports it
+    // edit mode: the value equals the saved one → it can't clash with itself
+    if (options.ignore != null && String(v) === String(options.ignore).trim()) return true;
+
+    if (!url || !field) {
+      console.error("[checkUnique] missing url/field", { url, field });
+      return false;
+    }
 
     const { data, error } = await useHttp(url, {
       method: options.method ?? "POST",
       isGlobal: true,
-      data: {
-        [field]: value,
-        ...options.data,
-      },
+      data: { [field]: v, ...options.data },
     });
 
     if (error?.value) return false;

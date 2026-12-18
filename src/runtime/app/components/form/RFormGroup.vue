@@ -11,7 +11,7 @@
     :help="help"
     :eager-validation="eagerValidation"
     :orientation="orientation"
-    class="form-field"
+    class="rformgroup"
   >
     <template
       #label="{ error, label, name, hint, description, help }"
@@ -67,7 +67,6 @@
 </template>
 
 <script setup>
-// import OCTooltip from "../OCTooltip.vue";
 
 const props = defineProps([
   "label",
@@ -103,10 +102,10 @@ const ui = computed(() => {
       xl: "text-base",
     },
     container: "mt-1 no-relative",
-    description: "text-gray-500 dark:text-gray-400",
-    hint: "text-gray-500 dark:text-gray-400",
-    help: "mt-2 text-gray-500 dark:text-gray-400",
-    error: "rformgroup__error mt-0 !text-xs text-red-500 dark:text-red-400",
+    description: "text-gray-500 dark:text-gray-400 text-[10px]",
+    hint: "text-gray-500 dark:text-gray-400 text-[10px]",
+    help: "mt-2 text-gray-500 dark:text-gray-400 text-[10px]",
+    error: "rformgroup__error mt-0 !text-xs text-red-500 dark:text-red-400 text-[10px]",
     default: {
       size: "sm",
     },
@@ -151,7 +150,16 @@ const orientation = computed(() => props.orientation);
   position: unset !important;
 }
 
-.form-field label{
+.rformgroup label{
   font-family: var(--font-400) !important;
+}
+.rformgroup{
+  &__error{
+    font-size: 10px;
+  }
+}
+
+.rformgroup__error{
+  color: var(--r-c-red) !important;
 }
 </style>

@@ -2,7 +2,7 @@
   <Teleport to="body">
     <!-- `fade` mode: .fade-enter-active / .fade-leave-active run keyframes on the root and on the card.
          Explicit durations so Vue never ends the transition early on a child's animationend. -->
-    <Transition name="fade" :duration="{ enter: 340, leave: 220 }">
+    <Transition name="r-confirm-fade" :duration="{ enter: 340, leave: 220 }">
       <div
         v-if="!!confirmStore.data"
         class="r-confirm"
@@ -681,26 +681,19 @@ $ease-in: cubic-bezier(0.4, 0, 1, 1);
   // ── fade mode ───────────────────────────────────────────────
   // Classes land on this root element. The root fades (overlay + card together) and the card
   // comes forward from the back (scale up) on top, so the card lands a beat after the backdrop.
-  &.fade-enter-active {
-    animation: s_wrapper 0.3s ease-out both;
-
-    .r-confirm__card {
-      animation: s_confirm 0.34s $ease-out both;
-    }
+  &.r-confirm-fade-enter-active {
+    // .r-confirm__overlay { animation: s_fade 0.3s ease-out both; }
+    .r-confirm__card { animation: s_confirm 0.34s $ease-out both; }
   }
 
-  &.fade-leave-active {
-    animation: h_wrapper 0.2s ease-in both;
-
-    .r-confirm__card {
-      animation: h_confirm 0.2s $ease-in both;
-    }
+  &.r-confirm-fade-leave-active {
+    // .r-confirm__overlay { animation: h_fade 0.2s ease-in both; }
+    .r-confirm__card { animation: h_confirm 0.2s $ease-in both; }
   }
 }
-
-@keyframes s_wrapper { from { opacity: 0; } to { opacity: 1; } }
+@keyframes s_fade { from { opacity: 0; } }
+@keyframes h_fade { to { opacity: 0; } }
 @keyframes s_confirm { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
-@keyframes h_wrapper { from { opacity: 1; } to { opacity: 0; } }
 @keyframes h_confirm { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.94); } }
 </style>
 

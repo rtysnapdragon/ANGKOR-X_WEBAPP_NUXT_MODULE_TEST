@@ -68,7 +68,7 @@ const apiLoading = ref(false)
 const apiRows = ref([])                           // mirror of fetched rows, for selection logic
 
 const apiConfig = computed(() => ({
-  url: '/categories/tree',
+  url: 'api/v1/categories/tree',
   method: 'POST',
   filter: apiFilter,       // sent as `data`; `Search` is injected by the table
   where: 'Data',           // optional: data.value['Data']; omit if the array is the response itself
@@ -109,7 +109,6 @@ const onColClick = (e, rowData, tr, title) => console.log('col', title, rowData.
 
         <template #select="{ rowData }">
           <RCheckbox
-            size="sm"
             :model-value="localSel.stateOf(rowData.Id)"
             @update:model-value="(on) => localSel.toggle(rowData.Id, on === true)"
           />
@@ -121,7 +120,7 @@ const onColClick = (e, rowData, tr, title) => console.log('col', title, rowData.
 
         <!-- Auto-appended "Action" column when this slot exists -->
         <template #actions="{ rowData }">
-          <RBtn type="edit" size="s" @click="console.log('edit', rowData.Id)" />
+          <RBtn type="edit" :label="$t('edit')" @click="console.log('edit', rowData.Id)" />
         </template>
       </RTableTankTree>
     </section>

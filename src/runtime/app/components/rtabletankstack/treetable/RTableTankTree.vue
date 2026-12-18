@@ -102,6 +102,7 @@ const options = computed(() => ({
     hideColumnHeader: false,
     scrollY: 400,
     responsive: false,
+    defaultExpanded: false,   // false (collapsed) | true (all open) | ['id1', 'id2'] (only these open)
     ...props.options
 }))
 
@@ -125,7 +126,14 @@ const noData = ref(false)
 const loadingLocal = ref(false)
 const waitTreeTableInit = ref(false)
 const keySearch = ref()
-const expanded = ref(true) // true = all expanded (initialState: 'expanded')
+// const expanded = ref(true) // true = all expanded (initialState: 'expanded')
+const initialExpanded = () => {
+    const d = options.value.defaultExpanded
+    if (d === true) return true
+    if (Array.isArray(d)) return Object.fromEntries(d.map((id) => [String(id), true]))
+    return {}
+}
+const expanded = ref(initialExpanded())
 
 // ---------- Flat list -> tree ({ data, children }) ----------
 const treeData = computed(() => {
@@ -329,11 +337,14 @@ watch(localData, (n) => {
 
 let firstData = true
 watch(resultData, async (n) => {
+    let firstData = true   // declare once, above the watcher
     detailOpen.value = new Set()
     if (isNotEmpty(n)) {
         noData.value = false
         // expanded.value = true
-        if (firstData) { expanded.value = true; firstData = false }   // only once
+        // if (firstData) { expanded.value = true; firstData = false }   // only once
+        // inside the watcher, in the isNotEmpty(n) branch:
+        if (firstData) { expanded.value = initialExpanded(); firstData = false }
         await nextTick()
         calcHeight()
         recalc()
@@ -353,8 +364,8 @@ watch(searching, (n) => {
         resultData.value = isNotEmpty(n)
             ? searchData(n.toLowerCase(), dataTemp.value, keySearch.value ?? keySearch.value)
             : dataTemp.value
+        expanded.value = isNotEmpty(n) ? true : initialExpanded()   // new
         loading.value = false
-        expanded.value = true            // new
     }, 100)
 })
 
