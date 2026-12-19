@@ -4,7 +4,6 @@ import { useI18n } from 'vue-i18n'
 import {
   extOf,
   formatBytes,
-  formatDate,
   isExplorerDocument,
   isExplorerImage,
   kindOfExplorerFile,
@@ -1822,7 +1821,7 @@ watch(customFields, saveCustomFields, { deep: true })
                 >
                   <span class="rfm__folder-icon"><UIcon name="i-lucide-folder" /></span>
                   <span class="rfm__folder-name">{{ folder.Name }}</span>
-                  <span class="rfm__folder-meta">{{ folder.Description || formatDate(folder.CreatedAt) }}</span>
+                  <span class="rfm__folder-meta">{{ folder.Description || formatDateDiff(folder.CreatedAt) }}</span>
                   <span
                     class="rfm__folder-actions"
                     @click.stop
@@ -1988,7 +1987,7 @@ watch(customFields, saveCustomFields, { deep: true })
                   <span class="rfm__row-name"><UIcon :name="fileIcon(file)" /><span :title="file.Name">{{ file.Name }}</span></span>
                   <span>{{ typeLabel(file) }}</span>
                   <span>{{ formatBytes(file.FileSize) }}</span>
-                  <span>{{ formatDate(file.UpdatedAt || file.CreatedAt) }}</span>
+                  <span>{{ formatDateDiff(file.UpdatedAt || file.CreatedAt) }}</span>
                   <span
                     class="rfm__row-actions"
                     @click.stop
@@ -2034,8 +2033,8 @@ watch(customFields, saveCustomFields, { deep: true })
             <div class="rfm__details-grid">
               <span>{{ tr('rfm_id', 'ID') }}</span><strong>{{ selectedFolder.Id }}</strong>
               <span>{{ tr('rfm_number_of_assets', 'Number of assets') }}</span><strong>{{ folderFileCount }}</strong>
-              <span>{{ tr('rfm_created', 'Created') }}</span><strong>{{ formatDate(selectedFolder.CreatedAt) || '—' }}</strong>
-              <span>{{ tr('rfm_modified', 'Modified') }}</span><strong>{{ formatDate(selectedFolder.UpdatedAt) || '—' }}</strong>
+              <span>{{ tr('rfm_created', 'Created') }}</span><strong>{{ formatDateDiff(selectedFolder.CreatedAt) || '—' }}</strong>
+              <span>{{ tr('rfm_modified', 'Modified') }}</span><strong>{{ formatDateDiff(selectedFolder.UpdatedAt) || '—' }}</strong>
               <span>{{ tr('rfm_path', 'Path') }}</span><strong>{{ selectedFolder.Path || '—' }}</strong>
             </div>
             <section class="rfm__detail-section">
@@ -2060,7 +2059,7 @@ watch(customFields, saveCustomFields, { deep: true })
                 >
                   <UIcon :name="fileIcon(file)" />
                   <span :title="file.Name">{{ file.Name }}</span>
-                  <small>{{ formatDate(file.UpdatedAt || file.CreatedAt) }}</small>
+                  <small>{{ formatDateDiff(file.UpdatedAt || file.CreatedAt) }}</small>
                 </button>
                 <span
                   v-if="!folderRecentFiles.length"
@@ -2152,8 +2151,8 @@ watch(customFields, saveCustomFields, { deep: true })
               <section class="rfm__detail-section">
                 <h4>{{ tr('rfm_attributes', 'Attributes') }}</h4>
                 <div class="rfm__details-grid">
-                  <span>{{ tr('rfm_upload_date', 'Upload date') }}</span><strong>{{ formatDate(primaryFile.CreatedAt) || '—' }}</strong>
-                  <span>{{ tr('rfm_modification_date', 'Modification date') }}</span><strong>{{ formatDate(primaryFile.UpdatedAt) || '—' }}</strong>
+                  <span>{{ tr('rfm_upload_date', 'Upload date') }}</span><strong>{{ formatDateDiff(primaryFile.CreatedAt) || '—' }}</strong>
+                  <span>{{ tr('rfm_modification_date', 'Modification date') }}</span><strong>{{ formatDateDiff(primaryFile.UpdatedAt) || '—' }}</strong>
                   <span>{{ tr('rfm_file_size', 'File size') }}</span><strong>{{ formatBytes(primaryFile.FileSize) || '—' }}</strong>
                   <span>{{ tr('rfm_width', 'Width') }}</span><strong>{{ activeMeta?.width ? `${activeMeta.width} px` : '—' }}</strong>
                   <span>{{ tr('rfm_height', 'Height') }}</span><strong>{{ activeMeta?.height ? `${activeMeta.height} px` : '—' }}</strong>
@@ -2233,7 +2232,7 @@ watch(customFields, saveCustomFields, { deep: true })
                 <div class="rfm__version">
                   <div>
                     <strong>{{ tr('rfm_current_version', 'Current version') }}</strong>
-                    <small>{{ formatDate(primaryFile.UpdatedAt || primaryFile.CreatedAt) }}</small>
+                    <small>{{ formatDateDiff(primaryFile.UpdatedAt || primaryFile.CreatedAt) }}</small>
                   </div>
                   <span>{{ formatBytes(primaryFile.FileSize) }}</span>
                 </div>
@@ -2438,8 +2437,8 @@ watch(customFields, saveCustomFields, { deep: true })
               <section class="rfm__detail-section">
                 <h4>{{ tr('rfm_attributes', 'Attributes') }}</h4>
                 <div class="rfm__details-grid">
-                  <span>{{ tr('rfm_upload_date', 'Upload date') }}</span><strong>{{ formatDate(primaryFile.CreatedAt) || '—' }}</strong>
-                  <span>{{ tr('rfm_modification_date', 'Modification date') }}</span><strong>{{ formatDate(primaryFile.UpdatedAt) || '—' }}</strong>
+                  <span>{{ tr('rfm_upload_date', 'Upload date') }}</span><strong>{{ formatDateDiff(primaryFile.CreatedAt) || '—' }}</strong>
+                  <span>{{ tr('rfm_modification_date', 'Modification date') }}</span><strong>{{ formatDateDiff(primaryFile.UpdatedAt) || '—' }}</strong>
                   <span>{{ tr('rfm_file_size', 'File size') }}</span><strong>{{ formatBytes(primaryFile.FileSize) || '—' }}</strong>
                   <span>{{ tr('rfm_width', 'Width') }}</span><strong>{{ activeMeta?.width ? `${activeMeta.width} px` : '—' }}</strong>
                   <span>{{ tr('rfm_height', 'Height') }}</span><strong>{{ activeMeta?.height ? `${activeMeta.height} px` : '—' }}</strong>
@@ -2523,7 +2522,7 @@ watch(customFields, saveCustomFields, { deep: true })
                 <div class="rfm__version">
                   <div>
                     <strong>{{ tr('rfm_current_version', 'Current version') }}</strong>
-                    <small>{{ formatDate(primaryFile.UpdatedAt || primaryFile.CreatedAt) }}</small>
+                    <small>{{ formatDateDiff(primaryFile.UpdatedAt || primaryFile.CreatedAt) }}</small>
                   </div>
                   <span>{{ formatBytes(primaryFile.FileSize) }}</span>
                 </div>

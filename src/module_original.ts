@@ -21,7 +21,7 @@ const { copySync } = pkg;
 import copyJsonFile from "./utils/copyJsonFile.js";
 import getPages from "./utils/getPages.js";
 import createTsConfigFile from "./utils/createTsConfigFile.js";
-import getComponentPaths from './utils/getComponentPaths.js'
+import getComponentPaths from './utils/getComponentPaths_v1.js'
 // import { runtimeDir } from "@nuxt/ui/unplugin";
 export interface ModuleOptions {}
 
@@ -92,22 +92,11 @@ export default defineNuxtModule<ModuleOptions>({
     nuxt.options.css.push(
       resolve(runtimeAppDir, "assets", "styles", "date.scss")
     ); 
-    nuxt.options.serverHandlers.push({
-      route: '/api/completion',
-      handler: resolve(runtimeServerDir, 'api/completion.post.js')
-    });
-
     nuxt.options.nitro.publicAssets ||= []
     nuxt.options.nitro.publicAssets.push({
       dir: resolve('./', 'public'),
       baseURL: '/',
     })
-
-    nuxt.options.runtimeConfig.anthropicApiKey = options.anthropicApiKey
-    //  nuxt.options.serverHandlers.push({
-    //   route: "/api/completion",
-    //   handler: resolver.resolve("./runtime/server/api/completion.post")
-    // });
 
     const componentPaths = getComponentPaths(
       resolver.resolve('./runtime/app/components'),
@@ -208,14 +197,6 @@ export default defineNuxtModule<ModuleOptions>({
       resolver.resolve('./runtime/server/utils'),
     ])
     
-    addServerHandler({
-      route: '/api/completion',
-      method: 'post',
-      handler: resolver.resolve(
-        './runtime/server/api/completion.post',
-      ),
-    })
-
     // add middleware
     const middlewareDir = resolve(runtimeAppDir, "middlewares");
     if (fs.existsSync(middlewareDir)) {

@@ -76,18 +76,6 @@ export function formatBytes(bytes) {
   return `${size >= 10 ? Math.round(size) : size.toFixed(1)} ${units[unit]}`
 }
 
-export function formatDate(value) {
-  if (!value) return ''
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return ''
-  try {
-    return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(date)
-  }
-  catch {
-    return date.toLocaleDateString()
-  }
-}
-
 function messageOf(error) {
   if (!error) return ''
   if (typeof error === 'string') return error

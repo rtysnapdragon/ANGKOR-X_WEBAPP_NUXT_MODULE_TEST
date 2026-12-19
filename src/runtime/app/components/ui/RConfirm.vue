@@ -682,12 +682,12 @@ $ease-in: cubic-bezier(0.4, 0, 1, 1);
   // Classes land on this root element. The root fades (overlay + card together) and the card
   // comes forward from the back (scale up) on top, so the card lands a beat after the backdrop.
   &.r-confirm-fade-enter-active {
-    // .r-confirm__overlay { animation: s_fade 0.3s ease-out both; }
+    .r-confirm__overlay { animation: s_fade 0.3s ease-out both; }
     .r-confirm__card { animation: s_confirm 0.34s $ease-out both; }
   }
 
   &.r-confirm-fade-leave-active {
-    // .r-confirm__overlay { animation: h_fade 0.2s ease-in both; }
+    .r-confirm__overlay { animation: h_fade 0.2s ease-in both; }
     .r-confirm__card { animation: h_confirm 0.2s $ease-in both; }
   }
 }

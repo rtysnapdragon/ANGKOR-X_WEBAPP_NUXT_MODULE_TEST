@@ -270,7 +270,7 @@ function onMouseLeave() {
   z-index: 9999 !important;
 }
 
-::v-deep .truncate.relative {
+:v-deep .truncate.relative {
   overflow: unset;
   text-overflow: unset;
   white-space: unset;

@@ -2,9 +2,9 @@
   Requires <UApp> in app.vue (toasts). Adjust the two import paths if your utils live elsewhere.
   Wrapped in <ClientOnly>: dates are timezone-dependent, so this avoids hydration mismatches. -->
 <script setup>
-// import formatDateDiff, { DATE_FORMATS } from '~/utils/formatDateDiff'
-// import { DATE_FORMATS as RDATE_FORMATS } from '~/utils/rdate'
-import formatDateDiff, { DATE_FORMATS } from '../../utils/formatDateDiff'
+// import formatDateDiff, { DATE_FORMAT } from '~/utils/formatDateDiff'
+// import { DATE_FORMAT as RDATE_FORMATS } from '~/utils/rdate'
+import formatDateDiff, { DATE_FORMAT } from '../../utils/formatDateDiff'
 import { DATE_FORMATS as RDATE_FORMATS } from '../../utils/rdate'
 useHead({ title: 'formatDateDiff demo' })
 
@@ -29,7 +29,7 @@ const lang = ref('auto')
 const fallback = ref('-')
 const pattern = ref('dddd dd-mmm-yyyy hh:mm a')
 
-const shapeItems = [...new Set([...Object.keys(DATE_FORMATS), ...Object.keys(RDATE_FORMATS)])]
+const shapeItems = [...new Set([...Object.keys(DATE_FORMAT), ...Object.keys(RDATE_FORMATS)])]
 const langItems = [
   { label: 'Auto (project language)', value: 'auto' },
   { label: 'English', value: 'en' },
@@ -291,7 +291,7 @@ const columns = [
               </tr>
             </thead>
             <tbody>
-              <tr v-for="key in Object.keys(DATE_FORMATS)" :key="key" :class="cls.tr">
+              <tr v-for="key in Object.keys(DATE_FORMAT)" :key="key" :class="cls.tr">
                 <td :class="cls.td"><code :class="cls.code">formatDateDiff(CreatedAt, '{{ key }}')</code></td>
                 <td v-for="l in LANGS" :key="l" :class="cls.td">{{ out(sample.CreatedAt, key, l) }}</td>
               </tr>
@@ -333,7 +333,7 @@ const columns = [
           <h2 class="font-semibold text-highlighted">rdate format keys</h2>
         </template>
         <p class="mb-3 text-sm text-muted">
-          Any key from rdate's DATE_FORMATS works in .format() and as the format argument.
+          Any key from rdate's DATE_FORMAT works in .format() and as the format argument.
         </p>
         <div class="overflow-x-auto">
           <table class="w-full text-sm">

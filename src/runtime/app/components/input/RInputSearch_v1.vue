@@ -1,14 +1,17 @@
 <template>
   <div class="container-rty-input-search" :class="[props.class, props.wrapper]">
-    <RInput ref="refRInput" v-model.trim="search" icon="ri-search-2-line"
+    <RInput ref="refOCInput" v-model.trim="search" icon="ri-search-2-line"
       :placeholder="placeholder ? placeholder : $t('search')" :autofocus="props.autofocus" autocomplete="off"
       :ui="{ base: 'input-search ps-9 pe-9' }" @input="onSearch">
       <template #trailing>
-        <UButton v-show="isNotEmpty(search)" color="gray" variant="link" icon="ri-close-circle-line" :padded="false"
+        <!-- <UButton v-show="isNotEmpty(search)" color="gray" variant="link" icon="ri-close-circle-line" :padded="false"
           @click="onCancel" class="text-lg" :ui="{
             icon: { base: 'flex justify-center items-center text-[14px]' },
             inline: 'hover:no-underline',
-          }" />
+          }" /> -->
+          <span v-show="isNotEmpty(search)" @click="onCancel" class="clear-icon text-lg cursor-pointer" >
+            <i class="ri-close-circle-line"></i>
+          </span>
       </template>
     </RInput>
   </div>
@@ -18,7 +21,7 @@ const search = defineModel();
 const emit = defineEmits(["onInput", "onCancel"]);
 const props = defineProps(["autofocus", "class", "wrapper","placeholder"]);
 const placeholder = computed(()=> props.placeholder ?? false)
-const refRInput = ref();
+const refOCInput = ref();
 const tempSearch = ref()
 
 let timeout;
@@ -46,7 +49,7 @@ function remoteData(s = "") {
 }
 
 function ocInput() {
-  return refRInput.value.ocInput();
+  return refOCInput.value.ocInput();
 }
 
 defineExpose({ remoteData, ocInput });
@@ -56,6 +59,15 @@ defineExpose({ remoteData, ocInput });
   position: relative;
   display: inline-flex;
   width: 250px;
+
+  .clear-icon{
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    cursor: pointer;
+    z-index: 1;
+  }
 }
 
 .input-search {
@@ -84,7 +96,7 @@ defineExpose({ remoteData, ocInput });
 }
 
 .rty-content,
-.rty-modal,.rty-notification {
+.rty-modal {
   .input-search {
     background: var(--bg-wrapper) !important;
 

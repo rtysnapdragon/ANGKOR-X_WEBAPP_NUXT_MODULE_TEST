@@ -9,12 +9,7 @@ components/REditor/REditorMedia.js          ← image/video/file nodes, drop/pas
 components/REditor/REditorFiles.js          ← file lifecycle (insert/replace/delete/track/upload)
 composables/EditorCompletionExtension.js    ← ghost-text extension (unique plugin key per editor)
 composables/EditorUseCompletion.js          ← fetch-based composable (no @ai-sdk/vue)
-server/api/completion.post.ts               ← free open-source AI route (Ollama / any OpenAI-compatible)
 ```
-
-Delete: `server/api/ai.post.ts`, `server/api/completion.post.js`, `server/api/completion.ts`
-(four files mapped to one route, and two logged the whole `runtimeConfig`).
-`@ai-sdk/vue`, `ai`, `@ai-sdk/gateway`, `@ai-sdk/google`, `@ai-sdk/anthropic` are no longer needed by the editor.
 
 ## Upload model
 
@@ -160,7 +155,6 @@ New:
 17. Dead code: `emojiOnUpdate`, `appendToBody`, unused imports.
 
 **AI completion**
-1. `useCompletion({ body: computed(...) })` — refs aren't unwrapped, so `mode`/`language` never reached the server; everything ran as "continue" (and `completion.post.ts` rejected all non-translate modes with 400).
 2. Two watchers + shared mutable `mode`/`insertState` raced.
 3. `streamText({ instructions })` — the documented option is `system`; the system prompt was effectively dropped.
 4. `google(model, { apiKey })` is not a valid signature (use `createGoogleGenerativeAI`).

@@ -11,55 +11,63 @@
   },
   "typesVersions": {
     "*": {
-      ".": [
-        "./dist/module.d.mts"
-      ]
+      ".": ["./dist/module.d.mts"]
     }
   },
-  "description": "nuxt module for webapp",
+  "description": "Nuxt module for AngkorX webapp",
   "repository": {
     "type": "git",
     "url": "https://github.com/rtysnapdragon/WEBAPP_NUXT_MODULE.git"
   },
   "license": "MIT",
   "private": false,
-  "files": [
-    "dist"
-  ],
-  "workspaces": [
-    "playground"
-  ],
+  "files": ["dist"],
+  "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": ">=24 <25"
   },
   "scripts": {
     "prepack": "nuxt-module-build build",
-    "dev": "npm run dev:prepare && nuxt dev playground && vite",
+    "dev": "pnpm dev:prepare && nuxt dev playground",
     "dev:build": "nuxt build playground",
     "dev:prepare": "nuxt-module-build build --stub && nuxt-module-build prepare && nuxt prepare playground",
-    "release": "npm run lint && npm run test && npm run prepack && changelogen --release && npm publish && git push --follow-tags",
-    "build": "vite build",
+    "release": "pnpm lint && pnpm test && pnpm prepack && changelogen --release && pnpm publish && git push --follow-tags",
+    "build": "pnpm prepack",
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest watch",
     "test:types": "vue-tsc --noEmit && cd playground && vue-tsc --noEmit",
-    "types": "./dist/types.d.ts",
     "typecheck": "vue-tsc --noEmit"
   },
+  "peerDependencies": {
+    "@nuxt/content": "^3.14.0",
+    "@nuxt/ui": "^4.8.0",
+    "@nuxtjs/i18n": "^10.0.0",
+    "@pinia/nuxt": "^1.0.0",
+    "@vueuse/nuxt": ">=14.0.0",
+    "axios": "^1.17.0",
+    "better-sqlite3": "^12.0.0",
+    "date-fns": "^4.0.0",
+    "echarts": "^6.0.0",
+    "nuxt": "^4.0.0",
+    "tailwindcss": "^4.0.0",
+    "vue": "^3.5.0",
+    "vue-router": "^4.4.0",
+    "zod": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@nuxt/content": { "optional": true },
+    "@nuxtjs/i18n": { "optional": true },
+    "better-sqlite3": { "optional": true },
+    "echarts": { "optional": true }
+  },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.15",
-    "@ai-sdk/gateway": "^4.0.16",
-    "@ai-sdk/google": "^4.0.16",
-    "@ai-sdk/vue": "^4.0.22",
     "@easylogic/colorpicker": "^1.10.11",
     "@floating-ui/dom": "^1.8.0",
     "@headlessui/vue": "^1.7.23",
-    "@intlify/unplugin-vue-i18n": "^6.0.3",
-    "@nuxt/content": "^3.14.0",
-    "@nuxt/ui": "^4.8.2",
-    "@pinia/nuxt": "^1.0.0",
     "@popperjs/core": "^2.11.8",
     "@tanstack/vue-store": "^0.11.2",
+    "@tanstack/vue-table": "^9.3.1",
     "@tiptap/core": "^3.33.1",
     "@tiptap/extension-character-count": "^3.33.1",
     "@tiptap/extension-emoji": "^3.33.1",
@@ -79,30 +87,22 @@
     "@tiptap/starter-kit": "^3.33.1",
     "@tiptap/vue-3": "^3.33.1",
     "ai": "^7.0.28",
-    "axios": "^1.17.0",
-    "better-sqlite3": "^12.10.0",
     "cropperjs": "^2.3.1",
     "defu": "^6.1.7",
     "dompurify": "^3.4.17",
-    "echarts": "^6.1.0",
     "fabric": "^7.4.0",
     "flowbite-vue": "^0.2.3",
     "fs-extra": "^11.3.5",
     "gsap": "^3.15.1",
     "katex": "^0.19.1",
-    "nuxt-swiper": "^2.0.2",
     "query-string": "^9.5.1",
     "remixicon": "^4.9.1",
     "sortablejs": "^1.15.7",
-    "sqlite3": "^6.0.1",
     "swiper": "^14.4.0",
-    "tailwindcss": "^4.3.1",
     "v-calendar": "^3.1.2",
     "vue-grid-layout-v3": "^3.1.2",
     "vue-screen-utils": "^1.0.0-beta.13",
-    "wavesurfer.js": "^8.0.3",
-    "zod": "^4.6.7",
-    "@tanstack/vue-table": "^9.3.1"
+    "wavesurfer.js": "^8.0.3"
   },
   "devDependencies": {
     "@nuxt/devtools": "^3.2.4",
@@ -112,16 +112,10 @@
     "@nuxt/module-builder": "^1.0.2",
     "@nuxt/schema": "^4.4.6",
     "@nuxt/test-utils": "^4.0.3",
-    "@nuxtjs/i18n": "^10.4.0",
-    "@nuxtjs/prismic": "^5.3.0",
-    "@prismicio/client": "^7.21.8",
-    "@tanstack/vue-table": "^9.3.1",
     "@types/node": "latest",
-    "@vueuse/nuxt": "^14.3.0",
     "changelogen": "^0.6.2",
     "eslint": "^10.3.0",
     "nuxt": "^4.4.8",
-    "nuxt-echarts": "^1.1.0",
     "sass": "^1.105.1",
     "sass-embedded": "^1.100.0",
     "typescript": "~6.0.3",
@@ -129,12 +123,10 @@
     "vue": "^3.5.34",
     "vue-tsc": "^3.2.8"
   },
-  "peerDependencies": {
-    "@tanstack/vue-table": "^9.3.1",
-    "vue": "^3.5.0"
-  },
-  "overrides": {
-    "@tiptap/core": "$@tiptap/core",
-    "@tiptap/pm": "$@tiptap/pm"
+  "pnpm": {
+    "overrides": {
+      "@tiptap/core": "$@tiptap/core",
+      "@tiptap/pm": "$@tiptap/pm"
+    }
   }
 }

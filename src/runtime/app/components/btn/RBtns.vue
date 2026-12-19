@@ -127,7 +127,7 @@ function fnClick(type, list) {
 </script>
 
 <style lang="scss" scoped>
-::v-deep .r-popup-action-btn {
+:v-deep .r-popup-action-btn {
   .z-10 {
     z-index: 100;
   }

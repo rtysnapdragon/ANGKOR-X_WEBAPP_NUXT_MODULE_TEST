@@ -224,7 +224,7 @@ const uiPagination = {
     gap: 10px;
   }
 
-  .pagination-left ::deep(button) {
+  .pagination-left :deep(button) {
     min-width: 50px !important;
   }
 

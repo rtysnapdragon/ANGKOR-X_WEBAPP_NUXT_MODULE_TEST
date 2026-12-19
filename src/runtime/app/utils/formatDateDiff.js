@@ -1,11 +1,12 @@
-// utils/formatDateDiff.js - self-contained (rdate.js untouched; only its DATE_FORMATS is read)
+// utils/formatDateDiff.js - self-contained (rdate.js untouched; only its DATE_FORMAT is read)
 import { format as fnsFormat, getISODay, getMonth, parseISO, isValid } from 'date-fns'
 import { DATE_FORMATS as RDATE_FORMATS } from './rdate'
 import { toKhmerNumber } from './formatNumber'
 import { getMonth as monthName, getDayOfWeek as dayName } from '../helpers/str'
 import helper from './helper'
+import { toChineseNumber } from './formatNumber'
 
-export const DATE_FORMATS = {
+export const DATE_FORMAT = {
   default: { date: true, time: true },
   datetime: { date: true, time: true },
   date: { date: true, time: false },
@@ -52,16 +53,16 @@ const resolveLang = (lang) => {
 // en: 0-9 (international) | km: ០-៩ | zh: 1-2 digits read positionally (十一, 二十, 五), 3+ digit-by-digit (二〇二六)
 const ZH_DIGITS = [...'〇一二三四五六七八九']
 
-export const toChineseNumber = text =>
-  String(text).replace(/\d+/g, (s, i, all) => {
-    if (s.length > 2) return [...s].map(d => ZH_DIGITS[d]).join('')
-    const n = Number(s)
-    // zero-padded time parts keep 〇 (〇五); in 月/日/年 context the pad is dropped (五月)
-    if (s.length === 2 && s[0] === '0' && !/[年月日]/.test(all[i + 2])) return '〇' + ZH_DIGITS[n]
-    if (n < 10) return ZH_DIGITS[n]
-    const [tens, ones] = [Math.floor(n / 10), n % 10]
-    return (tens > 1 ? ZH_DIGITS[tens] : '') + '十' + (ones ? ZH_DIGITS[ones] : '')
-  })
+// export const _toChineseNumber = text =>
+//   String(text).replace(/\d+/g, (s, i, all) => {
+//     if (s.length > 2) return [...s].map(d => ZH_DIGITS[d]).join('')
+//     const n = Number(s)
+//     // zero-padded time parts keep 〇 (〇五); in 月/日/年 context the pad is dropped (五月)
+//     if (s.length === 2 && s[0] === '0' && !/[年月日]/.test(all[i + 2])) return '〇' + ZH_DIGITS[n]
+//     if (n < 10) return ZH_DIGITS[n]
+//     const [tens, ones] = [Math.floor(n / 10), n % 10]
+//     return (tens > 1 ? ZH_DIGITS[tens] : '') + '十' + (ones ? ZH_DIGITS[ones] : '')
+//   })
 
 const NUMERALS = { en: s => s, km: toKhmerNumber, zh: toChineseNumber }
 
@@ -137,8 +138,8 @@ export default (d, format = 'default', { fallback = '', notify = import.meta.dev
   const date = isBlank(d) ? null : toDate(d)
   if (!isBlank(d) && !date) warn(`Invalid date value: ${show(d)}`, notify)
 
-  let pattern = shapeToPattern(DATE_FORMATS.default)
-  if (typeof format === 'string') pattern = Object.hasOwn(DATE_FORMATS, format) ? shapeToPattern(DATE_FORMATS[format]) : format
+  let pattern = shapeToPattern(DATE_FORMAT.default)
+  if (typeof format === 'string') pattern = Object.hasOwn(DATE_FORMAT, format) ? shapeToPattern(DATE_FORMAT[format]) : format
   else if (format && typeof format === 'object') pattern = shapeToPattern(format)
   else warn(`Invalid format: ${show(format)}`, notify)
 

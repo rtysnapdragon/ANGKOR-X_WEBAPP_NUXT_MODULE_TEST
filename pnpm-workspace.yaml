@@ -1,0 +1,12 @@
+packages:
+  - 'playground'
+minimumReleaseAge: 0
+allowBuilds:
+  better-sqlite3: true
+  sqlite3: true
+  esbuild: true
+  '@firebase/util': true
+  protobufjs: true
+  '@parcel/watcher': true
+  canvas: true
+  vue-demi: true
