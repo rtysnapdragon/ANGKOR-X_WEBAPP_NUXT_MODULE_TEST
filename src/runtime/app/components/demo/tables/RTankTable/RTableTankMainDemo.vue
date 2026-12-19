@@ -249,7 +249,7 @@ const localResponsive = ref(responsiveItems[0])
 
 const _deptItems = [item('', 'All departments'),
   ...[...new Set(employees.map((e) => e.Department))].map((d) => item(d, d))]
-const _localDept = ref(deptItems[0])
+// const _localDept = ref(deptItems[0])
 
 // parent-side filter: changing the `data` prop replaces the rows
 const _filteredRows = computed(() =>

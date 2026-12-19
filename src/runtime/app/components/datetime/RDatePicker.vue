@@ -681,7 +681,7 @@ defineExpose({
     &:focus-visible,
     &[data-state='open'] {
       border-color: var(--rdp-danger);
-      box-shadow: 0 0 0 3px var(--rdp-danger-soft);
+      box-shadow: none;
     }
   }
 }
@@ -725,7 +725,7 @@ defineExpose({
   &[data-state='open'] {
     outline: none;
     border-color: var(--rdp-accent);
-    box-shadow: 0 0 0 3px var(--rdp-accent-soft);
+    box-shadow: none;
   }
 
   &:disabled { opacity: 0.5; cursor: not-allowed; }
