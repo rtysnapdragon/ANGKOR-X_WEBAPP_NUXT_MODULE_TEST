@@ -188,7 +188,7 @@ const defaultUI = {
     'w-full',
     'rounded-[14px]',  // 15px not work bz of not in tailwind
     'border',
-    'bg-[var(--c-surface)]',
+    'bg-[var(--bg-surface)]',
     'border-[var(--c-border)]',
     'text-[var(--c-text)]',
     'transition-all duration-200',
@@ -529,7 +529,7 @@ const mergedUi = computed(() =>
     //   flex: 0 0 auto;
     // }
     &:focus, &[data-focused=""] {
-      background:    var(--c-surface) !important;
+      background:    var(--bg-surface) !important;
       color:         var(--c-accent) !important;
       border-radius: 300px;
       outline:       none;
@@ -666,14 +666,14 @@ const mergedUi = computed(() =>
   padding:       0 !important;
   overflow:      hidden;
   border:        1px solid var(--c-border) !important;
-  // background:    var(--c-surface) !important;
+  // background:    var(--bg-surface) !important;
   border-radius: 14px !important;
   box-shadow:    var(--glass-shadow) !important;
   min-width:     264px;
 }
 
 // .rdp-calendar {
-//   background: var(--c-surface);
+//   background: var(--bg-surface);
 //   border: 1px solid var(--c-border);
 //   border-radius: 16px;
 // }

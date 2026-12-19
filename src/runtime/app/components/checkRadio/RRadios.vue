@@ -61,7 +61,7 @@ const accent = computed(() => {
 
   // ── Control ──
   .rrds-base {
-    background: var(--c-surface);
+    background: var(--bg-surface);
     border: 1.5px solid var(--color-w-b-4);
     box-shadow: none;
     transition:
@@ -103,7 +103,7 @@ const accent = computed(() => {
   &--table {
     .rrds-item {
       padding: 12px 14px;
-      background: var(--c-surface);
+      background: var(--bg-surface);
       border: 1px solid var(--border-card);
       border-radius: 10px;
       transition:

@@ -1037,8 +1037,8 @@ watch(
 <style lang="scss">
 $primary: var(--color-primary, #ff8c42);
 $danger: #e1341e;
-$surface: var(--c-surface, #ffffff);
-$card: var(--c-surface-secondary, rgba(133, 129, 127, 0.08));
+$surface: var(--bg-surface, #ffffff);
+$card: var(--bg-surface-secondary, rgba(133, 129, 127, 0.08));
 $hover: var(--c-hover, rgba(133, 129, 127, 0.14));
 $text: var(--c-text, #1a1510);
 $muted: var(--color-sub-text, #8a7f72);

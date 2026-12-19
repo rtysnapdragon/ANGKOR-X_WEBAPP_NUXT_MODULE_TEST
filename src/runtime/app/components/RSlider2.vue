@@ -67,7 +67,7 @@ const defaultUI = computed(() => ({
   content:   [
     'r-slideover-content',
     'fixed inset-y-0 flex flex-col focus:outline-none',
-    'bg-[var(--c-surface)] shadow-2xl',
+    'bg-[var(--bg-surface)] shadow-2xl',
     props.side === 'left' ? 'left-0' : 'right-0',
   ].join(' '),
   header:    'r-slideover-header flex items-start justify-between gap-3 shrink-0',
@@ -173,7 +173,7 @@ defineExpose({ bodyRef, hasScrollY, measureBody })
 :deep(.r-slideover-content) {
   width: var(--r-slideover-width, 480px);
   max-width: 95vw;
-  // background: var(--c-surface);
+  // background: var(--bg-surface);
   background: var(--c-bg) !important;
   box-shadow:
     -8px 0 40px rgba(0, 0, 0, 0.12),
@@ -327,7 +327,7 @@ defineExpose({ bodyRef, hasScrollY, measureBody })
 :deep(.r-slideover-footer) {
   padding: 14px 20px;
   border-top: 1px solid var(--c-border);
-    background: var(--c-surface);
+    background: var(--bg-surface);
 
   display: flex;
   align-items: center;
@@ -339,7 +339,7 @@ defineExpose({ bodyRef, hasScrollY, measureBody })
 // ── Dark mode ─────────────────────────────────────────────────────
 .dark {
   :deep(.r-slideover-content) {
-      background: var(--c-surface);
+      background: var(--bg-surface);
 
     box-shadow:
       -8px 0 40px rgba(0, 0, 0, 0.5),

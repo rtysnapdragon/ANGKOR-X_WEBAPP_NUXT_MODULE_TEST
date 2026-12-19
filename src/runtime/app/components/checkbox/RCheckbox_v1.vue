@@ -150,7 +150,7 @@ defineExpose({ focus: () => el.value?.focus() })
     font-size: inherit;
     border: 1.5px solid var(--color-w-b-3);
     border-radius: 5px;
-    background: var(--c-surface, var(--bg-content));
+    background: var(--bg-surface, var(--bg-content));
     cursor: inherit;
     transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.2s ease, transform 0.15s var(--rc-ease);
 

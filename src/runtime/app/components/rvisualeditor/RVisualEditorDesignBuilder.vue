@@ -391,7 +391,7 @@ onBeforeUnmount(clearPendingSave)
   }
 
   &__name {
-    --color-bg: var(--bg-wrapper, var(--c-surface));
+    --color-bg: var(--bg-wrapper, var(--bg-surface));
   }
 
   &__stats {

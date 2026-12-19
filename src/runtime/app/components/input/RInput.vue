@@ -293,7 +293,7 @@ defineExpose({
     padding: 0 4px;
     font-size: 0.875rem;
     color: var(--c-muted);
-    background: var(--c-surface);
+    background: var(--bg-surface);
     border-radius: 2px;
     transition: font-size var(--t-fast) var(--ease-in-out), color var(--t-fast) var(--ease-in-out);
   }

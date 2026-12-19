@@ -3189,7 +3189,7 @@ $bd: 1px solid var(--border-table);
 
     &:checked + .r-table-checkbox__box {
       border-color: var(--c-accent);
-      background: color-mix(in srgb, var(--c-accent) 10%, var(--c-surface));
+      background: color-mix(in srgb, var(--c-accent) 10%, var(--bg-surface));
 
       i {
         opacity: 1;
@@ -3215,7 +3215,7 @@ $bd: 1px solid var(--border-table);
     place-items: center;
     border: 1.5px solid var(--color-w-b-3);
     border-radius: 4px;
-    background: var(--c-surface);
+    background: var(--bg-surface);
     transition: all var(--t-fast) var(--ease-out);
 
     i {

@@ -495,7 +495,7 @@ function save() {
   width: 100%;
   height: 100%;
   min-height: 520px;
-  background: var(--c-surface);
+  background: var(--bg-surface);
   color: var(--c-text);
   border-radius: 0.75rem;
   overflow: hidden;
@@ -508,7 +508,7 @@ function save() {
   gap: 0.375rem;
   padding: 0.625rem 0.875rem;
   border-bottom: 1px solid var(--c-border);
-  background: var(--c-surface);
+  background: var(--bg-surface);
   overflow-x: auto;
 }
 
@@ -580,7 +580,7 @@ function save() {
   gap: 0.25rem;
   padding: 0.5rem;
   width: 176px;
-  background: var(--c-surface);
+  background: var(--bg-surface);
   border: 1px solid var(--c-border);
   border-radius: 0.625rem;
   box-shadow: 0 8px 24px rgba(0,0,0,0.12);
@@ -616,7 +616,7 @@ function save() {
   justify-content: center;
   padding: 1.5rem;
   overflow: auto;
-  background: repeating-conic-gradient(var(--bg-tertiary) 0% 25%, var(--c-surface) 0% 50%) 50% / 20px 20px;
+  background: repeating-conic-gradient(var(--bg-tertiary) 0% 25%, var(--bg-surface) 0% 50%) 50% / 20px 20px;
 }
 
 .r-canvas__stage {
@@ -633,7 +633,7 @@ function save() {
   flex-shrink: 0;
   border-left: 1px solid var(--c-border);
   overflow-y: auto;
-  background: var(--c-surface);
+  background: var(--bg-surface);
 }
 
 .r-canvas__panel {

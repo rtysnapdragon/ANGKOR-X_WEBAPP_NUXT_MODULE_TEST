@@ -6,6 +6,8 @@
   --color-accent: rgb(var(--color-accent-400));
   --bg-wrapper: #ffffff;
   --bg-content: rgb(252, 252, 252);
+  --bg-surface:   #ffffff;
+
   --bg-hover: #f2f2f2;
   --bg-primary: #f8f9fb;
   --bg-secondary: #ffffff;
@@ -15,7 +17,6 @@
 
   /* ── COLOR PALETTE ── */
   --c-bg:        #ffffff;
-  --c-surface:   #ffffff;
   --c-accent:    #ff8c42;
   --c-border:    rgba(255, 140, 66, 0.10);
   --c-accent-2:  #ffb347;
@@ -117,8 +118,9 @@
   --color-primary-hover: rgb(var(--color-dark-primary-hover-400));
   --bg-wrapper: #1a1a1a;
   --bg-content: rgb(17, 17, 17);
-  --bg-hover: #262626;
+  --bg-surface:   #0c0a0ab8;
 
+  --bg-hover: #262626;
   --bg-primary: #f8f9fb;
   --bg-secondary: #ffffff;
   --bg-tertiary: #080707;
@@ -130,7 +132,6 @@
   --bg-active:    #ff8c42;
   
   --c-bg:        #0a0a0b;
-  --c-surface:   #0c0a0ab8;
   --c-border:    rgba(64, 41, 41, 0.5);
   --c-text:      #f0ece4;
   --c-muted:     #7a7585;

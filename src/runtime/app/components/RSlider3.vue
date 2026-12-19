@@ -183,7 +183,7 @@ watch(isOpen, (open, was) => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--bg-c-card, var(--c-surface));
+  background: var(--bg-c-card, var(--bg-surface));
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   color: var(--c-text);

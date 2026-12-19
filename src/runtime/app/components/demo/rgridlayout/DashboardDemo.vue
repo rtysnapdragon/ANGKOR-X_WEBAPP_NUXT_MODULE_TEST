@@ -698,7 +698,7 @@ onUnmounted(() => {
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  background: var(--c-surface);
+  background: var(--bg-surface);
   border: 1px solid var(--c-border);
   border-radius: 0.75rem;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
@@ -721,7 +721,7 @@ onUnmounted(() => {
     gap: 0.5rem;
     padding: 0.75rem 1rem;
     border-bottom: 1px solid var(--c-border);
-    background: color-mix(in srgb, var(--c-bg) 60%, var(--c-surface));
+    background: color-mix(in srgb, var(--c-bg) 60%, var(--bg-surface));
     cursor: grab;
     user-select: none;
 
@@ -847,7 +847,7 @@ onUnmounted(() => {
     display: block;
     padding: 1rem;
     text-decoration: none;
-    background: var(--c-surface);
+    background: var(--bg-surface);
     border: 1px solid var(--c-border);
     border-radius: 0.75rem;
     transition: all 200ms ease;
@@ -869,7 +869,7 @@ onUnmounted(() => {
   padding: 2rem;
   text-align: center;
   color: var(--c-muted);
-  background: color-mix(in srgb, var(--c-bg) 80%, var(--c-surface));
+  background: color-mix(in srgb, var(--c-bg) 80%, var(--bg-surface));
   border: 2px dashed var(--c-border);
   border-radius: 0.75rem;
 }

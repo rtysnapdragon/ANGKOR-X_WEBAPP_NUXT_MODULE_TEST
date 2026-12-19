@@ -77,19 +77,15 @@ const emits = defineEmits<{
   </div>
 </template>
 
-<style lang="scss" scoped>
+<style lang="scss">
 .r-card {
-  --card-bg: var(--c-bg, var(--c-surface));
   overflow: clip;
   border-radius: var(--radius-lg, 20px);
-  // one flat surface, same as RContent
-  // background: var(--c-bg) !important;
-    // Default: RCard outside RContent
-  background: var(--card-bg);
+  background: var(--bg-wrapper);
 
     // RCard inside RContent: preserve original background
   :global(.r-content) & {
-    background: var(--c-bg) !important;
+    background: var(--bg-wrapper) !important;
   }
 
   &--bordered {
@@ -103,7 +99,7 @@ const emits = defineEmits<{
 
     // standalone: not inside RContent, RModal or RSlider
   &:not(:where(.r-content, .rmodal-content, .r-modal, .r-slider) *) {
-    --card-bg: var(--bg-content);
+    --bg-wrapper: var(--bg-content);
     // --c-text: #fff;
     // --c-muted: rgb(255 255 255 / .75);
     // --c-accent: #fff;
@@ -111,7 +107,7 @@ const emits = defineEmits<{
     // color: var(--c-text);
 
     &.r-card--hoverable:hover {
-      --card-bg: color-mix(in srgb, var(--color-primary) 90%, #000);
+      --bg-wrapper: color-mix(in srgb, var(--color-primary) 90%, #000);
     }
   }
 
@@ -169,6 +165,15 @@ const emits = defineEmits<{
   &__footer {
     padding: var(--space-3) var(--space-5);
     border-top: 1px solid var(--c-border);
+  }
+}
+
+.il-shell {
+  &.is-fullscreen {
+    // Fullscreen RCard background
+    .r-card {
+      background: blue !important;
+    }
   }
 }
 </style>

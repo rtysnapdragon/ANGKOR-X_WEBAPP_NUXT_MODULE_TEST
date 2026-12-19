@@ -276,7 +276,7 @@ function onItemRemoved(itemId: string) {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--c-surface);
+  background: var(--bg-surface);
   border: 1px solid var(--c-border);
   color: var(--c-muted);
   display: flex;
@@ -351,7 +351,7 @@ function onItemRemoved(itemId: string) {
 }
 
 .grid-item-dimension {
-  background: var(--c-surface);
+  background: var(--bg-surface);
   border: 1px solid var(--c-border);
   border-radius: 0.5rem;
   padding: 0.75rem;

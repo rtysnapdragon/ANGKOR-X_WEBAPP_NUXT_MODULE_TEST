@@ -6822,7 +6822,7 @@ defineExpose({
   z-index: 60;
   min-width: 150px;
   padding: 4px;
-  background: var(--c-surface);
+  background: var(--bg-surface);
   border: 1px solid var(--border-card);
   border-radius: 8px;
   box-shadow: 0 8px 24px color-mix(in srgb, #000 18%, transparent);

@@ -255,7 +255,7 @@ const createDeletePreview = (record) => {
             })
           : h('div', {
               class: 'w-14 h-14 rounded-xl flex items-center justify-center',
-              style: 'background:var(--c-surface-secondary)'
+              style: 'background:var(--bg-surface-secondary)'
             }, [
               h('i', {
                 class: 'ri-file-list-3-line text-2xl'
@@ -412,11 +412,11 @@ function showConfirm(type) {
             // Selected item
             h('div', {
             class: 'flex items-center gap-3 rounded-xl p-3',
-            style: 'background:var(--c-surface-secondary)'
+            style: 'background:var(--bg-surface-secondary)'
             }, [
             h('div', {
                 class: 'flex items-center justify-center rounded-lg',
-                style: 'width:40px;height:40px;background:var(--c-surface)'
+                style: 'width:40px;height:40px;background:var(--bg-surface)'
             }, [
                 h('i', {
                 class: 'ri-user-line text-xl'

@@ -194,7 +194,7 @@ function selectPreset(preset, close) {
     padding: 7px 10px;
     border: 1px solid var(--c-border, #e5e7eb);
     border-radius: 10px;
-    background: var(--c-surface, #ffffff);
+    background: var(--bg-surface, #ffffff);
     color: var(--c-text, #1f2937);
     font: inherit;
     font-size: 13px;
@@ -207,7 +207,7 @@ function selectPreset(preset, close) {
 
     &:hover:not(:disabled) {
       border-color: color-mix(in srgb, var(--c-accent, #8c52ff) 45%, var(--c-border, #e5e7eb));
-      background: color-mix(in srgb, var(--c-accent, #8c52ff) 4%, var(--c-surface, #ffffff));
+      background: color-mix(in srgb, var(--c-accent, #8c52ff) 4%, var(--bg-surface, #ffffff));
     }
 
     &.is-open {
@@ -300,7 +300,7 @@ function selectPreset(preset, close) {
     z-index: 2;
     margin: 0 -12px;
     padding: 6px 14px;
-    background: var(--c-surface, #ffffff);
+    background: var(--bg-surface, #ffffff);
     color: var(--c-muted, #6b7280);
     font-size: 10px;
     font-weight: 700;
@@ -322,7 +322,7 @@ function selectPreset(preset, close) {
     padding: 7px 8px;
     border: 1px solid var(--c-border, #e5e7eb);
     border-radius: 9px;
-    background: var(--c-surface, #ffffff);
+    background: var(--bg-surface, #ffffff);
     color: var(--c-text, #1f2937);
     font: inherit;
     text-align: left;
@@ -334,12 +334,12 @@ function selectPreset(preset, close) {
 
     &:hover {
       border-color: color-mix(in srgb, var(--c-accent, #8c52ff) 45%, var(--c-border, #e5e7eb));
-      background: color-mix(in srgb, var(--c-accent, #8c52ff) 5%, var(--c-surface, #ffffff));
+      background: color-mix(in srgb, var(--c-accent, #8c52ff) 5%, var(--bg-surface, #ffffff));
     }
 
     &.is-active {
       border-color: var(--c-accent, #8c52ff);
-      background: color-mix(in srgb, var(--c-accent, #8c52ff) 10%, var(--c-surface, #ffffff));
+      background: color-mix(in srgb, var(--c-accent, #8c52ff) 10%, var(--bg-surface, #ffffff));
       box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-accent, #8c52ff) 40%, transparent);
     }
 

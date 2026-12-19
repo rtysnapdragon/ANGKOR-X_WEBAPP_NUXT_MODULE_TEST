@@ -6,10 +6,6 @@
       <div class="demo-panel">
         <RCheckboxes v-model="localFlags" :options="localFlagOptions"  
         />
-        <div class="demo-selects">
-          <RSelect v-model="localResponsive" :required="true" :local-data="{ data: responsiveItems }" pk="value" />
-          <RSelect v-model="localDept" :required="true" :local-data="{ data: deptItems }" pk="value" />
-        </div>
       </div>
 
       <RTableTank
@@ -30,10 +26,21 @@
         @on-order="(o) => log(localLog, `order ${JSON.stringify(o)}`)"
         @on-change-pagination="(p, n) => log(localLog, `page ${p} size ${n}`)"
         @action-check="(p) => log(localLog, `check ${Array.isArray(p) ? p.length : p?.Id}`)"
-        @reload-by-fixed-data="localRows = employees.map((r) => ({ ...r }))"
+        @reload-by-fixed-data="onLocalReload = employees.map((r) => ({ ...r }))" 
       >
+      <!-- was: localRows = employees.map(...) -->
         <template #headerTable><h2 class="demo-title">Local data</h2></template>
-
+                <template #headerLeft>
+          <RBtn :label="t('reload')" @click="apiTable?.reload()" />
+               <div class="demo-selects">
+            <RSelect v-model="localResponsive" :required="true" :local-data="{ data: responsiveItems }" pk="value" />
+            <RSelect v-model="localDept" :required="true" :local-data="{ data: deptItems }" pk="value" />
+          </div>
+        </template>
+        <template #headerApplyFilter>
+          <RTblFilter ref="localFilter" v-model="localFilterState" :inputs="localFilterInputs" @on-click="syncLocal" />
+          <RTblChip v-model="localChips" @on-remove="onLocalRemoveChip" />
+        </template>
         <!-- cell-<data> slot convention: no `render` needed -->
         <template #cell-Name="{ rowData, value }">
           <div class="flex items-center gap-2">
@@ -99,9 +106,17 @@
         <template #headerTable><h2 class="demo-title">API</h2></template>
         <template #headerLeft>
           <RBtn :label="t('reload')" @click="apiTable?.reload()" />
+               <div class="demo-selects">
+            <RSelect v-model="localResponsive" :required="true" :local-data="{ data: responsiveItems }" pk="value" />
+            <RSelect v-model="localDept" :required="true" :local-data="{ data: deptItems }" pk="value" />
+          </div>
         </template>
         <template #headerRight>
           <span v-if="apiLoading" class="demo-chip">Loading…</span>
+        </template>
+          <template #headerApplyFilter>
+          <RTblFilter ref="apiFilter" v-model="apiFilterState" :inputs="apiFilterInputs" @on-click="syncApi" />
+          <RTblChip v-model="apiChips" @on-remove="onApiRemoveChip" />
         </template>
 
         <template #cell-Username="{ rowData }">
@@ -232,13 +247,50 @@ const localFlagOptions = [
 const localFlags = ref(['rowReorder', 'isScroll', 'haveBorder', 'searching', 'reload', 'paging', 'info'])
 const localResponsive = ref(responsiveItems[0])
 
-const deptItems = [item('', 'All departments'),
+const _deptItems = [item('', 'All departments'),
   ...[...new Set(employees.map((e) => e.Department))].map((d) => item(d, d))]
-const localDept = ref(deptItems[0])
+const _localDept = ref(deptItems[0])
 
 // parent-side filter: changing the `data` prop replaces the rows
-const filteredRows = computed(() =>
+const _filteredRows = computed(() =>
   localDept.value?.value ? localRows.value.filter((r) => r.Department === localDept.value.value) : localRows.value)
+/* ── Local filter: RTblFilter drawn form, applied client-side through setListData ── */
+const localFilter = ref()
+const localFilterState = reactive({})
+const localApplied = ref({})
+const localChips = ref([])
+
+const pick = (key) =>
+  [...new Set(employees.map((e) => e[key]))].sort().map((v) => ({ value: v, label: v }))
+
+const localFilterInputs = [
+  { type: 'groupCheckbox', name: 'Department', label: t('department'), columns: 2, options: pick('Department') },
+  { type: 'groupCheckbox', name: 'Gender', label: t('gender'), columns: 2, options: pick('Gender') },
+  { type: 'groupCheckbox', name: 'WorkType', label: t('work_type'), columns: 3, options: pick('WorkType') },
+]
+
+const inList = (list, v) => !list?.length || list.includes(v) // `has` is already taken in this file
+const filteredRows = computed(() => {
+  const f = localApplied.value
+  return localRows.value.filter(
+    (r) => inList(f.Department, r.Department) && inList(f.Gender, r.Gender) && inList(f.WorkType, r.WorkType),
+  )
+})
+
+function syncLocal() {
+  localApplied.value = localFilter.value.getValues()
+  localChips.value = localFilter.value.getChips()
+  localTable.value?.setListData(filteredRows.value)
+}
+function onLocalRemoveChip(chip) {
+  localFilter.value.removeChip(chip)
+  syncLocal()
+}
+// the reload button replaces the rows with the full list, so re-apply the active filter
+function onLocalReload() {
+  localRows.value = employees.map((r) => ({ ...r }))
+  nextTick(() => localTable.value?.setListData(filteredRows.value))
+}
 watch(localDept, () => localTable.value?.setListData(filteredRows.value))
 
 const localOptions = computed(() => ({
@@ -313,14 +365,58 @@ const apiFlagOptions = [
 const apiFlags = ref(['haveBorder', 'autoload'])
 const apiResponsive = ref(responsiveItems[0])
 
-const typeItems = [item('', 'All user types'), item(3, 'Member'), item(6, 'User')]
+const _typeItems = [item('', 'All user types'), item(3, 'Member'), item(6, 'User')]
 const apiType = ref(typeItems[0])
 
-const apiConfig = computed(() => ({
+const _apiConfig = computed(() => ({
   url: '/api/v1/users/list',
   method: 'post',
   filter: apiType.value?.value ? { UserType: apiType.value.value } : {},
 }))
+/* ── API filter: RTblFilter → api.filter → apiTable.filter() ── */
+const apiFilter = ref()
+const apiFilterState = reactive({})
+const apiApplied = ref({})
+const apiChips = ref([])
+
+const apiFilterInputs = [
+  { type: 'groupCheckbox', name: 'Status', label: t('status'), columns: 2,
+    options: [
+      { value: 1, label: t('active') }, { value: 0, label: t('disabled') },
+      { value: 4, label: t('pending') }, { value: 2, label: t('deleted') },
+    ] },
+  // values from your data: 1 ADMIN, 4 ARTIST; 3 and 6 were in the old demo select. Radio values are strings.
+  { type: 'radio', name: 'UserType', label: t('user_type'),
+    options: [
+      { value: '1', label: 'Administrator' }, { value: '3', label: 'Member' },
+      { value: '4', label: 'Artist' }, { value: '6', label: 'User' },
+    ] },
+  { type: 'radio', name: 'IsVerified', label: t('is_verified'),
+    options: [{ value: 'yes', label: 'Verified' }, { value: 'no', label: 'Not verified' }] },
+]
+
+const apiConfig = computed(() => {
+  const f = apiApplied.value
+  return {
+    url: '/api/v1/users/list',
+    method: 'post',
+    filter: {
+      ...(f.Status?.length ? { Status: f.Status } : {}),
+      ...(f.UserType !== undefined ? { UserType: Number(f.UserType) } : {}),
+      ...(f.IsVerified ? { IsVerified: f.IsVerified === 'yes' } : {}),
+    },
+  }
+})
+
+function syncApi() {
+  apiApplied.value = apiFilter.value.getValues()
+  apiChips.value = apiFilter.value.getChips()
+  return applyFilter() // existing: nextTick → apiTable.filter()
+}
+function onApiRemoveChip(chip) {
+  apiFilter.value.removeChip(chip)
+  syncApi()
+}
 async function applyFilter() {
   await nextTick() // let the new api.filter reach RTableTank
   apiTable.value?.filter()

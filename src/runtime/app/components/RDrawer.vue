@@ -224,7 +224,7 @@ watch(open, (v, was) => {
 .rd-content {
   display: flex;
   overflow: hidden;
-  background: var(--c-surface);
+  background: var(--bg-surface);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   color: var(--c-text);

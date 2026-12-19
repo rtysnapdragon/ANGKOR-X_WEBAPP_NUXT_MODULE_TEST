@@ -720,7 +720,7 @@ onBeforeUnmount(() => {
 // so the panel follows light / dark like the rest of the app.
 
 .mv-root {
-  --mv-surface: var(--c-surface, #ffffff);
+  --mv-surface: var(--bg-surface, #ffffff);
   --mv-text: var(--c-text, #1d1d1f);
   --mv-muted: var(--c-muted, #6e6e73);
   --mv-border: var(--c-border, rgb(0 0 0 / 0.12));

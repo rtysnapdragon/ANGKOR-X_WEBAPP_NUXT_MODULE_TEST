@@ -2986,8 +2986,8 @@ watch(customFields, saveCustomFields, { deep: true })
   --rfm-text: var(--c-text);
   --rfm-muted: var(--c-muted);
   --rfm-border: var(--c-border);
-  --rfm-bg: var(--c-surface);
-  --rfm-panel: var(--c-surface);
+  --rfm-bg: var(--bg-surface);
+  --rfm-panel: var(--bg-surface);
   --rfm-hover: color-mix(in srgb, var(--c-accent) 8%, transparent);
   --rfm-accent: var(--c-accent);
 }
@@ -3304,7 +3304,7 @@ watch(customFields, saveCustomFields, { deep: true })
   --primary-color: var(--c-accent);
   --muted: var(--c-muted);
   --border: var(--c-border);
-  --color-bg: var(--c-surface);
+  --color-bg: var(--bg-surface);
   padding: 18px 20px 20px;
 }
 :global(.rfm__category-form) { display: grid; gap: 16px; }
@@ -3316,7 +3316,7 @@ watch(customFields, saveCustomFields, { deep: true })
 :global(.rfm__extension-tags .ui-rinputtag-base) {
   min-height: 42px !important;
   padding: 6px 10px !important;
-  background: var(--c-surface) !important;
+  background: var(--bg-surface) !important;
   border-color: var(--c-border) !important;
   border-radius: 12px !important;
 }

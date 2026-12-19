@@ -598,7 +598,7 @@ function onRaw({ name, params }: RChartChartEvent) {
       cursor: pointer;
 
       &:hover { color: var(--c-text); }
-      &.is-active { color: var(--c-accent); background: var(--c-surface); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+      &.is-active { color: var(--c-accent); background: var(--bg-surface); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
       &:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 1px; }
     }
   }
@@ -614,12 +614,12 @@ function onRaw({ name, params }: RChartChartEvent) {
     fieldset { display: grid; gap: 0.375rem; margin: 0 0 0.75rem; padding: 0; border: 0; }
     legend { margin-bottom: 0.375rem; padding: 0; font-weight: 600; color: var(--c-text); }
     label { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; color: var(--c-muted); }
-    select { padding: 0.125rem 0.375rem; font: inherit; border: 1px solid var(--c-border); border-radius: var(--r-sm, 8px); color: var(--c-text); background: var(--c-surface); }
+    select { padding: 0.125rem 0.375rem; font: inherit; border: 1px solid var(--c-border); border-radius: var(--r-sm, 8px); color: var(--c-text); background: var(--bg-surface); }
     input[type='checkbox'] { accent-color: var(--c-accent); }
     input[type='range'] { width: 6rem; accent-color: var(--c-accent); }
   }
 
-  &__inline { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: var(--c-muted); select { padding: 0.25rem 0.5rem; font: inherit; border: 1px solid var(--c-border); border-radius: var(--r-sm, 8px); color: var(--c-text); background: var(--c-surface); } }
+  &__inline { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: var(--c-muted); select { padding: 0.25rem 0.5rem; font: inherit; border: 1px solid var(--c-border); border-radius: var(--r-sm, 8px); color: var(--c-text); background: var(--bg-surface); } }
   &__chip { padding: 0.125rem 0.5rem; font-size: 0.75rem; border-radius: var(--r-full, 9999px); color: var(--c-accent); background: color-mix(in srgb, var(--c-accent) 12%, transparent); }
 
   &__legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin: 0; padding: 0; list-style: none; }
@@ -631,7 +631,7 @@ function onRaw({ name, params }: RChartChartEvent) {
   &__table { width: 100%; font-size: 0.8125rem; border-collapse: collapse; color: var(--c-text); th, td { padding: 0.375rem 0.5rem; text-align: start; border-bottom: 1px solid var(--c-border); } }
 
   &__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; margin-bottom: 0.5rem; b { min-width: 5.5rem; font-size: 0.75rem; color: var(--c-muted); } }
-  &__btn { padding: 0.1875rem 0.5rem; font: inherit; font-size: 0.75rem; border: 1px solid var(--c-border); border-radius: var(--r-sm, 8px); color: var(--c-text); background: var(--c-surface); cursor: pointer; &:hover { border-color: var(--c-accent); color: var(--c-accent); } &:focus-visible { outline: 2px solid var(--c-accent); } }
+  &__btn { padding: 0.1875rem 0.5rem; font: inherit; font-size: 0.75rem; border: 1px solid var(--c-border); border-radius: var(--r-sm, 8px); color: var(--c-text); background: var(--bg-surface); cursor: pointer; &:hover { border-color: var(--c-accent); color: var(--c-accent); } &:focus-visible { outline: 2px solid var(--c-accent); } }
 
   &__log {
     font-size: 0.8125rem;

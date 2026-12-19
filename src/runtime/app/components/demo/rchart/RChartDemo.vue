@@ -286,7 +286,7 @@ function reload() {
       border: 1px solid var(--c-border);
       border-radius: var(--r-sm, 8px);
       color: var(--c-text);
-      background: var(--c-surface);
+      background: var(--bg-surface);
     }
   }
 

@@ -371,7 +371,7 @@ function close() {
 
 // ── Content panel ─────────────────────────────────────────
 .rd-content {
-  background: var(--c-surface) !important;
+  background: var(--bg-surface) !important;
   font-family: var(--font-fallback) !important;
   display: flex !important;
   flex-direction: column !important;

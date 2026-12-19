@@ -537,7 +537,7 @@ $track-gap:      (sm: var(--space-3), md: var(--space-4), lg: var(--space-5));
   display:       flex;
   align-items:   center;
   justify-content: center;
-  border:        2px solid var(--c-surface);
+  border:        2px solid var(--bg-surface);
   z-index:       2;
 }
 

@@ -476,7 +476,7 @@ a.avatar.show-plus {
   justify-content: center;
   width: 12px;
   height: 12px;
-  border: 2px solid var(--c-surface, #fff);
+  border: 2px solid var(--bg-surface, #fff);
   border-radius: 50%;
   background: var(--chip-bg, var(--type-bg, #94a3b8));
   color: #fff;

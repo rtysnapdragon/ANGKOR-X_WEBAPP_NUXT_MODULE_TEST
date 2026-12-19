@@ -368,7 +368,7 @@ $ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   flex-direction: column;
   border: 1px solid var(--c-border, var(--ui-border));
   border-radius: var(--r-xl, 20px);
-  background: var(--c-surface, var(--ui-bg));
+  background: var(--bg-surface, var(--ui-bg));
   color: var(--c-text, var(--ui-text));
   box-shadow: var(--glass-shadow, 0 24px 60px rgba(0, 0, 0, 0.18));
   overflow: hidden;

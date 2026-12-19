@@ -5,6 +5,7 @@
     size,
     noIcon,
     isIconRight,
+    isIconOnly ? 'is-icon-only' : '',
     disabled || loading ? 'disabled' : '',
     color,
   ]" @click="actionClick">
@@ -53,7 +54,7 @@
   </button>
 </template>
 <script setup>
-import { computed } from "vue";
+import { computed, useSlots } from "vue";
 const toast = useToast();
 const emit = defineEmits(["click"]);
 const props = defineProps([
@@ -73,6 +74,15 @@ const props = defineProps([
   "permission",
   "showIfAllowed",
 ]);
+
+const slots = useSlots();
+
+const isIconOnly = computed(() =>
+  !!icon.value &&
+  !props.noIcon &&
+  !props.label?.trim() &&
+  !slots.default
+);
 
 const icon = computed(() => {
   if (!props.icon) return "";
@@ -489,6 +499,25 @@ function actionClick(e) {
 
   &:active {
     opacity: 1;
+  }
+
+  &.is-icon-only {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 !important;
+    justify-content: center;
+    gap: 0;
+  
+    &.s {
+      width: 33px;
+      min-width: 33px;
+    }
+  
+    &.xs {
+      width: 30px;
+      min-width: 30px;
+    }
   }
 }
 

@@ -403,7 +403,7 @@ function log(name, detail = "") {
 
     &.is-active {
       color: var(--c-text);
-      background: var(--c-surface);
+      background: var(--bg-surface);
       box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
     }
 
@@ -458,11 +458,11 @@ function log(name, detail = "") {
   overflow: hidden;
   border: 1px solid var(--c-border);
   border-radius: var(--r-md, 12px);
-  background: var(--c-surface);
+  background: var(--bg-surface);
 
   &.is-static {
     border-style: dashed;
-    background: color-mix(in srgb, var(--c-muted) 8%, var(--c-surface));
+    background: color-mix(in srgb, var(--c-muted) 8%, var(--bg-surface));
   }
 
   &__head {
@@ -540,7 +540,7 @@ function log(name, detail = "") {
     align-items: center;
     justify-content: space-between;
     border-color: color-mix(in srgb, var(--c-accent) 45%, transparent);
-    background: color-mix(in srgb, var(--c-accent) 8%, var(--c-surface));
+    background: color-mix(in srgb, var(--c-accent) 8%, var(--bg-surface));
 
     span {
       font-size: 0.75rem;

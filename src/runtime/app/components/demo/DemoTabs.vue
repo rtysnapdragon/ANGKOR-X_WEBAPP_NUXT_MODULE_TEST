@@ -133,7 +133,7 @@ watch(active, async () => {
 // segmented pill tabs
 .dt--pill {
   padding: 4px;
-  background: var(--c-surface);
+  background: var(--bg-surface);
   border: 1px solid var(--c-border);
   border-radius: var(--r-full);
   -webkit-mask-image: none;
@@ -174,7 +174,7 @@ watch(active, async () => {
   padding: var(--sp-2) var(--sp-3);
   font-size: 12px;
   color: var(--c-muted);
-  background: var(--c-surface);
+  background: var(--bg-surface);
   border: 1px solid var(--c-border);
   border-radius: var(--r-sm);
 }

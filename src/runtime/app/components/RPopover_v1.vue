@@ -129,7 +129,7 @@ const _upopverUI = computed(() => ({
     right: 0;
     z-index: 9999;
 
-    background: var(--c-surface);
+    background: var(--bg-surface);
     border-radius: 10px;
     padding: 10px;
   }

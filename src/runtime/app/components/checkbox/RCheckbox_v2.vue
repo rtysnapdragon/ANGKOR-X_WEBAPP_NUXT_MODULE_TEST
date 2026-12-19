@@ -250,7 +250,7 @@ $rcb-colors: (
   &[data-state="checked"],
   &[aria-checked="true"] {
     border-color: var(--rcb-color, var(--c-accent));
-    background:   color-mix(in srgb, var(--rcb-color, var(--c-accent)) 8%, var(--c-surface));
+    background:   color-mix(in srgb, var(--rcb-color, var(--c-accent)) 8%, var(--bg-surface));
     box-shadow:   0 0 0 0px transparent; // ready for focus extension
 
     &::before {
@@ -263,7 +263,7 @@ $rcb-colors: (
   &[data-state="indeterminate"],
   &:indeterminate {
     border-color: var(--rcb-color, var(--c-accent));
-    background:   color-mix(in srgb, var(--rcb-color, var(--c-accent)) 8%, var(--c-surface));
+    background:   color-mix(in srgb, var(--rcb-color, var(--c-accent)) 8%, var(--bg-surface));
 
     &::before {
       content:   '\f1ae'; // ri-subtract-line
@@ -275,7 +275,7 @@ $rcb-colors: (
   // ── Hover ─────────────────────────────────────────────────────────────
   &:hover:not(:checked):not([data-state="checked"]):not(:disabled) {
     border-color: color-mix(in srgb, var(--rcb-color, var(--c-accent)) 50%, var(--color-w-b-3));
-    background:   color-mix(in srgb, var(--rcb-color, var(--c-accent)) 5%, var(--c-surface));
+    background:   color-mix(in srgb, var(--rcb-color, var(--c-accent)) 5%, var(--bg-surface));
   }
 
   // ── Focus ring ────────────────────────────────────────────────────────
@@ -360,12 +360,12 @@ $rcb-colors: (
 .dark {
   .rcb-base,
   .rcb-root [data-slot="base"] {
-    background:   var(--c-surface);
+    background:   var(--bg-surface);
     border-color: var(--color-w-b-2);
 
     &:checked,
     &[data-state="checked"] {
-      background: color-mix(in srgb, var(--rcb-color, var(--c-accent)) 12%, var(--c-surface));
+      background: color-mix(in srgb, var(--rcb-color, var(--c-accent)) 12%, var(--bg-surface));
     }
   }
 

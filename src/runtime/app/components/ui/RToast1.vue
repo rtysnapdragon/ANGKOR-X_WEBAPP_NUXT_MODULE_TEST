@@ -40,7 +40,7 @@ function getColor(item: any): string {
 
 function getBgColor(item: any): string {
   if (item.type === 'gradient') return 'transparent'
-  return item.bgColor || 'var(--c-surface)'
+  return item.bgColor || 'var(--bg-surface)'
 }
 
 function getBorderColor(item: any): string {
@@ -377,7 +377,7 @@ function isAutoClose(item: any) {
 .r-toast-card {
   width: 440px;
   max-width: calc(100vw - 48px);
-  background: var(--c-surface);
+  background: var(--bg-surface);
   border-radius: 16px;
   box-shadow:
     0 20px 60px rgba(0, 0, 0, 0.18),
@@ -425,7 +425,7 @@ function isAutoClose(item: any) {
 
   // Streaming Type
   &.r-toast-streaming {
-    background: var(--c-surface);
+    background: var(--bg-surface);
     border-color: var(--c-accent);
   }
 }

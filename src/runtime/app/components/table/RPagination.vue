@@ -174,7 +174,7 @@ const uiPagination = {
   text-align:   center !important;
   font-family:  var(--font-fallback, 'Inter', system-ui, sans-serif) !important;
   color:        var(--c-text, #1a1510) !important;
-  background:   var(--c-surface, #fff) !important;
+  background:   var(--bg-surface, #fff) !important;
   border:       1px solid var(--c-border, rgba(0,0,0,0.12)) !important;
   border-radius: 8px !important;
   box-shadow:   none !important;
@@ -205,7 +205,7 @@ const uiPagination = {
   bottom: 0;
   z-index: 20;
 
-  background: var(--c-surface);
+  background: var(--bg-surface);
   border-top: 1px solid var(--c-border);
 
   padding: 12px 16px;
@@ -388,7 +388,7 @@ const uiPagination = {
       background: var(--c-bg) !important;
 
       &:hover:not(:disabled) {
-        background: var(--c-surface) !important;
+        background: var(--bg-surface) !important;
         border-color: var(--c-border) !important;
         color: var(--c-text) !important;
       }

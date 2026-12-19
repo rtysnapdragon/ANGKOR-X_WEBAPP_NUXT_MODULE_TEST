@@ -140,7 +140,7 @@ defineExpose({ isOpen, open, close, toggle })
 }
 
 .rpp-arrow {
-  fill: var(--c-surface);
+  fill: var(--bg-surface);
   stroke: none;
 }
 
@@ -148,7 +148,7 @@ defineExpose({ isOpen, open, close, toggle })
 .rpp-panel {
   display: flex;
   flex-direction: column;
-  background: var(--c-surface);
+  background: var(--bg-surface);
   -webkit-backdrop-filter: var(--glass-blur-sm);
   backdrop-filter: var(--glass-blur-sm);
   border: 0;

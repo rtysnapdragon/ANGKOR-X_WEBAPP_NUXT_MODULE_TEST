@@ -138,7 +138,7 @@ withDefaults(defineProps<Props>(), {
   padding: 15px;
   border: 1px solid var(--c-border);
   border-radius: 14px;
-  background: var(--c-surface);
+  background: var(--bg-surface);
 }
 
 .rrp-heading {
@@ -172,7 +172,7 @@ withDefaults(defineProps<Props>(), {
   justify-content: center;
   overflow: hidden;
   border-radius: 12px;
-  background: var(--c-surface-secondary, var(--c-muted-bg));
+  background: var(--bg-surface-secondary, var(--c-muted-bg));
   color: var(--c-muted);
 
   img {
@@ -209,7 +209,7 @@ withDefaults(defineProps<Props>(), {
   flex-shrink: 0;
   padding: 4px 9px;
   border-radius: 20px;
-  background: var(--c-surface-secondary, var(--c-muted-bg));
+  background: var(--bg-surface-secondary, var(--c-muted-bg));
   font-size: 11px;
   font-weight: 600;
 

@@ -496,7 +496,7 @@ defineExpose({
 
 .ui-rinputtag-base {
   border-radius: var(--radius-md, 10px) !important;
-  background-color: var(--c-surface, #ffffff);
+  background-color: var(--bg-surface, #ffffff);
   border-color: var(--c-border, rgba(255, 140, 66, 0.16)) !important;
   transition: var(--transition-base, all 0.2s ease);
 
@@ -553,7 +553,7 @@ defineExpose({
   overflow-y: auto;
   padding: var(--space-1, 4px);
   border-radius: var(--radius-md, 10px);
-  background-color: var(--c-surface, #ffffff);
+  background-color: var(--bg-surface, #ffffff);
   border: 1px solid var(--c-border, rgba(255, 140, 66, 0.16));
   box-shadow: var(--glass-shadow, 0 8px 32px rgba(0, 0, 0, 0.08));
 }

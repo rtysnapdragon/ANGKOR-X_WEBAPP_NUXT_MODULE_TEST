@@ -62,8 +62,11 @@
 
 <script setup>
 import { Popover, PopoverButton, PopoverPanel } from "@headlessui/vue";
-const ocChipStore = useRChipDataStore();
-const state = defineModel();
+const rChipStore = useRChipDataStore();
+import cloneDeep from "lodash-es/cloneDeep";
+
+const state = defineModel({ default: () => reactive({}) });
+// const state = defineModel();
 const emit = defineEmits(["onClick", "onCancel", "onOpen"]);
 const props = defineProps({
   color: { Type: String },
@@ -253,7 +256,7 @@ const tabs = computed(() => props.tabs);
 
 // Make a cloned and updated version of props.inputs
 const inputs = computed(() => {
-  const stateChip = ocChipStore.getData[props.stateKey];
+  const stateChip = rChipStore.getData[props.stateKey];
   // console.log('stae chip >>>', stateChip)
   if (!props.inputs) return [];
 
@@ -295,10 +298,9 @@ mounted(() => {
 });
 
 function fnSetStateValue(isMounted=false) {
-// console.log('filter 1 >>>',copyWith(state.value))
-  if (isNotEmpty(ocChipStore.getData)) {
+  if (isNotEmpty(rChipStore.getData)) {
     if (isNotEmpty(props.stateKey)) {
-      const stateChip = ocChipStore.getData[props.stateKey];
+      const stateChip = rChipStore.getData[props.stateKey];
       if (isNotEmpty(stateChip)) {
         const keys = Object.keys(state.value)?.filter(e => e != 'undefined');
         if (isNotEmpty(keys)) {
@@ -356,16 +358,83 @@ function fnOpen(open) {
   // }
 }
 
-function onApply(close) {
+function _onApply(close) {
   emit("onClick", close);
   close();
 }
+/* ── draft (state) vs applied (what the table uses) ── */
+let applied = {};
+const snapshot = () => cloneDeep(toRaw(state.value ?? {}));
+
+function fnRevert(isMounted) {
+  if (isMounted) { applied = snapshot(); return; } // first mount: current state IS the applied one
+  const s = state.value;
+  if (!s) return;
+  for (const k of new Set([...Object.keys(s), ...Object.keys(applied)])) s[k] = cloneDeep(applied[k]);
+}
+
+function onApply(close) {
+  applied = snapshot();
+  emit("onClick", close);
+  close();
+}
+
+/* ── applied values → request payload (same formats RFormBuilder sends) ── */
+const flatInputs = computed(() =>
+  (isNotEmpty(props.tabs?.items) ? props.tabs.items.flatMap((i) => i.inputs) : props.inputs).flat()
+);
+const metaOf = (name) => flatInputs.value.find((i) => i?.name === name);
+
+function toValue(v, meta) {
+  if (v == null || v === "" || v === false || (Array.isArray(v) && !v.length)) return undefined;
+  if (v instanceof Date) return ocdate(v).format("MM-dd-yyyy");
+  if (Array.isArray(v)) return v.map((x) => toValue(x, meta));
+  if (typeof v === "object") return v.isDefault ? undefined : v[meta?.pk ?? meta?.name] ?? v; // select → pk
+  return v;
+}
+
+function getValues() {
+  const out = {};
+  for (const [k, v] of Object.entries(applied)) {
+    const n = toValue(v, metaOf(k));
+    if (n !== undefined) out[k] = n;
+  }
+  return out;
+}
+
+function getChips() {
+  const chips = [];
+  for (const [key, v] of Object.entries(getValues())) {
+    const meta = metaOf(key);
+    const head = meta?.label || key;
+    for (const raw of Array.isArray(v) ? v : [v]) {
+      const text =
+        (Array.isArray(meta?.options) && meta.options.find((o) => o.value === raw)?.label) ||
+        (meta?.type === "select" && (applied[key]?.EnglishName ?? applied[key]?.Name)) ||
+        raw;
+      chips.push({ key, raw, icon: String(head).charAt(0).toUpperCase(), value: `${head}: ${text}` });
+    }
+  }
+  return chips;
+}
+
+function removeChip(chip) {
+  // RTblChip may hand back only { icon, value }, so fall back to matching by label
+  const hit = chip.key !== undefined ? chip : getChips().find((c) => c.value === chip.value);
+  if (!hit) return;
+  const meta = metaOf(hit.key), cur = applied[hit.key];
+  applied[hit.key] = Array.isArray(cur) ? cur.filter((x) => toValue(x, meta) !== hit.raw) : undefined;
+  fnRevert(false);
+}
+
+function reset() { applied = {}; fnRevert(false); }
 
 defineExpose({
   onsubmit: () => refForm.value.submit(),
   refInput: () => refInput.value,
   jumpTo: (v) => refTabs.value.jumpTo(v),
   disabledTab: (i, disabled) => refTabs.value.disabled(i, disabled),
+  getValues, getChips, removeChip, reset
 });
 </script>
 

@@ -3,7 +3,7 @@
 
 .rc {
   --rc-accent: var(--c-accent, #8c52ff);
-  --rc-bg: var(--c-surface, #ffffff);
+  --rc-bg: var(--bg-surface, #ffffff);
   --rc-bg-soft: var(--bg-tertiary, #f3f4f6);
   --rc-stage: color-mix(in srgb, var(--rc-text) 7%, var(--rc-bg));
   --rc-border: var(--c-border, #e5e7eb);

@@ -293,7 +293,7 @@ function onCloseModal() {
   max-height: calc(100dvh - 4rem);
 
   overflow: hidden;
-  background: var(--bg-content, var(--c-surface)) !important;
+  background: var(--bg-content, var(--bg-surface)) !important;
   color: var(--c-text);
   font-family: var(--font-400, var(--font-fallback));
 

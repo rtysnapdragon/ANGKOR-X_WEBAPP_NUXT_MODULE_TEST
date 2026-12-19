@@ -152,7 +152,7 @@ const mergedUI = computed(() => ({
    Both require non-scoped CSS. Namespaced under .rsr-* / .rty-* for safety.
    ════════════════════════════════════════════════════════════════════════════ */
 $pg-border: var(--c-border, rgba(255, 140, 66, 0.16));
-$pg-surface: var(--color-primary, var(--c-surface, #fff));
+$pg-surface: var(--color-primary, var(--bg-surface, #fff));
 $pg-hover: var(--color-primary-hover, rgba(133, 129, 127, 0.2));
 // ── Wrapper ─────────────────────────────────────────────────────────────────
 .rsr-wrap {
@@ -175,13 +175,13 @@ $pg-hover: var(--color-primary-hover, rgba(133, 129, 127, 0.2));
     height:        32px;
     border-radius: 10px;
     padding:       0 8px 0 10px;
-    background:    var(--bg-content, var(--c-surface));
+    background:    var(--bg-content, var(--bg-surface));
     color:         var(--color-w-b-1);
     cursor:        pointer;
     transition:    background var(--t-fast) var(--ease-out),
                    border-color var(--t-fast) var(--ease-out);
 
-    &:hover { background: color-mix(in srgb, var(--c-accent) 6%, var(--c-surface)); }
+    &:hover { background: color-mix(in srgb, var(--c-accent) 6%, var(--bg-surface)); }
 
     // Bug fix: .disabled was inside trigger span — now on the trigger div itself
     &.disabled {
@@ -214,7 +214,7 @@ $pg-hover: var(--color-primary-hover, rgba(133, 129, 127, 0.2));
     min-width:      60px;
     position:       absolute;
     padding:        6px 0;
-    background:     var(--bg-content, var(--c-surface));
+    background:     var(--bg-content, var(--bg-surface));
     border-radius:  10px;
     box-shadow:     0 6px 20px color-mix(in srgb, #000 18%, transparent);
     bottom:         4px;
@@ -260,8 +260,8 @@ $pg-hover: var(--color-primary-hover, rgba(133, 129, 127, 0.2));
 .rty-content,
 .rty-modal {
   .rty-popup-drop-record {
-    .trigger { background: var(--c-surface);flex-direction: row; }
-    .popup   { background: var(--c-surface); }
+    .trigger { background: var(--bg-surface);flex-direction: row; }
+    .popup   { background: var(--bg-surface); }
   }
 }
 
@@ -331,7 +331,7 @@ $pg-hover: var(--color-primary-hover, rgba(133, 129, 127, 0.2));
   padding:       6px 0 !important;
   border-radius: 10px !important;
   border:        none !important;
-  background:    var(--bg-wrapper, var(--c-surface)) ;
+  background:    var(--bg-wrapper, var(--bg-surface)) ;
   box-shadow:
     0 0 4px rgb(0 0 0 / 0.06),
     0 0 10px rgb(0 0 0 / 0.05),
@@ -392,7 +392,7 @@ $pg-hover: var(--color-primary-hover, rgba(133, 129, 127, 0.2));
 //   .rty-popup-drop-record .popup,
 //   .rsr-u-base,
 //   .rsr-u-content {
-//     background: var(--c-surface) !important;
+//     background: var(--bg-surface) !important;
 //   }
 // }
 </style>

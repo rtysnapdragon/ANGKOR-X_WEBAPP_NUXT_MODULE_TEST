@@ -459,7 +459,7 @@ function readTokens() {
     text: v('--c-text', f.text),
     muted: v('--c-muted', f.muted),
     border: v('--c-border', f.border),
-    surface: v('--c-surface', f.surface),
+    surface: v('--bg-surface', f.surface),
     accent,
     font: v('--font-fallback', f.font),
     up: v('--c-success', f.up),
@@ -783,7 +783,7 @@ defineExpose({
   // ── Variants ───────────────────────────────────────────────────────────────
   &--card {
     border-color: var(--c-border);
-    background: var(--bg-card, var(--c-surface));
+    background: var(--bg-card, var(--bg-surface));
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
   }
 
@@ -797,14 +797,14 @@ defineExpose({
 
   &--glass {
     border-color: var(--glass-border, var(--c-border));
-    background: var(--glass-bg, var(--c-surface));
+    background: var(--glass-bg, var(--bg-surface));
     backdrop-filter: var(--glass-blur-sm, blur(12px));
     box-shadow: var(--glass-shadow, none);
   }
 
   // Forced light inside a dark page: mirrors the :root block of _color.scss
   &--light {
-    --c-surface: #ffffff;
+    --bg-surface: #ffffff;
     --bg-card: #ffffff;
     --c-text: #1a1510;
     --c-muted: #8a7f72;
@@ -820,7 +820,7 @@ defineExpose({
     width: 100% !important;
     height: 100%;
     border-radius: 0;
-    background: var(--c-surface);
+    background: var(--bg-surface);
 
     .r-chart__body {
       flex: 1;
@@ -876,7 +876,7 @@ defineExpose({
     font-size: 1.125rem;
 
     &.is-soft { color: var(--c-accent); background: color-mix(in srgb, var(--c-accent) 12%, transparent); }
-    &.is-solid { color: var(--c-surface); background: var(--c-accent); }
+    &.is-solid { color: var(--bg-surface); background: var(--c-accent); }
     &.is-plain { width: auto; height: auto; color: var(--c-muted); }
   }
 
@@ -955,7 +955,7 @@ defineExpose({
     place-items: center;
     border-radius: var(--r-md, 12px);
 
-    &.is-veil { background: color-mix(in srgb, var(--c-surface) 70%, transparent); }
+    &.is-veil { background: color-mix(in srgb, var(--bg-surface) 70%, transparent); }
   }
 
   &__skeleton {
@@ -1050,7 +1050,7 @@ defineExpose({
 
     &.is-active {
       color: var(--c-accent);
-      background: var(--c-surface);
+      background: var(--bg-surface);
       box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
     }
 

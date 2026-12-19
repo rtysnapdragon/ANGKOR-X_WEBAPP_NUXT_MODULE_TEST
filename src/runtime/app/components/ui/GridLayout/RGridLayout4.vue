@@ -1032,7 +1032,7 @@ $rgl-mobile-max: 767.98px;
 .r-layout-grid {
   --rgl-accent: var(--c-primary, var(--c-accent, #6366f1));
   --rgl-danger: var(--c-danger, var(--c-error, #dc2626));
-  --rgl-surface: var(--c-surface, #fff);
+  --rgl-surface: var(--bg-surface, #fff);
   --rgl-bg: var(--c-bg, #f8fafc);
   --rgl-border: var(--c-border, #e2e8f0);
   --rgl-text: var(--c-text, #0f172a);

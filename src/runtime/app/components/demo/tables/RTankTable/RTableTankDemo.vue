@@ -3,7 +3,7 @@
 <template>
     <RTableTank
       ref="refTable"
-      :data="localData"
+      :data="filteredData"
       :columns="columnsLocal"
       :options="{ searchable: true,isShowSelectedBtn: true }"
       selectedPk="Id"
@@ -12,9 +12,11 @@
       @actionCheck="onCheckSelected"
     >
       <template #headerLeft>
+        <RTblFilter ref="filterRef" v-model="filterState" :inputs="filterInputs" @on-click="onApplyFilter" />
         <span class="page-invoice__label">{{ $t('local_data_example') }}</span>
       </template>
       <template #headerApplyFilter>
+        <RTblFilter ref="filterRef" v-model="filterState" :inputs="filterInputs" @on-click="onApplyFilter" />
         <RTblChip v-model="chipFilter" @onRemove="onRemoveChip" />
         <RBtns
           :data="[{ type:'filter' , label: $t('apply_filter'), icon: 'ri-filter-line'}]"
@@ -201,11 +203,40 @@ const reloadTable = async () => {
   refTable.value.reload()
 }
 
-/// Function
-const onRemoveChip = (data) => {
-  if (data.icon == "R") console.log("R");
-  if (data.icon == "O") console.log("O");
-  if (data.icon == "D") console.log("D");
+// /// Function
+// const onRemoveChip = (data) => {
+//   if (data.icon == "R") console.log("R");
+//   if (data.icon == "O") console.log("O");
+//   if (data.icon == "D") console.log("D");
+// };
+const filterRef = ref();
+const filterState = reactive({});
+const applied = ref({});
+
+const departments = computed(() => [...new Set(localData.value.map((r) => r.Department))].sort());
+const opts = (list) => list.map((v) => ({ value: v, label: v }));
+
+const filterInputs = computed(() => [
+  { type: "groupCheckbox", name: "Gender", label: t("gender"), columns: 2, options: opts(["Male", "Female"]) },
+  { type: "groupCheckbox", name: "WorkType", label: t("work_type"), columns: 3, options: opts(["Hybrid", "On-site", "Remote"]) },
+  { type: "groupCheckbox", name: "Department", label: t("department"), columns: 2, options: opts(departments.value) },
+]);
+
+const has = (list, v) => !list?.length || list.includes(v);
+const filteredData = computed(() =>
+  localData.value.filter((r) => {
+    const f = applied.value;
+    return has(f.Gender, r.Gender) && has(f.WorkType, r.WorkType) && has(f.Department, r.Department);
+  })
+);
+
+const onApplyFilter = () => {
+  applied.value = filterRef.value.getValues();
+  chipFilter.value = filterRef.value.getChips();
+};
+const onRemoveChip = (chip) => {
+  filterRef.value.removeChip(chip);
+  onApplyFilter();
 };
 
 // const formatDate = (dt) => dt ? new Date(dt).toLocaleDateString() : '—'

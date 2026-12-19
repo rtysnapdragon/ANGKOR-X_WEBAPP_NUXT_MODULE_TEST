@@ -449,7 +449,7 @@ defineExpose({ isOpen, openEyeDropper, eyeDropperSupported })
   gap:           var(--sp-2);
   border:        1px solid var(--c-border);
   border-radius: var(--r-md);
-  background:    var(--c-surface);
+  background:    var(--bg-surface);
   cursor:        pointer;
   font-family:   var(--font-fallback);
   transition:    border-color var(--t-fast) var(--ease-out),
@@ -464,7 +464,7 @@ defineExpose({ isOpen, openEyeDropper, eyeDropperSupported })
   &:hover:not(.rcp-trigger--disabled) {
     border-color: color-mix(in srgb, var(--c-accent) 50%, var(--c-border));
     box-shadow:   var(--glow-accent-sm);
-    background:   color-mix(in srgb, var(--c-accent) 4%, var(--c-surface));
+    background:   color-mix(in srgb, var(--c-accent) 4%, var(--bg-surface));
   }
 
   &--open {
@@ -549,7 +549,7 @@ defineExpose({ isOpen, openEyeDropper, eyeDropperSupported })
 .dark {
   .rcp-u-selector { box-shadow: 0 2px 12px color-mix(in srgb,#000 40%,transparent), 0 0 0 1px var(--c-border); }
   .rcp-u-track    { box-shadow: 0 0 0 1px var(--c-border); }
-  .rcp-trigger    { background: color-mix(in srgb, var(--c-surface) 60%, transparent); }
+  .rcp-trigger    { background: color-mix(in srgb, var(--bg-surface) 60%, transparent); }
   .rcp-panel      { box-shadow: 0 8px 32px color-mix(in srgb,#000 50%,transparent), 0 1px 0 color-mix(in srgb,#fff 4%,transparent) inset; }
 }
 </style>

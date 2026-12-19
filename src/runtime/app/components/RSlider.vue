@@ -206,7 +206,7 @@ watch(isOpen, (open, was) => {
   overflow: hidden;
   border: 0 !important;
   box-shadow: none; // removes the ring (the visible left line)
-  background: var(--bg-content, var(--c-surface));
+  background: var(--bg-content, var(--bg-surface));
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   color: var(--c-text);

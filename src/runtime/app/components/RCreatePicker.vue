@@ -169,7 +169,7 @@ function iconStyle(item) {
 .r-cp {
   width: 100%;
   max-width: 320px;
-  background: var(--c-surface);
+  background: var(--bg-surface);
   border: 1px solid var(--c-border);
   border-radius: var(--ui-radius-lg, 0.75rem);
   padding: 0.75rem;

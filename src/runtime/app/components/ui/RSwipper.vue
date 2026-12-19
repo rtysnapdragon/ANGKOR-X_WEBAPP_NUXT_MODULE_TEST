@@ -621,7 +621,7 @@ defineExpose({
   --rs-accent: var(--c-accent, #ff8c42);
   --rs-accent-2: var(--c-accent-2, #ffb347);
   --rs-bg: var(--c-bg, #f8f5f0);
-  --rs-surface: var(--c-surface, #fff);
+  --rs-surface: var(--bg-surface, #fff);
   --rs-text: var(--c-text, #1a1510);
   --rs-muted: var(--c-muted, #8a7f72);
   --rs-border: var(--c-border, rgba(255, 140, 66, 0.16));

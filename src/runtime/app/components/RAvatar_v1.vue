@@ -471,7 +471,7 @@ const onImageClick = (src) => {
     min-width: 6px !important;
     min-height: 6px !important;
     border-radius: 50%;
-    border: 2px solid var(--c-surface, #fff) !important;
+    border: 2px solid var(--bg-surface, #fff) !important;
     z-index: 1 !important;
 
     &.av-online {

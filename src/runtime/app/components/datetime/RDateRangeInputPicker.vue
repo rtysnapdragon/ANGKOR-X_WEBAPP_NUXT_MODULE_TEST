@@ -44,7 +44,7 @@ const defaultUi = {
     'w-full',
     'rounded-[14px]',  // 15px not work bz of not in tailwind
     'border',
-    'bg-[var(--c-surface)]',
+    'bg-[var(--bg-surface)]',
     'border-[var(--c-border)]',
     'text-[var(--c-text)]',
     'transition-all duration-200',
@@ -60,7 +60,7 @@ const defaultUi = {
   //   border
   //   transition-all
   //   duration-200
-  //   bg-[var(--c-surface)]
+  //   bg-[var(--bg-surface)]
   //   border-[var(--c-border)]
   //   text-[var(--c-text)]
   //   shadow-sm
@@ -465,7 +465,7 @@ const calendarUI = {
 
 // calendar btn inside
 .rcalendar {
-  background: var(--c-surface);
+  background: var(--bg-surface);
   // border-radius: 16px;
 }
 .rcalendar {
@@ -483,7 +483,7 @@ const calendarUI = {
 
     margin: 10px 0 !important;
     border-radius: 8px;
-    background: var(--c-surface);
+    background: var(--bg-surface);
     // border: 0.5px solid var(--c-border);
   }
 
@@ -552,7 +552,7 @@ const calendarUI = {
   height: 40px !important; //base
   width: 100% !important;
   padding: 0 2px 0 12px;
-  background: var(--c-surface);
+  background: var(--bg-surface);
   border: 1px solid var(--c-border);
   border-radius: var(--radius-md) !important;
 
@@ -590,7 +590,7 @@ const calendarUI = {
   padding:       0 !important;
   border-radius: var(--radius-xl) !important;
   border:        1px solid var(--c-border) !important;
-  background:    var(--c-surface) !important;
+  background:    var(--bg-surface) !important;
   box-shadow:    var(--glass-shadow) !important;
   overflow:      hidden !important;
   min-width:     280px;
@@ -618,7 +618,7 @@ const calendarUI = {
   padding:       var(--space-1) var(--space-3);
   border:        1px solid var(--c-border);
   border-radius: var(--radius-md);
-  background:    var(--c-surface);
+  background:    var(--bg-surface);
   color:         var(--c-text);
   font-size:     0.78rem;
   font-family:   var(--font-fallback);

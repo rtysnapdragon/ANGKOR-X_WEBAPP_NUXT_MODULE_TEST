@@ -106,7 +106,7 @@ const mergedUi = computed(() => ({
     'group-data-[state=active]:bg-[var(--c-accent)] group-data-[state=active]:text-white',
     'group-data-[state=active]:ring-2 group-data-[state=active]:ring-[var(--c-accent)] group-data-[state=active]:ring-offset-2 group-data-[state=active]:ring-offset-[var(--c-bg)]',
     // default (upcoming)
-    'bg-[var(--c-surface)] text-[var(--c-muted)] ring-1 ring-[var(--c-border)]',
+    'bg-[var(--bg-surface)] text-[var(--c-muted)] ring-1 ring-[var(--c-border)]',
     // hover on clickable
     'transition-all duration-200',
   ].join(' '),

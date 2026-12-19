@@ -806,7 +806,7 @@ defineExpose({
   font-family: var(--font-fallback);
   border: 1px solid var(--c-border);
   border-radius: var(--r-lg, 16px);
-  background: var(--bg-card, var(--c-surface));
+  background: var(--bg-card, var(--bg-surface));
 
   &__sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -827,7 +827,7 @@ defineExpose({
     button {
       display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.25rem 0.625rem; font: inherit; font-size: 0.75rem; font-weight: 500;
       border: 0; border-radius: calc(var(--r-md, 12px) - 2px); color: var(--c-muted); background: transparent; cursor: pointer;
-      &.is-active { color: var(--c-accent); background: var(--c-surface); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+      &.is-active { color: var(--c-accent); background: var(--bg-surface); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
       &:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 1px; }
     }
   }
@@ -842,7 +842,7 @@ defineExpose({
   }
   &__field {
     display: grid; gap: 0.25rem; min-width: 10rem; font-size: 0.75rem; color: var(--c-muted);
-    input, select { padding: 0.375rem 0.5rem; font: inherit; font-size: 0.8125rem; border: 1px solid var(--c-border); border-radius: var(--r-sm, 8px); color: var(--c-text); background: var(--c-surface); &:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 0; } }
+    input, select { padding: 0.375rem 0.5rem; font: inherit; font-size: 0.8125rem; border: 1px solid var(--c-border); border-radius: var(--r-sm, 8px); color: var(--c-text); background: var(--bg-surface); &:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 0; } }
   }
   &__range { display: flex; align-items: center; gap: 0.375rem; input { flex: 1; min-width: 0; } }
 
@@ -859,7 +859,7 @@ defineExpose({
   &__table {
     width: 100%; border-collapse: collapse; font-size: 0.875rem;
     th, td { padding: 0.625rem 0.875rem; border-bottom: 1px solid var(--c-border); white-space: nowrap; &.is-end { text-align: end; } &.is-center { text-align: center; } &.is-start { text-align: start; } }
-    th { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--c-muted); background: color-mix(in srgb, var(--c-muted) 6%, var(--c-surface)); }
+    th { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--c-muted); background: color-mix(in srgb, var(--c-muted) 6%, var(--bg-surface)); }
     tbody tr { transition: background var(--t-fast, 150ms) var(--ease-out, ease-out); &:hover { background: color-mix(in srgb, var(--c-accent) 5%, transparent); } &:last-child td { border-bottom: 0; } &.is-selected { background: color-mix(in srgb, var(--c-accent) 10%, transparent); } }
     input[type='checkbox'], input[type='radio'] { accent-color: var(--c-accent); }
   }
@@ -893,7 +893,7 @@ defineExpose({
   &__footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: 0.8125rem; color: var(--c-muted); }
   &__summary { margin: 0; }
   &__paging { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
-  &__size { display: inline-flex; align-items: center; gap: 0.5rem; select { padding: 0.25rem 0.375rem; font: inherit; border: 1px solid var(--c-border); border-radius: var(--r-sm, 8px); color: var(--c-text); background: var(--c-surface); } }
+  &__size { display: inline-flex; align-items: center; gap: 0.5rem; select { padding: 0.25rem 0.375rem; font: inherit; border: 1px solid var(--c-border); border-radius: var(--r-sm, 8px); color: var(--c-text); background: var(--bg-surface); } }
   &__prevnext { display: inline-flex; align-items: center; gap: 0.5rem; }
 
   @media (max-width: 640px) {

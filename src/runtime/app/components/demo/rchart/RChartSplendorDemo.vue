@@ -181,7 +181,7 @@ const onError = (e: SplendorError) => log('error', `${e.kind}: ${e.message}`)
   &__muted { font-size: 0.8125rem; color: var(--c-muted); }
   &__row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
   &__row button, &__log-head button {
-    padding: 0.25rem 0.625rem; font: inherit; font-size: 0.75rem; border: 1px solid var(--c-border); border-radius: var(--r-sm, 8px); color: var(--c-text); background: var(--c-surface); cursor: pointer;
+    padding: 0.25rem 0.625rem; font: inherit; font-size: 0.75rem; border: 1px solid var(--c-border); border-radius: var(--r-sm, 8px); color: var(--c-text); background: var(--bg-surface); cursor: pointer;
     &:hover { border-color: var(--c-accent); color: var(--c-accent); }
     &:focus-visible { outline: 2px solid var(--c-accent); }
   }

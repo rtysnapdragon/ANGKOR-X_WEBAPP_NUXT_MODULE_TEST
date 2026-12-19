@@ -472,7 +472,7 @@ function handleMultipleSelect(value) {
     margin-top: var(--sp-2, 8px);
     font-size: 12px;
     line-height: 1.5;
-    background: var(--c-surface);
+    background: var(--bg-surface);
     padding: var(--sp-2, 8px);
     border-radius: var(--r-sm, 8px);
     overflow-x: auto;
