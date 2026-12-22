@@ -249,11 +249,11 @@ import { ref, onMounted, onUnmounted, computed } from "vue"
 
 import { usePermissionConfig } from "~/composables/usePermissionConfig"
 // import { formatDateTime } from "~/composables/useGlobalFunctions"
-import api from "~/helpers/apis"
+const {api} = helper()
 
 const { t } = useI18n()
 const rbac = usePermissionConfig()
-
+const menuStore = useMenuStore()
 // ── Grid ─────────────────────────────────────────────────────────────────────
 const gridBreakpoints = { lg: 1200, md: 996, sm: 768, xs: 480, xxs: 0 }
 // Every breakpoint layout below is authored on a 12-column grid

@@ -129,7 +129,7 @@ function schedule(key) {
   timers.set(key, setTimeout(() => validateField(key), delay.value));
 }
 
-async function validateField(key) {
+async function _validateField(key) {
   console.trace("[RForm] validate=========", key);
   timers.delete(key);
   const run = (runs.get(key) ?? 0) + 1;
@@ -143,6 +143,34 @@ async function validateField(key) {
     : res.error.issues.map((i) => ({ name: [key, ...i.path].join("."), message: i.message }));
   const own = new RegExp(`^${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\.|$)`);
   refRTForm.value?.setErrors(errors, own); // replaces this key's errors only, others stay
+}
+async function validateField(key) {
+  const schema = fieldSchema(key)
+
+  if (!schema || typeof schema.safeParseAsync !== 'function') {
+    return
+  }
+
+  timers.delete(key)
+
+  const run = (runs.get(key) ?? 0) + 1
+  runs.set(key, run)
+
+  const result = await schema.safeParseAsync(props.state[key])
+
+  if (runs.get(key) !== run) return
+
+  const errors = result.success
+    ? []
+    : result.error.issues.map(issue => ({
+        name: [key, ...issue.path].join('.'),
+        message: issue.message
+      }))
+
+  const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const own = new RegExp(`^${escapedKey}(\\.|$)`)
+
+  refRTForm.value?.setErrors(errors, own)
 }
 
 function cancelPending() {

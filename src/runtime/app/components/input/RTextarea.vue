@@ -277,7 +277,7 @@ $colors: (
   .rtxt-textarea:focus,
   .rtxt-textarea:focus-visible {
     outline:      none;
-    border-color: var(--rtxt-accent);
+    border-color: var(--color-primary,var(--rtxt-accent));
     box-shadow: none;
   }
 

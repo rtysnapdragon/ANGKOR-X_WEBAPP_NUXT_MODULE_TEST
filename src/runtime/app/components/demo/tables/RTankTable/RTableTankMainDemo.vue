@@ -30,8 +30,8 @@
       >
       <!-- was: localRows = employees.map(...) -->
         <template #headerTable><h2 class="demo-title">Local data</h2></template>
-                <template #headerLeft>
-          <RBtn :label="t('reload')" @click="apiTable?.reload()" />
+          <template #headerLeft>
+            <RBtn :label="t('reload')" @click="apiTable?.reload()" />
                <div class="demo-selects">
             <RSelect v-model="localResponsive" :required="true" :local-data="{ data: responsiveItems }" pk="value" />
             <RSelect v-model="localDept" :required="true" :local-data="{ data: deptItems }" pk="value" />
@@ -247,9 +247,9 @@ const localFlagOptions = [
 const localFlags = ref(['rowReorder', 'isScroll', 'haveBorder', 'searching', 'reload', 'paging', 'info'])
 const localResponsive = ref(responsiveItems[0])
 
-const _deptItems = [item('', 'All departments'),
+const deptItems = [item('', 'All departments'),
   ...[...new Set(employees.map((e) => e.Department))].map((d) => item(d, d))]
-// const _localDept = ref(deptItems[0])
+const localDept = ref(deptItems[0])
 
 // parent-side filter: changing the `data` prop replaces the rows
 const _filteredRows = computed(() =>
@@ -365,7 +365,7 @@ const apiFlagOptions = [
 const apiFlags = ref(['haveBorder', 'autoload'])
 const apiResponsive = ref(responsiveItems[0])
 
-const _typeItems = [item('', 'All user types'), item(3, 'Member'), item(6, 'User')]
+const typeItems = [item('', 'All user types'), item(3, 'Member'), item(6, 'User')]
 const apiType = ref(typeItems[0])
 
 const _apiConfig = computed(() => ({

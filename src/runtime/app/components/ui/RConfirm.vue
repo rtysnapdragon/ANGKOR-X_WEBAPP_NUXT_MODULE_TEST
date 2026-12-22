@@ -601,7 +601,8 @@ $ease-in: cubic-bezier(0.4, 0, 1, 1);
     font-family: var(--font-400);
     font-size: 0.875rem;
     line-height: 1.55;
-    color: var(--color-sub-text);
+    font-weight: 400;
+    // color: var(--color-sub-text);
   }
   &__extra { margin-top: 0.25rem; }
 

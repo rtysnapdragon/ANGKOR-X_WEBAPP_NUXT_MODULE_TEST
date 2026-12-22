@@ -105,7 +105,7 @@
 
           <!-- #item — content of every other item -->
           <template #item="{ item, index, remove }">
-            <div class="rgd-item" :class="{ 'is-static': item.static }">
+            <RCard class="rgd-item" :class="{ 'is-static': item.static }">
               <header class="rgd-item__head" :class="{ 'rgd-item__handle': item.i === 'handle' }">
                 <span class="rgd-item__id">{{ index }} · {{ item.i }}</span>
                 <button type="button" class="rgd-item__remove" aria-label="Remove" @click.stop="remove">
@@ -115,7 +115,7 @@
               <p class="rgd-item__size">{{ item.w }} × {{ item.h }} @ {{ item.x }}, {{ item.y }}</p>
               <p v-if="NOTES[item.i]" class="rgd-item__note">{{ NOTES[item.i] }}</p>
               <input v-if="item.i === 'handle'" class="rgd-item__no-drag" type="text" placeholder="Typing here never drags" />
-            </div>
+            </RCard>
           </template>
 
           <!-- #empty — shown when there are no items -->
@@ -456,13 +456,14 @@ function log(name, detail = "") {
   height: 100%;
   padding: 0.625rem 0.75rem;
   overflow: hidden;
-  border: 1px solid var(--c-border);
-  border-radius: var(--r-md, 12px);
-  background: var(--bg-surface);
+  border: 0;
+  // border-radius: var(--rounded-md, 12px);
+  background: var(--bg-wrapper);
+  box-shadow: none;
 
   &.is-static {
     border-style: dashed;
-    background: color-mix(in srgb, var(--c-muted) 8%, var(--bg-surface));
+    background: color-mix(in srgb, var(--color-primary) 8%, var(--bg-surface));
   }
 
   &__head {
