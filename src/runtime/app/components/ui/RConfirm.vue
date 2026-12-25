@@ -61,7 +61,7 @@
             <div class="r-confirm__actions">
               <RBtn type="cancel" :label="labelCancel" size="s" variant="solid" :no-icon="true"
                     :disabled="confirmStore.loading" @click.stop="onCancel" />
-              <RBtn :type="btnType" :icon="btnType" :label="labelBtnConfirm" size="s"
+              <RBtn :type="btnType" :icon="btnType" :label="labelBtnConfirm" size="s" :color="btnType"
                     :variant="confirmStore.loading ? 'outline' : 'solid'"
                     :no-icon="!confirmStore.loading" :loading="confirmStore.loading" @click.stop="onConfirm" />
             </div>

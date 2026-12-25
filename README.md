@@ -160,8 +160,30 @@ npm install `
   @tiptap/extension-table@^3
 
 
+Use this version
+pnpm add `
+  @tiptap/core@3.35.3 `
+  @tiptap/pm@3.35.3 `
+  @tiptap/vue-3@3.35.3 `
+  @tiptap/starter-kit@3.35.3 `
+  @tiptap/extension-character-count@3.35.3 `
+  @tiptap/extension-emoji@3.35.3 `
+  @tiptap/extension-file-handler@3.35.3 `
+  @tiptap/extension-highlight@3.35.3 `
+  @tiptap/extension-image@3.35.3 `
+  @tiptap/extension-list@3.35.3 `
+  @tiptap/extension-mathematics@3.35.3 `
+  @tiptap/extension-placeholder@3.35.3 `
+  @tiptap/extension-subscript@3.35.3 `
+  @tiptap/extension-superscript@3.35.3 `
+  @tiptap/extension-table@3.35.3 `
+  @tiptap/extension-text-align@3.35.3 `
+  @tiptap/extension-text-style@3.35.3 `
+  @tiptap/extension-typography@3.35.3
 
+  pnpm add katex@0.18.0
 
+pnpm add -D @tiptap/extension-color@3.35.2
 RVisaulEditor.vue library
 # npm install @tiptap/core @tiptap/pm @tiptap/vue-3 @tiptap/starter-kit @tiptap/extension-text-style @tiptap/extension-text-align @tiptap/extension-highlight @tiptap/extension-subscript @tiptap/extension-superscript @tiptap/extension-list @tiptap/extension-table @tiptap/extension-image @tiptap/extension-placeholder @tiptap/extension-character-count @tiptap/extension-file-handler @tiptap/extension-mathematics katex @floating-ui/dom
 

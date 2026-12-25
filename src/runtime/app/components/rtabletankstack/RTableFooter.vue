@@ -249,11 +249,12 @@ $pg-hover: var(--color-primary-hover, rgba(133, 129, 127, 0.2));
       background: var(--c-active);
       // border-color: $pg-accent;
       border: none;
-      color: var(--c-text) !important;
+      color: black !important;
+      // color: var(--c-text) !important;
       cursor: default;
     }
 
-    &:disabled { opacity: 0.45; cursor: not-allowed; }
+    &:disabled { opacity: 0.45; cursor: not-allowed;color: black !important; }
     &.is-active:disabled { opacity: 1; } // keep the current page readable while loading
 
     // first / previous / next / last: icon size follows font-size

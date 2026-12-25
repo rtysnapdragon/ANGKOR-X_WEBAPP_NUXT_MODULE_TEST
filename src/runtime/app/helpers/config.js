@@ -18,6 +18,8 @@ export default {
 
   apiUrl: serverUrl,
 
+  clfToken: env.VITE_CLOUDFLARE_ANALYTICS_TOKEN,
+
   // Do not expose real secrets in frontend code.
   apiPaths: {
     otherEndpoints: {

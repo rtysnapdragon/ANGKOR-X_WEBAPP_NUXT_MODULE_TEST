@@ -688,3 +688,39 @@ Add a reusable `useBreadCrumb` wrapper that runs on `onMounted` for `pages/conte
 - `RPageHeader` remains a listed reusable component, but it is not part of the novel-setup page pattern.
 - API errors are delegated to `api.onError`; without a handler the wrapper silently leaves manual breadcrumb state unchanged.
 - Reactive config changes trigger API reloads, so expensive loaders should avoid unnecessary dependencies.
+
+## 2026-11-20 - RVisualEditor keyed-plugin duplication fix (CMS host)
+
+Status: implemented; SFC compile verified; CMS host config patched; manual browser QA pending.
+
+### Goal
+
+Fix `RangeError: Adding different instances of a keyed plugin (plugin$)` when `RVisualEditor` is used in `RITHTHY_CMS_MANAGEMENT_NUXT`.
+
+### Files
+
+- `src/runtime/app/components/rvisualeditor/RVisualEditor.vue`
+- `D:/.../RITHTHY_CMS_MANAGEMENT_NUXT/nuxt.config.ts`
+- `.opencode/memory/implementations.md`
+
+### Implementation
+
+- `buildExtensions()` now clones configurable extension instances with `fresh(ext)` (`ext.configure()`) before passing them to `useEditor`.
+- Added duplicate extension-name guard for `props.extensions` (warn + skip) to avoid registering same-name extensions twice.
+- Patched CMS `vite.resolve.dedupe` to include Tiptap/prosemirror packages and added `vite.resolve.alias` entries pointing `@tiptap/*` and `prosemirror-*` to the module's installed copies.
+
+### Contracts / Decisions
+
+- Root cause is mixed/duplicated ProseMirror/Tiptap module instances across the linked module and CMS app; ProseMirror rejects keyed plugins when instances differ.
+- The editor-side `fresh()` hardens against reused extension instances, but host alias/dedupe is required when the app resolves its own Tiptap/PM copies.
+- No prop/API changes.
+
+### Verification
+
+- `RVisualEditor.vue` SFC parse+script+template compile passes via `node_modules/@vue/compiler-sfc`.
+- CMS config patch applied (alias/dedupe lines present).
+
+### Caveats / Follow-ups
+
+- Restart the CMS Nuxt dev server after `nuxt.config.ts` change; Vite alias/dedupe changes are not hot-applied safely.
+- If the error persists, confirm no second `prosemirror-state` copy is loaded (check browser module URLs / Vite optimize deps).

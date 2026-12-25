@@ -1836,11 +1836,11 @@ function onRowReorder(e, diff, edit) {
 </script>
 
 <style lang="scss">
-@use "datatables.net-dt" as dt;
-@use "datatables.net-responsive-dt" as responsive;
-@use "datatables.net-fixedheader-dt" as fixedheader;
-@use "datatables.net-fixedcolumns-dt" as fixedcolumns;
-@use "datatables.net-rowreorder-dt" as rowreorder;
+// @use "datatables.net-dt" as dt;
+// @use "datatables.net-responsive-dt" as responsive;
+// @use "datatables.net-fixedheader-dt" as fixedheader;
+// @use "datatables.net-fixedcolumns-dt" as fixedcolumns;
+// @use "datatables.net-rowreorder-dt" as rowreorder;
 
 .dark {
   .popover-multi-sort-contain {

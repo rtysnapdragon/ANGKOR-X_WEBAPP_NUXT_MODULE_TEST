@@ -10,3 +10,11 @@ allowBuilds:
   '@parcel/watcher': true
   canvas: true
   vue-demi: true
+permissions:
+  '@tanstack/vue-table':
+    skills: [getting-started]
+  ai:
+    skills: false
+skills:
+  dirs:
+    - .agent/skills

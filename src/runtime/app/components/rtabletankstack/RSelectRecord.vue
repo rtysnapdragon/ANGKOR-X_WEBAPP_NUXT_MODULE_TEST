@@ -294,6 +294,7 @@ $pg-hover: var(--color-primary-hover, rgba(133, 129, 127, 0.2));
   direction: ltr !important;        // beats an inherited rtl
   border: 1px solid $pg-border !important;
   background: $pg-surface !important;
+  color: black  !important;
 
   &:hover:not([data-disabled]) { background: $pg-hover !important; }
 }
