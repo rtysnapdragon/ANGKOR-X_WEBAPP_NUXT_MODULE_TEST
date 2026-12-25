@@ -6,7 +6,7 @@ export default (path, isWeb) => {
   const tmpServer = useCookie("tmp_server").value;
   const tmpWebServer = useCookie("tmp_web_server").value;
 
-  if (path.toLowerCase().startsWith("http")) return path;
+  if (path?.toLowerCase().startsWith("http")) return path;
 
   if (!path.startsWith("/")) path = `/${path}`;
 

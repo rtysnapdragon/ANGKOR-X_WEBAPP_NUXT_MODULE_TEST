@@ -1,5 +1,5 @@
 <template>
-  <div class="rty-tbl-wrapper" ref="refWrap" :class="{ 'is-mobile': screen.isMobile }">
+  <div class="rty-tbl-wrapper" ref="refWrap" :class="{ 'is-mobile': screen?.isMobile }">
     <slot name="headerTable" v-if="$slots.headerTable" />
 
     <!-- <RTableHeader :options="opts" v-model:selected="record" v-model:searching="searching"

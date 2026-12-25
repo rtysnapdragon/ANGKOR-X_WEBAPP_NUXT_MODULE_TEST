@@ -91,10 +91,6 @@ const api = {
     // }),
   },
 
-
-  // ── MEDIA (file explorer) ──
-  // Legacy Action-based media library. The explorer UI now talks to
-  // `fileExplorer` below; these stay for older callers.
   media: {
     files: 'api/v1/media/files',
     folders: 'api/v1/media/folders',
@@ -102,24 +98,6 @@ const api = {
     types: 'api/v1/media/types',
   },
 
-  // ── FILE EXPLORER (multi-provider: google / supabase / telegram) ──
-  // REST contract from RAMAGALLERY_FASTAPI `endpoints/file_explorer.py`:
-  //   GET    /providers                       provider configuration status
-  //   GET    /folders                         list folders (Root / ParentId / Search)
-  //   POST   /folders                         create folder
-  //   GET    /folders/{folderId}              folder detail
-  //   PATCH  /folders/{folderId}              rename / move (ParentId=0 -> root)
-  //   DELETE /folders/{folderId}              delete folder
-  //   GET    /files                           list files (FolderId / Root / Provider /
-  //                                           Search / IncludeDeleted, paged)
-  //   POST   /files/upload                    multipart upload (Provider required)
-  //   GET    /files/{fileId}                  file detail
-  //   PATCH  /files/{fileId}                  rename / move (FolderId=0 -> root) / IsPublic
-  //   DELETE /files/{fileId}?Purge=true       soft-delete; purge removes the provider object
-  //   POST   /files/{fileId}/restore          restore a soft-deleted file
-  //   GET    /files/{fileId}/download         stream bytes back from the provider
-  // Plain strings + {placeholders}: callers interpolate and hand the finished
-  // URL to `useHttp` (same convention as `cms` above).
   fileExplorer: {
     providers: 'api/v1/file_explorer/providers',
     // folders: 'api/v1/file_explorer/folders',
@@ -135,55 +113,6 @@ const api = {
       delete:'/api/v1/file_explorer/folders/{folder_id}', // GET
     }
   },
-
-  // - /api/v1/notification/get (POST) - List notifications                                                                                          Create notification API endpoints       
-  //    - /api/v1/notification/countunread (GET) - Get unread count                                                                                     in FastAPI backend                      
-  //    - /api/v1/notification/markallasread (POST) - Mark all as read                                                                                                                          
-  //    - /api/v1/notification/markasread (POST) - Mark single as read                                                                                  Context                                 
-  //    - /api/v1/notification/createtoken (POST) - Create push token                                                                                   73,523 tokens                           
-  //    - /api/v1/notification/delete (GET with Id query param) - Delete single                                                                         7% used                                 
-  //    - /api/v1/notification/deleteall (GET) - Delete all                                                                                             $0.00 spent                             
-  //    - /api/v1/notification/markasreadbytype (POST with TypeCode query) - Mark by type                                                                                                       
-  //    - /api/v1/notification/countunreadbyappmodes (GET) - Count by app modes               
-                                                                                                                
-    //  - PascalCase response fields via schemas ✓                                                                                                                                              
-    //  - App modes: WebApp/Web/Push grouping ✓                                                                                                             OpenCode includes free models       
-    //  - Delete uses GET with query params ✓                                                                                                               so you can start immediately.       
-    //  - List uses POST with payload ✓                                                                                                                                                         
-                                       
-
-
-  // ── NOTIFICATIONS ──
-  // notification: {
-  //   // POST /api/v1/notification/get — list with payload
-  //   get: 'api/v1/notification/unreadOnly', // by user
-  //   list: 'api/v1/notifications/list', //boder filter : Read,Unread, default all list
-    
-  //   // GET /api/v1/notification/countunread — unread count
-  //   getUnread: 'api/v1/notification/countunread',
-    
-  //   // GET /api/v1/notification/countunreadbyappmodes — grouped counts
-  //   countUnreadByAppModes: '/api/v1/notification/countunreadbyappmodes',
-    
-  //   // POST /api/v1/notification/markallasread
-  //   markAllAsRead: '/api/v1/notifications/markallasread',
-    
-  //   // POST /api/v1/notification/markasread — single
-  //   markAsRead: '/api/v1/notifications/markasread',
-    
-  //   // POST /api/v1/notification/createtoken — push token
-  //   createToken: '/api/v1/notification/createtoken',
-  //   createNotificationToken: '/api/v1/notification/createtoken',
-    
-  //   // GET /api/v1/notification/delete?Id=... — delete single (per RULES_SYSTEM.md)
-  //   delete: '/api/v1/notification/clear',
-    
-  //   // GET /api/v1/notification/deleteall — delete all
-  //   deleteAll: '/api/v1/notification/clearall',
-    
-  //   // POST /api/v1/notification/markasreadbytype — mark by type
-  //   markAsReadByType: '/api/v1/notification/markasreadbytype', 
-  // },
 
   // ── NOTIFICATIONS ──
   notification: {
@@ -300,81 +229,119 @@ const api = {
   // ── CMS MANAGEMENT ──
   // Plain strings only. Callers interpolate the `{placeholders}` and hand the
   // finished URL to `useHttp` themselves.
- cms: {
-    meta: 'api/v1/cms_mgmt/meta/get',
-    metaGet: 'api/v1/cms_mgmt/meta/get',
+  cms:{
+    meta: 'api/v1/meta/get',
+    metaGet: 'api/v1/meta/get',
     // {resource} -> pages | menus | menu_items | banners | announcements | ...
-    resource: 'api/v1/cms_mgmt/{resource}',
-    get: 'api/v1/cms_mgmt/{resource}/get',
-    list: 'api/v1/cms_mgmt/{resource}/get',
-    search: 'api/v1/cms_mgmt/{resource}/search',
-    count: 'api/v1/cms_mgmt/{resource}/count',
-    export: 'api/v1/cms_mgmt/{resource}/export',
-    delete: 'api/v1/cms_mgmt/{resource}/delete',
-    validate: 'api/v1/cms_mgmt/{resource}/validate',
-    create: 'api/v1/cms_mgmt/{resource}/create',
-    edit: 'api/v1/cms_mgmt/{resource}/edit',
-    update: 'api/v1/cms_mgmt/{resource}/edit',
-    publish: 'api/v1/cms_mgmt/{resource}/publish',
-    unpublish: 'api/v1/cms_mgmt/{resource}/unpublish',
-    reorder: 'api/v1/cms_mgmt/{resource}/reorder',
-    duplicate: 'api/v1/cms_mgmt/{resource}/duplicate',
-    restore: 'api/v1/cms_mgmt/{resource}/restore',
-    import: 'api/v1/cms_mgmt/{resource}/import',
-    sync: 'api/v1/cms_mgmt/{resource}/sync',
-    connect: 'api/v1/cms_mgmt/{resource}/connect',
-    disconnect: 'api/v1/cms_mgmt/{resource}/disconnect',
-    clear: 'api/v1/cms_mgmt/{resource}/clear',
-    revisions: 'api/v1/cms_mgmt/revisions/get',
-    recordRevisions: 'api/v1/cms_mgmt/revisions/get',
-    revisionDiff: 'api/v1/cms_mgmt/revisions/diff/get',
-    restoreRevision: 'api/v1/cms_mgmt/revisions/restore/edit',
-    revisionsGet: 'api/v1/cms_mgmt/revisions/get',
-    revisionsDiffGet: 'api/v1/cms_mgmt/revisions/diff/get',
-    revisionsRestoreEdit: 'api/v1/cms_mgmt/revisions/restore/edit',
+    resource: 'api/v1/{resource}',
+    get: 'api/v1/{resource}/get',
+    list: 'api/v1/{resource}/get',
+    search: 'api/v1/{resource}/search',
+    count: 'api/v1/{resource}/count',
+    export: 'api/v1/{resource}/export',
+    delete: 'api/v1/{resource}/delete',
+    validate: 'api/v1/{resource}/validate',
+    create: 'api/v1/{resource}/create',
+    edit: 'api/v1/{resource}/edit',
+    update: 'api/v1/{resource}/edit',
+    publish: 'api/v1/{resource}/publish',
+    unpublish: 'api/v1/{resource}/unpublish',
+    reorder: 'api/v1/{resource}/reorder',
+    duplicate: 'api/v1/{resource}/duplicate',
+    restore: 'api/v1/{resource}/restore',
+    import: 'api/v1/{resource}/import',
+    sync: 'api/v1/{resource}/sync',
+    connect: 'api/v1/{resource}/connect',
+    disconnect: 'api/v1/{resource}/disconnect',
+    clear: 'api/v1/{resource}/clear',
+    revisions: 'api/v1/revisions/get',
+    recordRevisions: 'api/v1/revisions/get',
+    revisionDiff: 'api/v1/revisions/diff/get',
+    restoreRevision: 'api/v1/revisions/restore/edit',
+    revisionsGet: 'api/v1/revisions/get',
+    revisionsDiffGet: 'api/v1/revisions/diff/get',
+    revisionsRestoreEdit: 'api/v1/revisions/restore/edit',
     revision: {
-      get: 'api/v1/cms_mgmt/revisions/get',
-      diff: { get: 'api/v1/cms_mgmt/revisions/diff/get' },
-      restore: { edit: 'api/v1/cms_mgmt/revisions/restore/edit' },
+      get: 'api/v1/revisions/get',
+      diff: { get: 'api/v1/revisions/diff/get' },
+      restore: { edit: 'api/v1/revisions/restore/edit' },
     },
-    translations: 'api/v1/cms_mgmt/translations/get',
-    translationsGet: 'api/v1/cms_mgmt/translations/get',
-    translationsCreate: 'api/v1/cms_mgmt/translations/create',
-    translationsDelete: 'api/v1/cms_mgmt/translations/delete',
+    translations: 'api/v1/translations/get',
+    translationsGet: 'api/v1/translations/get',
+    translationsCreate: 'api/v1/translations/create',
+    translationsDelete: 'api/v1/translations/delete',
     translation: {
-      get: 'api/v1/cms_mgmt/translations/get',
-      create: 'api/v1/cms_mgmt/translations/create',
-      delete: 'api/v1/cms_mgmt/translations/delete',
+      get: 'api/v1/translations/get',
+      create: 'api/v1/translations/create',
+      delete: 'api/v1/translations/delete',
     },
-    themes: 'api/v1/cms_mgmt/themes/get',
-    theme: 'api/v1/cms_mgmt/themes/detail/get',
-    themesGet: 'api/v1/cms_mgmt/themes/get',
-    themesDetailGet: 'api/v1/cms_mgmt/themes/detail/get',
-    themesCreate: 'api/v1/cms_mgmt/themes/create',
-    themesEdit: 'api/v1/cms_mgmt/themes/edit',
-    themesPublishEdit: 'api/v1/cms_mgmt/themes/publish/edit',
-    themesDelete: 'api/v1/cms_mgmt/themes/delete',
+    themes: 'api/v1/themes/get',
+    theme: 'api/v1/themes/detail/get',
+    themesGet: 'api/v1/themes/get',
+    themesDetailGet: 'api/v1/themes/detail/get',
+    themesCreate: 'api/v1/themes/create',
+    themesEdit: 'api/v1/themes/edit',
+    themesPublishEdit: 'api/v1/themes/publish/edit',
+    themesDelete: 'api/v1/themes/delete',
     themeApi: {
-      get: 'api/v1/cms_mgmt/themes/get',
-      detail: { get: 'api/v1/cms_mgmt/themes/detail/get' },
-      create: 'api/v1/cms_mgmt/themes/create',
-      edit: 'api/v1/cms_mgmt/themes/edit',
-      publish: { edit: 'api/v1/cms_mgmt/themes/publish/edit' },
-      delete: 'api/v1/cms_mgmt/themes/delete',
+      get: 'api/v1/themes/get',
+      detail: { get: 'api/v1/themes/detail/get' },
+      create: 'api/v1/themes/create',
+      edit: 'api/v1/themes/edit',
+      publish: { edit: 'api/v1/themes/publish/edit' },
+      delete: 'api/v1/themes/delete',
     },
-    webConfig: 'api/v1/cms_mgmt/web_config/get',
-    webConfigGet: 'api/v1/cms_mgmt/web_config/get',
-    webConfigCreate: 'api/v1/cms_mgmt/web_config/create',
-    webConfigEdit: 'api/v1/cms_mgmt/web_config/edit',
-    webConfigDelete: 'api/v1/cms_mgmt/web_config/delete',
+    webConfig: 'api/v1/web_config/get',
+    webConfigGet: 'api/v1/web_config/get',
+    webConfigCreate: 'api/v1/web_config/create',
+    webConfigEdit: 'api/v1/web_config/edit',
+    webConfigDelete: 'api/v1/web_config/delete',
     webConfigApi: {
-      get: 'api/v1/cms_mgmt/web_config/get',
-      create: 'api/v1/cms_mgmt/web_config/create',
-      edit: 'api/v1/cms_mgmt/web_config/edit',
-      delete: 'api/v1/cms_mgmt/web_config/delete',
+      get: 'api/v1/web_config/get',
+      create: 'api/v1/web_config/create',
+      edit: 'api/v1/web_config/edit',
+      delete: 'api/v1/web_config/delete',
     },
-    auditLogs: 'api/v1/cms_mgmt/audit_logs/get',
-    auditLogsGet: 'api/v1/cms_mgmt/audit_logs/get',
+    auditLogs: 'api/v1/audit_logs/get',
+    auditLogsGet: 'api/v1/audit_logs/get',
+  },
+  content: {
+    pages:{
+      list:'api/v1/pages/list',
+      create:'api/v1/pages/create',
+      update:'api/v1/pages/update',
+      delete:'api/v1/pages/delete',
+    },  
+    menus:{
+      list:'api/v1/menus/list',
+      create:'api/v1/menus/create',
+      update:'api/v1/menus/update',
+      delete:'api/v1/menus/delete',
+    },
+    banners:{
+      list:'api/v1/banners/list',
+      create:'api/v1/banners/create',
+      update:'api/v1/banners/update',
+      delete:'api/v1/banners/delete',
+    },
+    announcements:{
+      list: 'api/v1/translations/get',
+      create: 'api/v1/translations/create',
+      update: 'api/v1/translations/update',
+      delete: 'api/v1/translations/delete',
+    },
+    translations:{
+      list: 'api/v1/translations/get',
+      create: 'api/v1/translations/create',
+      update: 'api/v1/translations/update',
+      delete: 'api/v1/translations/delete',
+    },
+    revisions:{
+      list: 'api/v1/revisions/get',
+      restore: 'api/v1/revisions/restore/edit',
+      diffGet: 'api/v1/revisions/diff/get',
+      restoreEdit: 'api/v1/revisions/restore/edit',
+    }
   },
 
   // ── DASHBOARD ──
@@ -386,14 +353,6 @@ const api = {
     ws: 'ws/dashboard',
   },
 
-  // ── RBAC ──
-  // FORUM (posts, categories, tags, series, comments)
-  // REST contract from RAMAGALLERY_FASTAPI `endpoints/{posts,comments}.py`.
-  // Lists: posts/categories/tags/series are `POST .../list` with
-  // `{ page, page_size }`; comments are `GET /comments?PostId=..&page=..`.
-  // Mutations: `POST` to create, `PATCH /{id}` to update (posts / categories /
-  // comments only), `DELETE /{id}` to remove. Every `{id}` is interpolated by
-  // the caller and handed to `useHttp` as a finished URL.
   forum: {
     posts: 'api/v1/posts',
     postsList: 'api/v1/posts/list',
