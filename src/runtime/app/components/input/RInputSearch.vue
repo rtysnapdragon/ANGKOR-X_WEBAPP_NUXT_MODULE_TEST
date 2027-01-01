@@ -83,7 +83,7 @@ defineExpose({ remoteData, ocInput });
   }
 }
 
-.rty-content,
+.rty-content,.r-card,
 .rty-modal,.rty-notification {
   .input-search {
     background: var(--bg-wrapper) !important;
@@ -102,6 +102,12 @@ defineExpose({ remoteData, ocInput });
         box-shadow: none !important;
       }
     }
+  }
+}
+
+.r-card{
+  .input-search {
+    background: var(--color-w-b-5) !important;
   }
 }
 </style>

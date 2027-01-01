@@ -41,6 +41,8 @@
           :name="normalizedIcon"
           aria-hidden="true"
         />
+
+        <RIcon v-else :name="normalizeIcon"/>
       </div>
     </slot>
     <!-- Slot -->
@@ -48,9 +50,7 @@
       <slot />
     </span>
     <!-- Label section -->
-    <div class="btn-label" :class="{ 'text-bold': isLabelBold }">
-      {{ label }}
-    </div>
+    <div v-if="!props.noLabel" class="btn-label" v-html="label" :class="{ 'text-bold': isLabelBold }"></div>
   </button>
 </template>
 <script setup>
@@ -68,6 +68,7 @@ const props = defineProps([
   "iconRight",
   "disabled",
   "noIcon",
+  "noLabel",
   "isIconRight",
   "typeButton",
   "color",
@@ -316,6 +317,11 @@ const icon = computed(() => {
     props.icon?.toLowerCase() == "key"
   )
     return "ri-key-2-line";
+  else if (
+    props.type?.toLowerCase() == "filter" ||
+    props.icon?.toLowerCase() == "filter"
+  )
+    return "ri-filter-3-line";
   else return props.icon;
 });
 
@@ -580,6 +586,10 @@ function actionClick(e) {
     background: var(--r-c-purple);
   }
 
+  &.filter {
+    background: var(--r-c-green);
+  }
+
   &.email {
     background: var(--r-c-orangeRed);
   }
@@ -830,6 +840,20 @@ function actionClick(e) {
   &.reset {
     border: 1px solid var(--r-c-purpleBlack);
     color: var(--r-c-purpleBlack);
+
+    .loader {
+      border: 2px solid var(--color-w-b-6);
+      border-bottom-color: var(--r-c-purpleBlack);
+    }
+
+    &:hover {
+      background: var(--r-c-purpleBlack);
+      color: #ffffff;
+    }
+  }
+  &.filter {
+    border: 1px solid var(--r-c-purpleBlack);
+    color: var(--c-text);
 
     .loader {
       border: 2px solid var(--color-w-b-6);

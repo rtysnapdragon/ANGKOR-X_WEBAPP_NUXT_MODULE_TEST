@@ -9,6 +9,7 @@
     <!-- pc only -->
     <div class="left gap-2" v-if="!screen.isMobile">
       <slot name="headerLeft" />
+      <slot name="headerApplyFilter" />
       <RBtnReload @onClick="emit('reload')" v-if="options?.reload ?? true" />
       <RInputSearch
         v-model.trim="searching"
@@ -18,8 +19,7 @@
         :class="options.classSearch"
         :autofocus="false"
       />
-      <slot name="headerCenter" />
-      <slot name="headerApplyFilter" />
+      <slot name="headerCenter" />  
     </div>
     <div class="right flex gap-2 flex-row items-center" v-if="!screen.isMobile && $slots.headerRight">
       <slot name="headerRight" />

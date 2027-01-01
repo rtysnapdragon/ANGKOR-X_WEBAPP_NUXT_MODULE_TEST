@@ -461,7 +461,11 @@ defineExpose({
     background: var(--bg-wrapper) !important;
   }
 }
-
+.r-card{
+  .r-btn-filter {
+    background: var(--color-w-b-5) !important;
+  }
+}
 .r-popover {
   position: absolute;
   margin-top: 14px;

@@ -38,7 +38,7 @@ const emits = defineEmits<{
     >
       <slot name="header">
         <div class="r-card__title-wrap">
-          <UIcon
+          <RIcon
             v-if="icon"
             :name="icon"
             class="r-card__icon"
@@ -112,29 +112,29 @@ const emits = defineEmits<{
   }
 
   &--pad-none &__body { padding: 0; }
-  &--pad-xs &__body { padding: var(--space-1); }
-  &--pad-s &__body { padding: var(--space-2); }
-  &--pad-sm &__body { padding: var(--space-3); }
+  &--pad-xs &__body { padding: var(--rounded-s); }
+  &--pad-s &__body { padding: var(--rounded-m); }
+  &--pad-sm &__body { padding: var(--rounded-sm); }
   &--pad-md &__body {
-    padding: var(--space-4) var(--space-5);
+    padding: var(--rounded-md) var(--rounded-lg);
   }
   &--pad-lg &__body {
-    padding: var(--space-6) var(--space-8);
+    padding: var(--rounded-xl) var(--rounded-xl);
   }
 
   &__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-3);
-    padding: var(--space-4) var(--space-5);
+    gap: var(--rounded-sm);
+    padding: var(--rounded-md) var(--rounded-lg);
     border-bottom: 1px solid var(--c-border);
   }
 
   &__title-wrap {
     display: flex;
     align-items: center;
-    gap: var(--space-3);
+    gap: var(--rounded-sm);
   }
 
   &__icon {
@@ -159,11 +159,11 @@ const emits = defineEmits<{
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--rounded-m);
   }
 
   &__footer {
-    padding: var(--space-3) var(--space-5);
+    padding: var(--rounded-sm) var(--rounded-lg);
     border-top: 1px solid var(--c-border);
   }
 }

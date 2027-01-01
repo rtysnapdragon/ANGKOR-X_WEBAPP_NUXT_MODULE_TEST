@@ -61,6 +61,14 @@ const vars = computed(() => {
   const v = (p) => `var(--tone-${color.value}${key(p)}, var(--tone-neutral${key(p)}))`
   return { '--t-fill': v('fill'), '--t-on': v('on'), '--t-fg': v('fg') }
 })
+
+const mergeUI = computed(() => {
+  const ui = {
+    base:'r-badge',
+    // root:'r-badge--base',
+  }
+  return { ...ui,...props.ui}
+})
 </script>
 
 <template>
@@ -76,7 +84,7 @@ const vars = computed(() => {
     :trailing-icon="trailingIcon"
     :avatar="avatar"
     :as="as"
-    :ui="ui"
+    :ui="mergeUI"
     class="r-badge-ui tone"
     :class="[
       `tone--${variant}`,
@@ -120,10 +128,17 @@ const vars = computed(() => {
   </UBadge>
 </template>
 
-<style lang="scss" scoped>
+<style lang="scss">
 // Colors / variants live in _color.scss (.tone--*) · sizes in _vars.scss — overrides UBadge's own scale
+.r-badge{
+  background: var(--bg-wrapper);
+  border-color: var(--color-w-b-4);
+  color: var(--color-w-b-1)
+}
+
 .r-badge-ui {
-  border-radius: var(--radius-s, 6px);
+  border-radius: var(--rounded-m, 6px);
+  padding: 7px 10px !important;
   font: inherit;
   font-weight: 500;
   line-height: 1.25;
@@ -167,7 +182,8 @@ const vars = computed(() => {
     width: 0.6em;
     height: 0.6em;
     border-radius: 50%;
-    background: var(--t-dot, currentColor);
+    background: var(--bg-content);
+    // background: var(--t-dot, currentColor);
 
     &.is-pulse {
       animation: r-badge-ui-pulse 1.8s ease-out infinite;

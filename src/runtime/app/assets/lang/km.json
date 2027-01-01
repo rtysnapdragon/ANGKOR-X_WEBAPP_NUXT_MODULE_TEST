@@ -1,4 +1,8 @@
 {
+  "change_theme_mode": "ប្តូររបៀបរចនាប័ទ្ទ",
+  "theme_light": "ពន្លឺ",
+  "theme_dark": "ងងឹត",
+  "theme_system": "ប្រព័ន្ធ",
   "actions": "សកម្មភាព",
   "delete_body": "តើអ្នកពិតជាចង់លុប {name} ដែរឬទេ?",
   "switch_database": "ប្ដូរសាខា",

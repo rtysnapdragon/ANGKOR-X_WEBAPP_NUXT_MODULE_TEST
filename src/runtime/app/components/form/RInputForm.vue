@@ -106,6 +106,8 @@
       :maxRows="input.maxRows"
       :resize="input.resize"
       :autoResize="input.autoResize"
+      :showCount="input.showCount"
+      :maxlength="input.maxlength"
       :textareaClass="input.textareaClass"
       :padded="input.padded"
       :autofocus="input.autofocus"
@@ -497,10 +499,20 @@
       />
     </div>
 
+    <RSwitch
+      v-else-if="input.type == 'switch'"
+      v-model="state[input.name]"
+      :mode="input.mode"
+      :loading="input.loading"
+      :disabled="input.disabled"
+      :readonly="input.readonly"
+      @onChange="(v) => (isNotEmpty(input.onChange) ? input.onChange(v, state) : '')"
+    />
+
     <div v-else-if="input.type == 'file'">
       <FileUpload v-model="state[input.name]" showIconDelete="test" />
     </div>
-
+    
     <RInput
       v-else
       v-model="state[input.name]"
@@ -520,6 +532,7 @@
       :leadingIcon="input.leadingIcon"
       :trailingIcon="input.trailingIcon"
       :autocomplete="input.autocomplete"
+      full-width
       @onInput="
         (v) => (isNotEmpty(input.onInput) ? input.onInput(v, state) : '')
       "
@@ -647,7 +660,7 @@ onMounted(() => {
 });
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .text-below-item {
   font-size: 11px;
   color: var(--color-w-b-3);

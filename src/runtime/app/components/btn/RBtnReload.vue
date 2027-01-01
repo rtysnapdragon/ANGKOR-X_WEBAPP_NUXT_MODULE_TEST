@@ -29,9 +29,14 @@ const emit = defineEmits('onClick')
 }
 
 .rty-content,
-.rty-modal {
+.rty-modal{
   .rty-btn-reload {
     background: var(--bg-wrapper) !important;
+  }
+}
+.r-card{
+  .rty-btn-reload{
+    background: var(--color-w-b-5) !important;
   }
 }
 </style>

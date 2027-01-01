@@ -267,7 +267,7 @@
 </template>
 
 <script setup>
-import linkConfig from '~/assets/json/data_notification_link.json'
+import linkConfig from '../assets/json/data_notification_link.json'
 
 // api.* values are plain strings; query strings are added here
 const { api } = helper()

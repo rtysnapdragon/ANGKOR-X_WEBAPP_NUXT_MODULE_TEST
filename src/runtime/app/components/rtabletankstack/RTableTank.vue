@@ -10,7 +10,7 @@
     </RTableHeader> -->
     <RTableHeader :options="opts" v-model:selected="record" v-model:searching="searching"
       @search-table="searchTable(searching)" @clear-search="clearSearch" @reload="fnReload">
-      <template v-for="s in HEADER_SLOTS.filter((k) => k !== 'headerRight' && $slots[k])" :key="s" #[s]>
+      <template v-for="s in HEADER_SLOTS?.filter((k) => k !== 'headerRight' && $slots[k])" :key="s" #[s]>
         <slot :name="s" />
       </template>
 
@@ -131,7 +131,7 @@
                     role="separator" aria-orientation="vertical"
                     @pointerdown.stop.prevent="startResize($event, h)"
                     @click.stop @dblclick.stop="resetWidth(h.id)"></span>
-                    
+
                   <!-- template: replaces both versions in the header -->
                   <template v-if="h.column?.getCanSort()">
                     <span v-if="sortIcon === 'remix'" class="rt-order" :class="h.column.getIsSorted()">
@@ -185,12 +185,12 @@
                   </span>
                 </template>
               </th>
-            </tr> 
+            </tr>
           </thead>
 
           <tbody ref="refBody">
             <template v-for="row in rows" :key="row.id">
-              <tr class="rt-row" 
+              <tr class="rt-row"
                :class="{ selected: row.getIsSelected(), 'dtr-expanded': row.getIsExpanded(),'is-detail-open': detailOn && isDetailOpen(row)}">
                 <td v-for="(cell, ci) in row.getVisibleCells()" :key="cell.id" :style="[pin(ci), colStyle(mt(cell.column)), rzStyle(cell.column.id, true)]"
                   :class="[mt(cell.column).className, cellCls(cell, row),{ 'rt-resized': userW[cell.column.id] }, { 'dtr-control': cell.column.id === ctlHost && collapsed?.length }]" @mouseenter="hoverTrunc($event, cell)" @click="openTrunc($event, cell)">
@@ -395,13 +395,13 @@ const _opts = computed(() => ({
 }));
 const opts = computed(() => ({
   isScroll:  props.options?.isScroll ?? true ,
-  scrollY: 400, 
-  scrollX: false, 
+  scrollY: 400,
+  scrollX: false,
   info:  props.options?.info ?? true ,
   destroy: props.options?.destroy ?? true ,
   retrieve:  props.options?.retrieve ?? true ,
-  searching: props.options?.searchable ?? true , 
-  paging:  props.options?.paging ?? true , 
+  searching: props.options?.searchable ?? true ,
+  paging:  props.options?.paging ?? true ,
   reload:  props.options?.reload ?? true ,
   order: { idx: 0, dir: "" },
   responsive: "auto",
@@ -484,7 +484,7 @@ const cols = computed(() => {
   const mapped = list.map((c, i) => {
     const key = String(c.id ?? c.data ?? "");
     // inside list.map((c, i) => { const key = ...; return { ...c, ... } })
-    
+
     return {
       ...c,
       idx: i,
@@ -1060,6 +1060,7 @@ function save(body = { Pages: page.value, Records: record.value, Search: query.v
   return state;
 }
 
+const dataForObject = ref(null)
 // ───────────── data (api / local) ─────────────
 async function getData(force = false) {
   let body = { Pages: page.value, Records: record.value, Search: query.value, ...order() };
@@ -1117,7 +1118,8 @@ async function getData(force = false) {
     }
     // if (isNotEmpty(props.api?.where)) res = res?.[props.api.where];
     // if (isNotEmpty(props.api?.where)) res = res?.[props.api.where] ?? res;
-    if (isNotEmpty(props.api?.where)) {res = get(res, props.api.where) ?? res} //support nested paths using Lodash get: where: 'data.content'
+    if(typeof res === "object" ) { dataForObject.value =  res}
+    if (isNotEmpty(props.api?.where)) {res = get(res, props.api.where) ?? res} //support nested paths using Lodash get: where: 'data.content' or 'Data.Content' and another map
     emits("update:dataSrc", res);
     if (isNotEmpty(res?.dataSrc)) res = res.dataSrc;
     if (props.stateKey) emits("onSaveState", save(body, res ?? []));
@@ -1161,7 +1163,7 @@ async function _load(force = false) {
   console.log("[RTableTank] assigned", { got: Array.isArray(res) ? res.length : typeof res, now: resultData.value.length });
 }
 
-async function load(force = false) {
+async function load(force = false) {  // Final list data
   const res = await getData(force);
   if (res === null) return;                    // skipped duplicate / superseded request: keep current rows
   if (!Array.isArray(res)) warnOnce(tBy({
@@ -1203,7 +1205,7 @@ async function boot() {
 }
 watch(pag, toUrl);   // page, rows-per-page, and search-reset all go through `pag`
 
-/* small use : 
+/* small use :
   // "?rt_novel_p=3&rt_novel_n=25": current query without the `novel` payload
   const goBack = () => navigateTo("/novel" + queryParams("novel", "delete"));
 */
@@ -1267,8 +1269,14 @@ watch(() => props.keyTable, async () => {
 
 watch(resultData, (l) => {
   if (isShowSelected.value) return;
+  console.log("dataForObject.value ------------ ", dataForObject.value)
+  console.log("typeof dataForObject.value ------------ ", typeof dataForObject.value)
+  console.log("typeof l ------------ ", typeof l)
+  console.log("Array.isArray(l) ------------ ", Array.isArray(l))
   const r = l?.[0];
-  apiTotal.value = r ? (r.RecordCount || r.RecordsCount || r.RecordCounts || r.TotalRecord || r.Total || l?.length) : 0;
+  // if(Array.isArray(l) && typeof dataForObject.value === "object") { apiTotal.value = dataForObject.value?.Total || dataForObject.value?.TotalRecord; return}
+  if(Array.isArray(l)) return apiTotal.value = r ? (r.RecordCount || r.RecordsCount || r.RecordCounts || r.TotalRecord || r.Total || l?.length) : 0;
+  // apiTotal.value = r ? (r.RecordCount || r.RecordsCount || r.RecordCounts || r.TotalRecord || r.Total || l?.length) : 0;
 });
 
 watch([total, record], () => { // keep the local page index in range after filter / add / remove
@@ -2721,7 +2729,7 @@ $bd: 1px solid var(--border-table);
   //   flex-direction: column;
   //   font-size: 14px;
   //   line-height: 2px !important;
-    
+
   //   i { opacity: 0.125; }
   //   &.asc i:first-child, &.desc i:last-child { opacity: 0.9; }
   // }
@@ -2798,7 +2806,7 @@ $bd: 1px solid var(--border-table);
   // display: inline-block;
   // width: 12px;
   // height: 14px;
-  // vertical-align: middle;          // keeps it level with the header text 
+  // vertical-align: middle;          // keeps it level with the header text
 
   position: absolute;                 // was relative
   right: 12px;
@@ -2974,7 +2982,7 @@ $bd: 1px solid var(--border-table);
     .rt-ms-enter-active, .rt-ms-leave-active { transition-duration: 1ms; }
   }
   .multi-sort-anchor { position: relative; display: inline-block; vertical-align: middle; }
-  
+
   .popover-multi-sort-contain {
     position: absolute;
     top: 0;                    // right-start: top edge aligned with the trigger
@@ -3065,7 +3073,7 @@ $bd: 1px solid var(--border-table);
   }
 
 
-  
+
   // .popover-multi-sort-contain {
   //   display: grid; gap: 2px; font-size: 13px; font-weight: 700; user-select: none;
 

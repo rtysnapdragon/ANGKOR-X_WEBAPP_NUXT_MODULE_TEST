@@ -245,7 +245,7 @@ onBeforeUnmount(() => {
 <style lang="scss">
 @mixin rt-surface {
   color: var(--c-text);
-  background: var(--bg-content) !important;
+  background: var(--bg-wrapper) !important;
   border: 1px solid var(--c-border);
   border-radius: var(--r-sm);
   box-shadow:
@@ -417,7 +417,7 @@ onBeforeUnmount(() => {
 .rtoopip-bg {
   padding: 5px 11px;
   color: var(--c-text);
-  background: var(--bg-content);
+  background: var(--bg-wrapper);
   border: 1px solid var(--c-border);
   box-shadow:
     0 0 4px rgb(0 0 0 / 0.06),

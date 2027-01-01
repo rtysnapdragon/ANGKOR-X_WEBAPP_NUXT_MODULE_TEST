@@ -164,7 +164,7 @@ const props = defineProps({
   closeInside: { type: Boolean, default: true },
 })
 
-const model = defineModel()
+// const model = defineModel()
 // `click` stays declared (as before) so a parent's @click is not forwarded to the wrapper element.
 const emit = defineEmits(['click', 'open', 'close'])
 const slots = useSlots()
@@ -177,13 +177,14 @@ const hasTrigger = () => !!slots.trigger || !slots.anchor
 // ── Open state ──────────────────────────────────────────────────────────────
 // Always a boolean, so UPopover is fully controlled: that is what lets `disabled` veto an
 // open request, and lets close() work in hover mode too.
-const openModel = computed({
-  get: () => !!model.value,
-  set: (v) => {
-    if (v && props.disabled) return
-    model.value = v
-  },
-})
+// const openModel = computed({
+//   get: () => !!model.value,
+//   set: (v) => {
+//     if (v && props.disabled) return
+//     model.value = v
+//   },
+// })
+const openModel = defineModel()
 const open = () => { openModel.value = true }
 const closePanel = () => { openModel.value = false }
 const toggle = () => { openModel.value = !openModel.value }

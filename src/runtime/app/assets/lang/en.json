@@ -1,4 +1,8 @@
 {
+  "change_theme_mode": "Change theme mode",
+  "theme_light": "Light",
+  "theme_dark": "Dark",
+  "theme_system": "System",
   "actions": "Actions",
   "delete_body": "Are you sure you want to delete {name}?",
   "switch_database": "Switch Database",

@@ -15,8 +15,8 @@ Find and replace all on all files (CMD+SHIFT+F):
 --- This generates the correct module structure automatically.
 npx nuxi module init
 
-[![npm version][npm-version-src]][npm-version-href]
-[![npm downloads][npm-downloads-src]][npm-downloads-href]
+[![pnpm version][pnpm-version-src]][pnpm-version-href]
+[![pnpm downloads][pnpm-downloads-src]][pnpm-downloads-href]
 [![License][license-src]][license-href]
 [![Nuxt][nuxt-src]][nuxt-href]
 
@@ -51,88 +51,88 @@ That's it! You can now use My Module in your Nuxt app ✨
   
   ```bash
   # Install dependencies
-  npm install
+  pnpm add
   
   # Generate type stubs
-  npm run dev:prepare
+  pnpm run dev:prepare
   
   # Develop with the playground
-  npm run dev
+  pnpm run dev
   
   # Build the playground
-  npm run dev:build
-  npm run build (vite)
+  pnpm run dev:build
+  pnpm run build (vite)
   
   # Run ESLint
-  npm run lint
+  pnpm run lint
   
   # Run Vitest
-  npm run test
-  npm run test:watch
+  pnpm run test
+  pnpm run test:watch
   
   # Release new version
-  npm run release
+  pnpm run release
   ```
 
 
 
 ## TankStack Table Library
-npm install @tanstack/vue-table
-npm install @tanstack/vue-store
-<!-- npm install @tanstack/vue-table@^9  -->
-npm i sortablejs // sort dragging smooth move row recorder
+pnpm add @tanstack/vue-table
+pnpm add @tanstack/vue-store
+<!-- pnpm add @tanstack/vue-table@^9  -->
+pnpm add sortablejs // sort dragging smooth move row recorder
 
 
 
-Because you use pnpm 10.29.3, avoid using npx nuxi module add for this installation. It attempted to run: npm install -D nuxt-echarts@1.1.0
+Because you use pnpm 10.29.3, avoid using npx nuxi module add for this installation. It attempted to run: pnpm add -D nuxt-echarts@1.1.0
 # Package in this project
 
-npm install vue-grid-layout-v3 --save
+pnpm add vue-grid-layout-v3 --save
 npx nuxi module add echarts ( include vue-echarts,nuxt-echarts,echarts)
-npm install -D nuxt-echarts@1.1.0
-npm install nuxt-echarts echarts
+pnpm add -D nuxt-echarts@1.1.0
+pnpm add nuxt-echarts echarts
 
-npm install cropperjs
+pnpm add cropperjs
 
-npm install wavesurfer.js // audio library
+pnpm add wavesurfer.js // audio library
 
-npm install @nuxt/kit
-npm install fs-extra
-npm i nuxt-swiper swiper
-npm install @nuxt/content
-npm install query-string
+pnpm add @nuxt/kit
+pnpm add fs-extra
+pnpm add nuxt-swiper swiper
+pnpm add @nuxt/content
+pnpm add query-string
 
-npm install better-sqlite3
-npm install @nuxt/module-builder @nuxt/kit typescript -D
+pnpm add better-sqlite3
+pnpm add @nuxt/module-builder @nuxt/kit typescript -D
 
-npm install -D sass-embedded
-npm install -D sass
-npm install axios
-npm install zod
-npm install v-calendar@3
-npm install @headlessui/vue
-npm install defu //If defu is only used during development and is not needed by consumers, you can instead configure your build to externalize it. But since your module imports it at runtime, declaring it as a dependency is generally the safer choice.
+pnpm add -D sass-embedded
+pnpm add -D sass
+pnpm add axios
+pnpm add zod
+pnpm add v-calendar@3
+pnpm add @headlessui/vue
+pnpm add defu //If defu is only used during development and is not needed by consumers, you can instead configure your build to externalize it. But since your module imports it at runtime, declaring it as a dependency is generally the safer choice.
 
 
-npm install v-calendar
-npm install vue-screen-utils
-npm install @easylogic/colorpicker
-npm install @popperjs/core
+pnpm add v-calendar
+pnpm add vue-screen-utils
+pnpm add @easylogic/colorpicker
+pnpm add @popperjs/core
 npx nuxt upgrade
 
-npm install gsap
+pnpm add gsap
 
-npm install fabric   // For Canvas editor like canva.com
+pnpm add fabric   // For Canvas editor like canva.com
 
 </details>
 
 <!-- Badges -->
 
-[npm-version-src]: https://img.shields.io/npm/v/my-module/latest.svg?style=flat&colorA=020420&colorB=00DC82
-[npm-version-href]: https://npmjs.com/package/my-module
-[npm-downloads-src]: https://img.shields.io/npm/dm/my-module.svg?style=flat&colorA=020420&colorB=00DC82
-[npm-downloads-href]: https://npm.chart.dev/my-module
-[license-src]: https://img.shields.io/npm/l/my-module.svg?style=flat&colorA=020420&colorB=00DC82
+[pnpm-version-src]: https://img.shields.io/pnpm/v/my-module/latest.svg?style=flat&colorA=020420&colorB=00DC82
+[pnpm-version-href]: https://npmjs.com/package/my-module
+[pnpm-downloads-src]: https://img.shields.io/pnpm/dm/my-module.svg?style=flat&colorA=020420&colorB=00DC82
+[pnpm-downloads-href]: https://pnpm.chart.dev/my-module
+[license-src]: https://img.shields.io/pnpm/l/my-module.svg?style=flat&colorA=020420&colorB=00DC82
 [license-href]: https://npmjs.com/package/my-module
 [nuxt-src]: https://img.shields.io/badge/Nuxt-020420?logo=nuxt
 [nuxt-href]: https://nuxt.com
@@ -143,13 +143,13 @@ npm install fabric   // For Canvas editor like canva.com
 - Need to install manual packages more
 ```bash
 //For REEditor
-npm install @tiptap/extension-image
-npm install @tiptap/extension-text-align
-npm install @tiptap/extension-emoji
+pnpm add @tiptap/extension-image
+pnpm add @tiptap/extension-text-align
+pnpm add @tiptap/extension-emoji
 
-npm install @tiptap/extension-text-style
+pnpm add @tiptap/extension-text-style
 
-npm install `
+pnpm add `
   @tiptap/core@^3 `
   @tiptap/pm@^3 `
   @tiptap/vue-3@^3 `
@@ -185,9 +185,9 @@ pnpm add `
 
 pnpm add -D @tiptap/extension-color@3.35.2
 RVisaulEditor.vue library
-# npm install @tiptap/core @tiptap/pm @tiptap/vue-3 @tiptap/starter-kit @tiptap/extension-text-style @tiptap/extension-text-align @tiptap/extension-highlight @tiptap/extension-subscript @tiptap/extension-superscript @tiptap/extension-list @tiptap/extension-table @tiptap/extension-image @tiptap/extension-placeholder @tiptap/extension-character-count @tiptap/extension-file-handler @tiptap/extension-mathematics katex @floating-ui/dom
+# pnpm add @tiptap/core @tiptap/pm @tiptap/vue-3 @tiptap/starter-kit @tiptap/extension-text-style @tiptap/extension-text-align @tiptap/extension-highlight @tiptap/extension-subscript @tiptap/extension-superscript @tiptap/extension-list @tiptap/extension-table @tiptap/extension-image @tiptap/extension-placeholder @tiptap/extension-character-count @tiptap/extension-file-handler @tiptap/extension-mathematics katex @floating-ui/dom
 
-npm install `
+pnpm add `
   @tiptap/core `
   @tiptap/pm `
   @tiptap/vue-3 `
@@ -207,11 +207,11 @@ npm install `
   katex `
   @floating-ui/dom
 
-npm install @tiptap/extension-typography
+pnpm add @tiptap/extension-typography
 
-npm install fabric@^7.4.0 cropperjs dompurify zod
+pnpm add fabric@^7.4.0 cropperjs dompurify zod
 
-npm install -D sass-embedded
+pnpm add -D sass-embedded
 
 
 
@@ -220,21 +220,21 @@ npm install -D sass-embedded
 
 
 //For RAi
-npm install ai @ai-sdk/gateway @ai-sdk/vue
+pnpm add ai @ai-sdk/gateway @ai-sdk/vue
 
-npm install ai @ai-sdk/anthropic  // AI SDK is using Anthropic API free
+pnpm add ai @ai-sdk/anthropic  // AI SDK is using Anthropic API free
 
-npm install ai @ai-sdk/google
+pnpm add ai @ai-sdk/google
 
 
 The AI SDK makes it easy to support Anthropic, OpenAI, Gemini, etc., by creating a provider registry. That lets you switch models without rewriting your application.
 ```
-npm install --legacy-peer-deps
+pnpm add --legacy-peer-deps
 
 Remove-Item -Recurse -Force node_modules
 Remove-Item -Force package-lock.json
-npm cache clean --force
-npm install
+pnpm cache clean --force
+pnpm add
 
 
 
@@ -254,8 +254,8 @@ git push origin v1.0.0
 
 
 ## Build CDN with host
-npm run prepack
-npm pack
+pnpm run prepack
+pnpm pack
 will create new file webapp-nuxt-module-1.0.0.tgz
 and need to config in package.json
 
@@ -272,8 +272,8 @@ Make sure your module is correctly configured to include the dist/ directory in 
 
 Run the pack command in your module repository:
 ```bash
-npm run prepack
-npm pack
+pnpm run prepack
+pnpm pack
 ```
 
 Step 2: Create a GitHub Release and Upload the Tarball

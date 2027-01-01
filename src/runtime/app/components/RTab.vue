@@ -70,7 +70,7 @@ const tabs = computed(() => // Support remixicon
 )
 /*
 Support Remixicon
-Write Iconify names directly 
+Write Iconify names directly
 Use icon: 'i-ri-eye-line' or 'ri:eye-line' in the items, with no change to RTab. This is the plain Nuxt UI way, and it's what I'd use for new code.
 */
 const _active = computed(() => model.value ?? props.items[0]?.value)
@@ -294,7 +294,8 @@ defineExpose({
   justify-content: center;
   line-height: 1;             // remove font-dependent extra leading
   padding: 0 12px;            // was 5px 12px: height + flex now handle vertical space
-  
+  height: 37px !important;
+
   // padding: 5px 12px;
   border-radius: var(--r-md, 8px);
   color: var(--c-muted);
@@ -373,6 +374,7 @@ defineExpose({
   box-shadow: none !important;
   padding: 12px 0 !important;
   transition: all 510ms ease; /* same as common .r-tabs__trigger */
+  height: 36px !important;
 }
 
 /* Remove default active background */
@@ -415,6 +417,7 @@ defineExpose({
   font-weight: 500;
   transition: all 510ms ease; /* same as common .r-tabs__trigger */
   // transition: color 250ms ease, background-color 250ms ease;
+  height: 35px !important;
 
   &:hover:not(:disabled):not([data-state='active']) {
     color: var(--c-text);
@@ -489,7 +492,7 @@ mergedUI already merges any ui slot key, so you can pass size classes directly:
 vue
 <RTab variant="pill" :items="items" :ui="{ leadingIcon: 'size-5' }" />
 <RTab variant="pill" :items="items" style="--r-tabs-icon-size: 20px" />
-<RTab variant="pill" :items="items" style="--r-tabs-icon-size: 20px" />    per instance / area 
+<RTab variant="pill" :items="items" style="--r-tabs-icon-size: 20px" />    per instance / area
 <RTab variant="pill" :items="items" :ui="{ leadingIcon: 'size-6' }" />  Tailwind class
 
 <RTab v-model="active" :items="items" />                  original, no border

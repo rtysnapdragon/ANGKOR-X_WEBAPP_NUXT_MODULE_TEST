@@ -24,6 +24,7 @@ function toggle() {
   if (props.disabled || props.readonly || props.loading) return
   model.value = !model.value
   emit('onChange', model.value)
+  console.log( "onChange RSwitch --------", model.value)
 }
 </script>
 

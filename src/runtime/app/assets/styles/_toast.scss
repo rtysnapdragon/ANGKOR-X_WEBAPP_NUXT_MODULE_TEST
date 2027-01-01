@@ -1,0 +1,55 @@
+// doubled class and element selectors outrank Nuxt UI utilities without !important
+
+.r-toaster{
+  z-index: 99999999999999999 !important;
+  // width: calc(100dvw - 2rem) !important;
+}
+.r-toast {
+  background-color: var(--bg-wrapper) !important;
+  border-radius: var(--rounded-md) !important;
+  box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.15);
+  z-index: 99999999999999999 !important;
+
+  &__wrapper { // in side r-toast root
+    border-radius: 50%;
+    border-radius: inherit;
+  }
+
+  &__title {
+    font-family: var(--font-400);
+    color: var(--c-text);
+    font-weight: bold !important;
+  }
+
+  &__desc {
+    font-family: var(--font-400);
+    color: var(--color-w-b-2) !important;
+  }
+
+  &__icon {
+    color: var(--c-accent) !important;
+  }
+
+  &__progress {
+    // height: 30px;
+    // color: var(--color-primary) !important;
+    background: var(--bg-content) !important;
+    border-radius: var(--rounded-md)  var(--rounded-md) !important;
+  }
+
+  &__indicator {
+    height: 30px;
+    // color: var(--color-primary) !important;
+    background: var(--bg-content) !important;
+    border-radius: var(--rounded-md)  var(--rounded-md) !important;
+  }
+
+  &__close{
+    cursor: pointer;
+  }
+
+  &__base{
+    height: 30px !important;
+    background: rgb(125, 250, 0) !important;
+  }
+}

@@ -1,6 +1,28 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Noto+Sans+Khmer:wght@400;500;700&family=Kantumruy+Pro:wght@400;500;700&family=Battambang:wght@400;700&family=Hanuman:wght@400;700&family=Nokora:wght@400;700&family=Siemreap&family=Suwannaphum:wght@400;700&family=Koh+Santepheap:wght@400;700&family=Kdam+Thmor+Pro&family=Bayon&family=Moul&display=swap');
 
 
+:root {
+  --font-200: "en-200", "km-200";
+  --font-300: "en-300", "km-300";
+  --font-400: "en-400", "km-400";
+  --font-500: "en-500", "km-500";
+  --font-600: "en-600", "km-600";
+  --font-700: "en-700", "km-700";
+  --font-800: "en-800", "km-800";
+  --font-900: "en-900", "km-900";
+}
+
+// $font-200: "en-200", "km-200";
+// $font-300: "en-300", "km-300";
+// $font-400: "en-400", "km-400";
+// $font-500: "en-500", "km-500";
+// $font-600: "en-600", "km-600";
+// $font-600: "en-700", "km-700";
+// $font-600: "en-800", "km-800";
+// $font-600: "en-900", "km-900";
+
+
+// ---------- Khmer Fonts ------------------
 @font-face {
   font-family: "km-200";
   src: url('../fonts/NotoSansKhmer-Regular.woff2');
@@ -14,7 +36,7 @@
 @font-face {
   font-family: "km-400";
   src: url('../fonts/NotoSansKhmer-Regular.woff2');
-  font-weight: 400;
+  font-weight: bold;
 }
 
 @font-face {
@@ -42,7 +64,7 @@
   src: url('../fonts/NotoSansKhmer-Bold.woff2');
 }
 
-// En
+// ---------- English Fonts ------------------
 @font-face {
   font-family: "en-200";
   src: url('../fonts/Inter-Regular.woff2');
@@ -56,6 +78,7 @@
 @font-face {
   font-family: "en-400";
   src: url('../fonts/Inter-Regular.woff2');
+  font-weight: bold;
 }
 
 @font-face {
@@ -82,23 +105,3 @@
   font-family: "en-900";
   src: url('../fonts/Nokora-Bold.woff2');
 }
-
-:root {
-  --font-200: "en-200", "km-200";
-  --font-300: "en-300", "km-300";
-  --font-400: "en-400", "km-400";
-  --font-500: "en-500", "km-500";
-  --font-600: "en-600", "km-600";
-  --font-600: "en-700", "km-700";
-  --font-600: "en-800", "km-800";
-  --font-600: "en-900", "km-900";
-}
-
-// $font-200: "en-200", "km-200";
-// $font-300: "en-300", "km-300";
-// $font-400: "en-400", "km-400";
-// $font-500: "en-500", "km-500";
-// $font-600: "en-600", "km-600";
-// $font-600: "en-700", "km-700";
-// $font-600: "en-800", "km-800";
-// $font-600: "en-900", "km-900";

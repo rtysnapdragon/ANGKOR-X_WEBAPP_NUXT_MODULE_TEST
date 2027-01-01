@@ -874,9 +874,9 @@ defineExpose({
   max-width: 100%;
   min-width: 0;
   color: var(--c-text);
-  font-family: var(--font-fallback);
+  font-family: var(--font-400, var(--font-fallback));
   border: 1px solid transparent;
-  border-radius: var(--r-lg, 16px);
+  border-radius: var(--rounded-lg, 16px);
   background: transparent;
   transition: box-shadow var(--t-base, 250ms) var(--ease-out, ease-out);
 
@@ -886,9 +886,15 @@ defineExpose({
 
   // ── Variants ───────────────────────────────────────────────────────────────
   &--card {
-    border-color: var(--c-border);
-    background: var(--bg-card, var(--bg-surface));
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+    border-color: none;
+    border: none;
+    outline: none;
+    background: var(--bg-content, var(--bg-surface));
+    // box-shadow: 0 1px 3px rgb(0 0 0 / 0.04);
+    box-shadow:
+      0 0 4px rgb(0 0 0 / 0.06),
+      0 0 10px rgb(0 0 0 / 0.05),
+      0 2px 8px rgb(0 0 0 / 0.06);
   }
 
   &--outline {

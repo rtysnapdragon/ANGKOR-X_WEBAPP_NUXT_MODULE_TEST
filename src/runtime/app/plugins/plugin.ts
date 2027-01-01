@@ -17,32 +17,24 @@ export default defineNuxtPlugin((nuxtApp) => {
   // SSR-safe default: assume online until the client reports its state.
   const online = ref(true);
 
-  if (import.meta.client) {
-    const updateSize = () => {
-      screen.setSize(window.innerWidth, window.innerHeight);
-    };
-
-    const updateOnline = () => {
-      online.value = navigator.onLine;
-    };
-
-    // Initial browser state
-    updateSize();
-    updateOnline();
-
-    // Register listeners
-    window.addEventListener("resize", updateSize);
-    window.addEventListener("online", updateOnline);
-    window.addEventListener("offline", updateOnline);
-
-    // Cleanup
-    if (import.meta.hot) {
-      import.meta.hot.dispose(() => {
-        window.removeEventListener("resize", updateSize);
-        window.removeEventListener("online", updateOnline);
-        window.removeEventListener("offline", updateOnline);
-      });
-    }
+  const updateSize = () => {
+    screen.setSize(window.innerWidth, window.innerHeight);
+  };
+  const updateOnline = () => { online.value = navigator.onLine; };
+  // Initial browser state
+  updateSize();
+  updateOnline();
+  // Register listeners
+  window.addEventListener("resize", updateSize);
+  window.addEventListener("online", updateOnline);
+  window.addEventListener("offline", updateOnline);
+  // Cleanup in dev HMR
+  if (import.meta.hot) {
+    import.meta.hot.dispose(() => {
+      window.removeEventListener("resize", updateSize);
+      window.removeEventListener("online", updateOnline);
+      window.removeEventListener("offline", updateOnline);
+    });
   }
 
   nuxtApp.provide("isOnline", () => online.value);

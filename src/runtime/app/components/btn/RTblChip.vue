@@ -12,9 +12,11 @@
         </div>
         <span class="text-xs whitespace-nowrap">{{ item.value }}</span>
       </div>
-      <div class="r-chip-cancel" v-if="!item.isNotRemove">
-        <i class="ri-close-line transition-all cursor-pointer hover:opacity-75" @click="onRemove(i)"></i>
-      </div>
+      <RTooltip :text="`${$t('remove')} ${item.value}`">
+        <div class="r-chip-cancel" v-if="!item.isNotRemove">
+          <i class="ri-close-line transition-all cursor-pointer hover:opacity-75" @click="onRemove(i)"></i>
+        </div>
+      </RTooltip>
     </div>
   </div>
 </template>

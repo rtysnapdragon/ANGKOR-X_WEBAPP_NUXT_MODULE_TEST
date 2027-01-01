@@ -18,16 +18,16 @@ export const useHttp = async (
   const toast = useToast();
   const isOnline = useOnline();
   try {
-    if (!isOnline.value) {
-      throw {
-        response: {
-          data: {
-            Message: "No internet connection",
-            StatusCode: 1001,
-          },
-        },
-      };
-    }
+    // if (!isOnline.value) {
+    //   throw {
+    //     response: {
+    //       data: {
+    //         Message: "No internet connection",
+    //         StatusCode: 1001,
+    //       },
+    //     },
+    //   };
+    // }
 
     if (!options?.isGlobal) { //At this that cause reject request to backend with no any requests
       await useRefreshToken();

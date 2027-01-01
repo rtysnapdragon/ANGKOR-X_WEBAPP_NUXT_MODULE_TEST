@@ -8,7 +8,7 @@ const api = {
       update:'api/v1/database/update',
       delete:'api/v1/database/delete',
     },
-  
+
   // ── LOCALIZATION (address catalogue) ──
   // POST-only CRUD: body `Action` = list | get | create | update | sync.
   // DELETE rides a GET: `?Action=delete&Id=..|Code=..` (superuser only).
@@ -24,14 +24,14 @@ const api = {
     countries: {
       list: 'api/v1/address/countries',
       // New: Get single country by Code (e.g., Cambodia only)
-      getByCode: (code) => useHttp('/api/v1/address/countries', { 
-        method: 'POST', 
-        data: { Action: 'get', Code: code } 
+      getByCode: (code) => useHttp('/api/v1/address/countries', {
+        method: 'POST',
+        data: { Action: 'get', Code: code }
       }),
       // New: Get Cambodia specifically
-      getCambodia: () => useHttp('/api/v1/address/countries', { 
-        method: 'POST', 
-        data: { Action: 'get', Code: 'KH' } 
+      getCambodia: () => useHttp('/api/v1/address/countries', {
+        method: 'POST',
+        data: { Action: 'get', Code: 'KH' }
       }),
       count: 'api/v1/address/countries/count',
     },
@@ -159,7 +159,7 @@ const api = {
     existusername: "/api/v1/users/existusername",
     existphone: "/api/v1/users/existphone",
     phoneChange:'/api/v1/users/phoneChange',
-    
+
     /* User account operations*/
     changePassword:'api/v1/user/changePassword',
     changePhone: '/api/v1/user/changePhone',
@@ -305,13 +305,14 @@ const api = {
     auditLogs: 'api/v1/audit_logs/get',
     auditLogsGet: 'api/v1/audit_logs/get',
   },
+
   content: {
     pages:{
       list:'api/v1/pages/list',
       create:'api/v1/pages/create',
       update:'api/v1/pages/update',
       delete:'api/v1/pages/delete',
-    },  
+    },
     menus:{
       list:'api/v1/menus/list',
       create:'api/v1/menus/create',
@@ -341,6 +342,43 @@ const api = {
       restore: 'api/v1/revisions/restore/edit',
       diffGet: 'api/v1/revisions/diff/get',
       restoreEdit: 'api/v1/revisions/restore/edit',
+    },
+    novelSetups:{
+      authors:{
+        list: '/api/v1/authors/list',
+        get: '/api/v1/authors/get',
+        slugGet: '/api/v1/authors/slug/get',
+        create: '/api/v1/authors/create',
+        update: '/api/v1/authors/update',
+        delete: '/api/v1/authors/delete?Id=',
+      },
+      novels: {
+        list: 'api/v1/novels/list',
+        get: 'api/v1/novels/get',
+        create: 'api/v1/novels/create',
+        update: 'api/v1/novels/update',
+        delete: '/api/v1/novels/delete?Id=',
+      },
+      volumes: {
+        list: 'api/v1/novels/volumes/list',
+        create: 'api/v1/novels/volumes/create',
+        update: 'api/v1/novels/volumes/update',
+        delete: '/api/v1/novels/volumes/delete?Id=',
+      },
+      chapters: {
+        list: 'api/v1/novels/chapters/list',
+        get: 'api/v1/novels/chapters/get',
+        create: 'api/v1/novels/chapters/create',
+        update: 'api/v1/novels/chapters/update',
+        delete: '/api/v1/novels/chapters/delete?Id=&NovelId=',
+      },
+      genres: {
+        list: 'api/v1/novel_genres/list',
+        get: 'api/v1/novel_genres/get',
+        create: 'api/v1/novel_genres/create',
+        update: 'api/v1/novel_genres/update',
+        delete: '/api/v1/novel_genres/delete',
+      },
     }
   },
 

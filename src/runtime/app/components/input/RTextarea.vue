@@ -70,7 +70,8 @@ const resolvedPlaceholder = computed(() =>
 )
 
 // ── Counter ────────────────────────────────────────────────
-const limit       = computed(() => Number(props.maxlength) || 0)
+const limit       = computed(() => Number(props.maxlength || 0))
+console.log("limit --------------- ", limit.value)
 const showCounter = computed(() => props.showCount && limit.value > 0)
 const charCount   = computed(() => String(model.value ?? props.defaultValue ?? '').length)
 const nearLimit   = computed(() => charCount.value >= limit.value * 0.9)
@@ -79,7 +80,7 @@ const nearLimit   = computed(() => charCount.value >= limit.value * 0.9)
 const mergedUi = computed(() => ({
   ...props.ui,
   root: ['w-full', props.ui?.root].filter(Boolean).join(' '),
-  base: ['rtxt-textarea', props.ui?.base].filter(Boolean).join(' '),
+  base: ['rtxt-textarea',charCount === limit ? 'rtxt-textarea--limit': '', props.ui?.base].filter(Boolean).join(' '),
 }))
 
 // class/style belong to our root; everything else goes to UTextarea
@@ -112,7 +113,6 @@ defineExpose({
     :data-highlight="highlight ? '' : undefined"
   >
     <label v-if="floatingLabel" class="rtxt-label" :for="id">{{ floatingLabel }}</label>
-
     <div class="rtxt-field" :class="{ 'rtxt-field--counter': showCounter }">
       <UTextarea
         ref="inner"
@@ -294,6 +294,16 @@ $colors: (
 
     &:focus,
     &:focus-visible { border-color: var(--rtxt-danger); }
+  }
+
+  .rtxt-textarea--limit{
+    // --rtxt-ring:  color-mix(in srgb, var(--rtxt-danger) 18%, transparent);
+    // border-color: var(--rtxt-danger) !important;
+    border: 3px solid blue;
+    background-color: #fff !important;
+
+    &:focus,
+    &:focus-visible { border-color: transparent !important; }
   }
 
   .rtxt-textarea:read-only:not(:disabled) { background: var(--rtxt-bg-soft); }

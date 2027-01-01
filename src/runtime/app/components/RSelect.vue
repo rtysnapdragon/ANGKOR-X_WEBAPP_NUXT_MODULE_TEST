@@ -9,9 +9,12 @@
         :clear-search-on-close="true" trailing :required="true" :leadingIcon="leadingIcon"
       size="md" :disabled="props.disabled ?? false" :multiple="multiple" :by="pk" @update:modelValue="fnSelect" :class="fullWidth ? 'w-full' : 'w-[11/12]'">
       <template #default="{ modelValue,open,ui }" v-if="!multiple">
+            {{ console.log("fnName(modelValue) ---------------- ",fnName(modelValue)) }}
+
         <slot name="iconLeading" v-if="$slots.iconLeading" />
         <slot v-if="$slots.leading && isNotEmpty(modelValue) && !modelValue.isDefault" name="leading" :data="modelValue" />
-        <RTruncatedText :text="fnName(modelValue)" class="truncated-select text-[13px] color-w-b-1 flex-1 w-full text-left"
+        
+        <RTruncatedText :text="fnName(modelValue)" class="truncated-select text-[13px] flex-1 w-full text-left"
           v-else-if="isNotEmpty(modelValue) && !modelValue.isDefault && isEmpty(templateLeading?.labelKey || templateLeading?.labelKeyEn)" />
         <!-- <div v-else-if="isNotEmpty(modelValue) && !modelValue.isDefault && isEmpty(templateLeading?.labelKey || templateLeading?.labelKeyEn)"  class="flex-1 min-w-0">
           <RTruncatedText :text="$tBy({ en: modelValue.NameEnglish, km: modelValue.Name })" class="text-[13px] color-w-b-1" />
@@ -45,7 +48,6 @@
             <span v-if="$slots.leading && !(item?.isSelectAll || item?.isDefault)">
               <slot name="leading" :data="item"></slot>
             </span>
-
             <RTruncatedText :text="fnName(item)" class="text-[13px] color-w-b-1"
               v-else-if="!$slots.leading && isEmpty(templateLeading?.labelKey || templateLeading?.labelKeyEn)" />
 
@@ -1277,7 +1279,7 @@ function fnGenerateTextSubLabel(data, template) {
   border: 0 !important;
   // background: var(--color-w-b-5) !important;
   cursor: pointer !important;
-  color: var(--c-text) !important;
+  color: var(--color-w-b-2) !important;
   transition: .2s;
 
   &:hover {

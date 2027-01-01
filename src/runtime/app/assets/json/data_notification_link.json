@@ -1,0 +1,286 @@
+[
+  {
+    "Title": "Dashboard",
+    "ReferenceType": "DASHBOARD",
+    "Link": "/dashboard",
+    "LinkModule": "dashboard"
+  },
+  {
+    "Title": "File System",
+    "ReferenceType": "FILE_SYSTEM",
+    "Link": "/file_system",
+    "LinkModule": "file_explorer_management"
+  },
+  {
+    "Title": "Explorer",
+    "ReferenceType": "FILE_SYSTEM_EXPLORER",
+    "Link": "/file_system/explorer",
+    "LinkModule": "file_explorer_management"
+  },
+  {
+    "Title": "Overview",
+    "ReferenceType": "FILE_SYSTEM_OVERVIEW",
+    "Link": "/file_system/overview",
+    "LinkModule": "file_explorer_management"
+  },
+  {
+    "Title": "Cloud Storage",
+    "ReferenceType": "CLOUD_STORAGE",
+    "Link": "/cloud_storage",
+    "LinkModule": "file_explorer_management"
+  },
+  {
+    "Title": "Media",
+    "ReferenceType": "MEDIA",
+    "Link": "/media",
+    "LinkModule": "file_explorer_management"
+  },
+  {
+    "Title": "Novel Setup",
+    "ReferenceType": "NOVELS",
+    "Link": "/novel_setup",
+    "LinkModule": "content"
+  },
+  {
+    "Title": "Authors",
+    "ReferenceType": "NOVELS_AUTHORS",
+    "Link": "/novel_setup/authors",
+    "LinkModule": "content"
+  },
+  {
+    "Title": "Genres",
+    "ReferenceType": "NOVELS_GENRES",
+    "Link": "/novel_setup/genres",
+    "LinkModule": "content"
+  },
+  {
+    "Title": "Novel",
+    "ReferenceType": "NOVELS_NOVEL",
+    "Link": "/novel_setup/novel",
+    "LinkModule": "content"
+  },
+  {
+    "Title": "Forum",
+    "ReferenceType": "FORUM",
+    "Link": "/forum",
+    "LinkModule": "content"
+  },
+  {
+    "Title": "Pages",
+    "ReferenceType": "PAGE",
+    "Link": "/pages",
+    "LinkModule": "content"
+  },
+  {
+    "Title": "Menus",
+    "ReferenceType": "MENUS",
+    "Link": "/menus",
+    "LinkModule": "content"
+  },
+  {
+    "Title": "Menu Items",
+    "ReferenceType": "MENU_ITEMS",
+    "Link": "/menus/items",
+    "LinkModule": "content"
+  },
+  {
+    "Title": "Banners",
+    "ReferenceType": "BANNERS",
+    "Link": "/banners",
+    "LinkModule": "content"
+  },
+  {
+    "Title": "Announcements",
+    "ReferenceType": "ANNOUNCEMENTS",
+    "Link": "/announcements",
+    "LinkModule": "content"
+  },
+  {
+    "Title": "Revisions",
+    "ReferenceType": "REVISIONS",
+    "Link": "/revisions",
+    "LinkModule": "content"
+  },
+  {
+    "Title": "Translations",
+    "ReferenceType": "TRANSLATIONS",
+    "Link": "/translations",
+    "LinkModule": "content"
+  },
+  {
+    "Title": "User Management",
+    "ReferenceType": "USER_MANAGEMENT",
+    "Link": "/user_management",
+    "LinkModule": "user_and_privilege"
+  },
+  {
+    "Title": "Group Management",
+    "ReferenceType": "USER_GROUP",
+    "Link": "/group_management",
+    "LinkModule": "user_and_privilege"
+  },
+  {
+    "Title": "User OAuth",
+    "ReferenceType": "USER_OAUTH",
+    "Link": "/user_oauth",
+    "LinkModule": "user_and_privilege"
+  },
+  {
+    "Title": "Analytics",
+    "ReferenceType": "ANALYTICS",
+    "Link": "/analytics",
+    "LinkModule": "analytics"
+  },
+  {
+    "Title": "Profile",
+    "ReferenceType": "PROFILE",
+    "Link": "/profile",
+    "LinkModule": "settings"
+  },
+  {
+    "Title": "Profile Information",
+    "ReferenceType": "PROFILE_INFO",
+    "Link": "/profile_info",
+    "LinkModule": "settings"
+  },
+  {
+    "Title": "Databases",
+    "ReferenceType": "DATABASE",
+    "Link": "/databases",
+    "LinkModule": "settings"
+  },
+  {
+    "Title": "Localization",
+    "ReferenceType": "LOCALIZATION",
+    "Link": "/localization",
+    "LinkModule": "settings"
+  },
+  {
+    "Title": "Permissions",
+    "ReferenceType": "PERMISSIONS",
+    "Link": "/permissions",
+    "LinkModule": "settings"
+  },
+  {
+    "Title": "Roles",
+    "ReferenceType": "ROLES",
+    "Link": "/roles",
+    "LinkModule": "settings"
+  },
+  {
+    "Title": "Audit Logs",
+    "ReferenceType": "AUDIT_LOGS",
+    "Link": "/audit_logs",
+    "LinkModule": "settings"
+  },
+  {
+    "Title": "Chat Monitor",
+    "ReferenceType": "CHAT_MONITOR",
+    "Link": "/chat_monitor",
+    "LinkModule": "chat"
+  },
+  {
+    "Title": "Chat Storage",
+    "ReferenceType": "CHAT_STORAGE",
+    "Link": "/chat_storage",
+    "LinkModule": "chat"
+  },
+  {
+    "Title": "Telegram Chat",
+    "ReferenceType": "CHAT_TELEGRAM",
+    "Link": "/telegram_chat",
+    "LinkModule": "chat"
+  },
+  {
+    "Title": "Conversations",
+    "ReferenceType": "CONVERSATIONS",
+    "Link": "/conversations",
+    "LinkModule": "chat"
+  },
+  {
+    "Title": "Chat Stream",
+    "ReferenceType": "CHAT_STREAM",
+    "Link": "/chat_stream",
+    "LinkModule": "chat"
+  },
+  {
+    "Title": "Plans",
+    "ReferenceType": "PLANS",
+    "Link": "/plans",
+    "LinkModule": "plans_and_subscriptions"
+  },
+  {
+    "Title": "Subscriptions",
+    "ReferenceType": "SUBSCRIPTIONS",
+    "Link": "/subscriptions",
+    "LinkModule": "plans_and_subscriptions"
+  },
+  {
+    "Title": "Subscription Orders",
+    "ReferenceType": "SUBSCRIPTION_ORDERS",
+    "Link": "/subscription_orders",
+    "LinkModule": "plans_and_subscriptions"
+  },
+  {
+    "Title": "Billing",
+    "ReferenceType": "BILLING",
+    "Link": "/billing",
+    "LinkModule": "plans_and_subscriptions"
+  },
+  {
+    "Title": "Payments",
+    "ReferenceType": "PAYMENTS",
+    "Link": "/payments",
+    "LinkModule": "plans_and_subscriptions"
+  },
+  {
+    "Title": "Invoices",
+    "ReferenceType": "INVOICES",
+    "Link": "/invoices",
+    "LinkModule": "plans_and_subscriptions"
+  },
+  {
+    "Title": "Discounts",
+    "ReferenceType": "DISCOUNTS",
+    "Link": "/discounts",
+    "LinkModule": "plans_and_subscriptions"
+  },
+  {
+    "Title": "Transactions",
+    "ReferenceType": "TRANSACTIONS",
+    "Link": "/transactions",
+    "LinkModule": "plans_and_subscriptions"
+  },
+  {
+    "Title": "Demo",
+    "ReferenceType": "DEMO",
+    "Link": "/demo",
+    "LinkModule": "demo"
+  },
+  {
+    "Title": "Announcement Review",
+    "ReferenceType": "ANNOUNCEMENT_REVIEW",
+    "Link": "/announcements",
+    "LinkModule": "content",
+    "IsRequest": true
+  },
+  {
+    "Title": "Announcement Approval",
+    "ReferenceType": "ANNOUNCEMENT_APPROVE",
+    "Link": "/announcements",
+    "LinkModule": "content",
+    "IsApprove": true
+  },
+  {
+    "Title": "Announcement Published",
+    "ReferenceType": "ANNOUNCEMENT_PUBLISHED",
+    "Link": "/announcements",
+    "LinkModule": "content"
+  },
+  {
+    "Title": "Announcement Expired",
+    "ReferenceType": "ANNOUNCEMENT_EXPIRED",
+    "Link": "/announcements",
+    "LinkModule": "content"
+  }
+]

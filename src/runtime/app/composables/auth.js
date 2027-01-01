@@ -32,16 +32,16 @@ export const useAuth = async (args = {}) => {
   //   isNotEmpty(args?.username) || isNotEmpty(args?.password);
 
   try {
-    if (!isOnline.value) {
-      throw {
-        response: {
-          data: {
-            Message: "No internet connection",
-            StatusCode: 1001,
-          },
-        },
-      };
-    }
+    // if (!isOnline.value) {
+    //   throw {
+    //     response: {
+    //       data: {
+    //         Message: "No internet connection",
+    //         StatusCode: 1001,
+    //       },
+    //     },
+    //   };
+    // }
 
     const toPascalCase = (obj = {}) =>
       Object.fromEntries(

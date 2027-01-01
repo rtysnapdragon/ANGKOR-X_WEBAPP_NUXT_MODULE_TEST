@@ -37,8 +37,8 @@
   width: 100%;
   height: 64px;
 
-  background: var(--c-border, #fff);
-  border-bottom: 1px solid var(--ui-border, #e5e7eb);
+  // background: var(--bg-content, #fff);
+  // border-bottom: 1px solid var(--ui-border, #e5e7eb);
 
   &__container {
     display: flex;

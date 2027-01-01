@@ -41,7 +41,7 @@
               <!-- <span class="r-confirm__icon" aria-hidden="true"><i :class="typeIcon" /></span> -->
 
               <div class="r-confirm__body">
-                <h3 v-if="titleText" id="r-confirm-title" class="r-confirm__title">{{ titleText }}</h3>
+                <h3 v-if="titleText" id="r-confirm-title" v-html="titleText" class="r-confirm__title"></h3>
                 <p v-if="message" id="r-confirm-message" v-html="message" class="r-confirm__message" />
 
                 <div v-if="description" class="r-confirm__description r-confirm__extra">
@@ -83,7 +83,7 @@ confirm.show({
   onCancel:async ()=>{
     await console.log('cancel') //for using with api
   }
-}) 
+})
 -->
 </template>
 
@@ -136,12 +136,12 @@ const DescriptionRenderer = defineComponent({
     }
   }
 })
-// const title = computed(() => confirmStore.data?.title ?? "");
+const { t,te } = useI18n()
+const titleProp = computed(() => confirmStore.data?.title);
 // const description = computed(() => confirmStore.data?.description ?? "");
-const confirmText = computed(() => confirmStore.data?.confirmText ?? "Confirm");
+const confirmText = computed(() => confirmStore.data?.confirmText || confirmStore.data.labelBtn);
 // const cancelText = computed(() => confirmStore.data?.cancelText ?? "Cancel");
 // const type = computed(() => confirmStore.data?.type ?? "confirm");
-const { t,te } = useI18n()
 const toast = useToast();
 const type = ref("");
 const title = ref("");
@@ -165,69 +165,77 @@ watch(
         confirmStore.data.type == undefined ||
         confirmStore.data.type == ""
       ) {
-        title.value = t("confirm");
-        message.value = t("do_you_want_to_delete");
-        labelBtnConfirm.value = t("delete");
-        description.value = "";
+        title.value =  titleProp.value || t("confirm");
+        message.value = confirmStore.data?.message || t("do_you_want_to_delete");
+        labelBtnConfirm.value = confirmText.value || t("delete");
+        description.value = confirmStore.data?.description || t("this_action_cannot_be_undone");
       }
       if (confirmStore.data.type == "save") {
-        title.value = t("confirm");
-        message.value = t("do_you_want_to_save");
-        labelBtnConfirm.value = t("save");
+        title.value =  titleProp.value || t("confirm");
+        message.value = confirmStore.data?.message || t("do_you_want_to_save");
+        labelBtnConfirm.value = confirmText.value || t("save");
         description.value = "";
       }
       if (confirmStore.data.type == "update") {
-        title.value = t("confirm");
+        title.value =  titleProp.value || t("confirm");
         message.value = t("do_you_want_to_update");
-        labelBtnConfirm.value = t("update");
+        labelBtnConfirm.value = confirmText.value || t("update");
         description.value = "";
       }
       if (confirmStore.data.type == "confirm") {
         type.value = "save";
+        title.value =  titleProp.value || t("confirm");
         message.value = '';
-        labelBtnConfirm.value = t("ok");
+        labelBtnConfirm.value = confirmText.value || t("ok");
         description.value = "";
       }
       if (confirmStore.data.type == "warning") {
         type.value = "print";
+        title.value =  titleProp.value || '';
         message.value = '';
-        labelBtnConfirm.value = t("ok");
+        labelBtnConfirm.value = confirmText.value || t("ok");
         description.value = "";
       }
       if (confirmStore.data.type == "view") {
         type.value = "view";
+        title.value =  titleProp.value || '';
         message.value = '';
-        labelBtnConfirm.value = t("ok");
+        labelBtnConfirm.value = confirmText.value || t("ok");
         description.value = "";
       }
       if (confirmStore.data.type == "create") {
         type.value = "create";
+        title.value =  titleProp.value || '';
         message.value = '';
-        labelBtnConfirm.value = t("create");
+        labelBtnConfirm.value = confirmText.value || t("create");
         description.value = "";
       }
       if (confirmStore.data.type == "update") {
         type.value = "update";
+        title.value =  titleProp.value || '';
         message.value = '';
-        labelBtnConfirm.value = t("update");
+        labelBtnConfirm.value = confirmText.value || t("update");
         description.value = "";
       }
       if (confirmStore.data.type == "info") {
         type.value = "info";
+        title.value =  titleProp.value || '';
         message.value = '';
-        labelBtnConfirm.value = t("ok");
+        labelBtnConfirm.value = confirmText.value || t("ok");
         description.value = "";
       }
      if (confirmStore.data.type == "cancel") {
         type.value = "cancel";
+        title.value =  titleProp.value || '';
         message.value = '';
-        labelBtnConfirm.value = t("ok");
+        labelBtnConfirm.value = confirmText.value || t("ok");
         description.value = "";
       }
       if (confirmStore.data.type == "custom") {
         type.value = "custom";
+        title.value =  titleProp.value || '';
         message.value = '';
-        labelBtnConfirm.value = t("ok");
+        labelBtnConfirm.value = confirmText.value || t("ok");
         description.value = "";
       }
 
@@ -239,7 +247,7 @@ watch(
       if (confirmStore.data.type == "discard") {
         title.value           = tBy({ en: "Discard unsaved changes?", km: "បោះបង់ការផ្លាស់ប្តូរដែលមិនទាន់រក្សាទុក?" });
         message.value         = tBy({ en: "You have unsaved changes. If you leave now, they will be lost.", km: "អ្នកមានការផ្លាស់ប្តូរដែលមិនទាន់បានរក្សាទុក។ ប្រសិនបើចាកចេញឥឡូវនេះ នឹងបាត់បង់ទាំងអស់។" });
-        labelBtnConfirm.value = tBy({ en: "Discard", km: "បោះបង់" });
+        labelBtnConfirm.value = confirmText.value || tBy({ en: "Discard", km: "បោះបង់" });
         labelCancel.value     = tBy({ en: "Keep editing", km: "បន្តកែសម្រួល" });
         description.value     = "";
       }
@@ -584,7 +592,7 @@ $ease-in: cubic-bezier(0.4, 0, 1, 1);
     margin: 0;
     font-family: var(--font-600);
     font-size: 1.0625rem;
-    font-weight: 700;
+    font-weight: bold !important;
     line-height: 1.3;
     color: var(--c-text);
   }
@@ -594,7 +602,6 @@ $ease-in: cubic-bezier(0.4, 0, 1, 1);
     font-family: var(--font-400);
     font-size: 0.875rem;
     line-height: 1.55;
-    color: var(--color-w-b-2);
   }
 
   &__description {
@@ -603,6 +610,7 @@ $ease-in: cubic-bezier(0.4, 0, 1, 1);
     line-height: 1.55;
     font-weight: 400;
     // color: var(--color-sub-text);
+    color: var(--color-w-b-2);
   }
   &__extra { margin-top: 0.25rem; }
 
@@ -678,7 +686,7 @@ $ease-in: cubic-bezier(0.4, 0, 1, 1);
     &__actions { flex-direction: column-reverse; align-items: stretch; }
   }
 
-  
+
   // ── fade mode ───────────────────────────────────────────────
   // Classes land on this root element. The root fades (overlay + card together) and the card
   // comes forward from the back (scale up) on top, so the card lands a beat after the backdrop.
@@ -699,7 +707,7 @@ $ease-in: cubic-bezier(0.4, 0, 1, 1);
 </style>
 
 
-<!-- 
+<!--
 Usage
 
 Normal confirmation:

@@ -2,6 +2,7 @@
   <URadioGroup
     v-bind="$attrs"
     v-model="model"
+    :options="props.options"
     :ui="ui"
     :style="{ '--rrds-accent': accent }"
   >
@@ -18,7 +19,7 @@ defineOptions({ inheritAttrs: false });
 
 const model = defineModel();
 const attrs = useAttrs();
-
+const props = defineProps(['options'])
 const HOOKS = ["root", "fieldset", "legend", "item", "container", "base", "indicator", "wrapper", "label", "description"];
 
 // Append rrds-* hooks to the theme; caller's `ui` classes are kept (Nuxt UI merges them).

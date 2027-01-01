@@ -91,7 +91,7 @@ const ui = computed(() => {
       wrapper: "flex content-center items-center justify-between",
       base: "block font-normal text-[13px]  rty-truncate color-w-b-2 rty-input-focus",
       required:
-        "after:content-['*'] after:ms-0.5 after:text-red-500 dark:after:text-red-400",
+        " rformgroup__required after:content-['*'] after:ms-0.5 after:text-red-500 dark:after:text-red-400 font-bold",
     },
     size: {
       "2xs": "text-xs",
@@ -161,5 +161,9 @@ const orientation = computed(() => props.orientation);
 
 .rformgroup__error{
   color: var(--r-c-red) !important;
+}
+
+.rformgroup__required{
+  font-weight: bold !important;
 }
 </style>

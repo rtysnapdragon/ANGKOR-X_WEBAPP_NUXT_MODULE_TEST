@@ -1,6 +1,5 @@
 const env = import.meta.env
-const BASE_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:8080";
+const BASE_URL = env.VITE_API_URL || "http://localhost:8080";
 
 const host =
   typeof window !== "undefined"
@@ -8,12 +7,12 @@ const host =
     : "localhost";
 
 const serverUrl =
-  import.meta.env.VITE_API_URL ||
-  `http://${host}:${import.meta.env.VITE_SERVER_PORT || 8080}`;
+  env.VITE_API_URL ||
+  `http://${host}:${env.VITE_SERVER_PORT || 8080}`;
 
 export default {
   BASE_URL,
-  webUrl: import.meta.env.VITE_WEB_URL || "http://localhost:3001",
+  webUrl: env.VITE_WEB_URL || "http://localhost:3001",
   wsUrl: env.VITE_WS_URL,
 
   apiUrl: serverUrl,
