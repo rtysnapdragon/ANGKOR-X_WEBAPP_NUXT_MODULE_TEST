@@ -626,6 +626,16 @@ const isLineClamp = ref(false);
 const dataDetail = ref();
 const resultData = shallowRef([]); // replaced immutably so TanStack's memoized row models see the change
 let listAllSelect = [];
+
+let envTotal = null;   // total read from the response envelope; null = derive from the rows
+const TOTAL_KEYS = ["TotalRecord", "TotalRecords", "RecordCount", "RecordsCount", "RecordCounts", "Total", "total","Record","Records"];
+const toNum = (v) => { const n = Number(v); return v != null && v !== "" && Number.isFinite(n) ? n : null; };  // 0 is a valid total
+const pickTotal = (o) => {
+  if (!o || typeof o !== "object" || Array.isArray(o)) return null;
+  for (const k of TOTAL_KEYS) { const n = toNum(o[k]); if (n != null) return n; }
+  return null;
+};
+
 let ready = false, booting = false, ctl, lastSig = "", selNow = [];
 
 //skeleton
@@ -1089,6 +1099,7 @@ async function getData(force = false) {
     // if (!alive) return null;
     if (error.value) throw error.value;
     let res = data.value;
+    const root = res;    
     // if (pkOnly.value) listAllSelect = res?.[props.selectAllPk] ?? [];
     // if (pkOnly.value) {
     //   listAllSelect = res?.[props.selectAllPk] ?? [];
@@ -1116,13 +1127,21 @@ async function getData(force = false) {
     } else {
       listAllSelect = [];
     }
+
     // if (isNotEmpty(props.api?.where)) res = res?.[props.api.where];
     // if (isNotEmpty(props.api?.where)) res = res?.[props.api.where] ?? res;
     if(typeof res === "object" ) { dataForObject.value =  res}
-    if (isNotEmpty(props.api?.where)) {res = get(res, props.api.where) ?? res} //support nested paths using Lodash get: where: 'data.content' or 'Data.Content' and another map
+    if (isNotEmpty(props.api?.where)) {res = get(res, props.api.where) ?? res} //support nested paths using Lodash get: where: 'data.content' or 'Data.Content' and another map || // get() also allows "Result.data"
+    const mid = res;                                    // what `where` returned, before dataSrc
     emits("update:dataSrc", res);
     if (isNotEmpty(res?.dataSrc)) res = res.dataSrc;
-    if (props.stateKey) emits("onSaveState", save(body, res ?? []));
+
+    const a = api.value.total;                          // optional: string path or (root, rows) => number
+    const custom = typeof a === "function" ? toNum(a(root, res)) : a ? toNum(get(root, a)) : null;
+    envTotal = custom ?? pickTotal(root) ?? pickTotal(mid);
+
+    // if (props.stateKey) emits("onSaveState", save(body, res ?? []));
+    if (props.stateKey) emits("onSaveState", save({ ...body, Total: envTotal }, res ?? []));   // persist it
     return res ?? [];
   } catch (e) {
     // !alive ||
@@ -1269,14 +1288,25 @@ watch(() => props.keyTable, async () => {
 
 watch(resultData, (l) => {
   if (isShowSelected.value) return;
-  console.log("dataForObject.value ------------ ", dataForObject.value)
-  console.log("typeof dataForObject.value ------------ ", typeof dataForObject.value)
-  console.log("typeof l ------------ ", typeof l)
-  console.log("Array.isArray(l) ------------ ", Array.isArray(l))
   const r = l?.[0];
+  apiTotal.value = envTotal ?? (r ? (pickTotal(r) ?? l.length) : 0);
+
   // if(Array.isArray(l) && typeof dataForObject.value === "object") { apiTotal.value = dataForObject.value?.Total || dataForObject.value?.TotalRecord; return}
-  if(Array.isArray(l)) return apiTotal.value = r ? (r.RecordCount || r.RecordsCount || r.RecordCounts || r.TotalRecord || r.Total || l?.length) : 0;
+  // if(Array.isArray(l)) return apiTotal.value = r ? (r.RecordCount || r.RecordsCount || r.RecordCounts || r.TotalRecord || r.Total || l?.length) : 0;
   // apiTotal.value = r ? (r.RecordCount || r.RecordsCount || r.RecordCounts || r.TotalRecord || r.Total || l?.length) : 0;
+
+  /* Usage to shape and total data
+  // shape 1: [{ TotalRecord: 200, … }, …]   →  nothing to configure
+    { url, method }
+
+    // shape 2: { data: [...], TotalRecord: 200, Items: [...] }
+    { url, method, where: "data" }        // rows from `data`, total from the root TotalRecord
+    { url, method, where: "Items" }       // rows from `Items` instead
+
+    // total under another key or path
+    { url, method, where: "data", total: "Meta.Count" }
+    { url, method, where: "data", total: (root) => root.Page.Total }
+    */
 });
 
 watch([total, record], () => { // keep the local page index in range after filter / add / remove
